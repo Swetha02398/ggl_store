@@ -1,0 +1,34 @@
+@extends('site.layouts.app', [
+    'title' => $page->meta_title ?? 'Shipping Policy | Golden Green Leaf (GGL™)'
+])
+
+@section('content')
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-14 max-w-4xl">
+    <div class="glass-card p-8 sm:p-12 rounded-3xl border border-gold-500/25 shadow-gold-sm space-y-6">
+        
+        <div class="flex items-center gap-2">
+            <span class="w-6 h-0.5 bg-gold-400"></span>
+            <span class="text-xs uppercase tracking-widest font-mono text-gold-400 font-bold">Logistics & Care</span>
+        </div>
+
+        <h1 class="font-heading text-3xl sm:text-4xl font-bold gold-gradient-text">{{ $page->title ?? 'Shipping Policy' }}</h1>
+
+        <div class="prose prose-invert max-w-none text-dark-text text-xs sm:text-sm leading-relaxed space-y-4">
+            @if($page && $page->content)
+                {!! $page->content !!}
+            @else
+                <h2>Packaging & Dispatch Standards</h2>
+                <p>All oils, teas, honey, and dry fruits are packed in food-grade, leak-proof materials and dispatched within 24 to 48 hours of order confirmation from our Pudukkottai depot.</p>
+                <h3>Delivery Timeline</h3>
+                <ul>
+                    <li><strong>Tamil Nadu & South India:</strong> 2 to 4 business days.</li>
+                    <li><strong>Rest of India:</strong> 4 to 7 business days via professional express courier networks.</li>
+                </ul>
+                <h3>Tracking Your Delivery</h3>
+                <p>Once dispatched, tracking links and courier AWB details are sent via SMS and email. You can also monitor your live shipment progress directly from your account's order history.</p>
+            @endif
+        </div>
+
+    </div>
+</div>
+@endsection

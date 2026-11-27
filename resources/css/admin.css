@@ -1,0 +1,82 @@
+/* Admin Panel specific styles */
+
+.admin-sidebar {
+  background: #0B0B0B;
+  border-right: 1px solid var(--border);
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-topbar {
+  background: rgba(11, 11, 11, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-table th {
+  background: rgba(200, 168, 88, 0.08);
+  color: var(--gold-400);
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.admin-table tr:hover td {
+  background: rgba(200, 168, 88, 0.04);
+}
+
+/* Admin Form Controls & Inputs */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]),
+select,
+textarea {
+  background-color: #0B0B0B;
+  color: #F5F1E8;
+  border-color: rgba(200, 168, 88, 0.25);
+  color-scheme: dark;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"])::placeholder,
+textarea::placeholder {
+  color: rgba(165, 159, 144, 0.75);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  background-color: #111111;
+  color: #FFFFFF;
+  border-color: #D5AE67;
+  outline: none;
+  box-shadow: 0 0 12px rgba(200, 168, 88, 0.2);
+}
+
+select option {
+  background-color: #0B0B0B;
+  color: #F5F1E8;
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8) sepia(50%) saturate(1000%) hue-rotate(5deg);
+  cursor: pointer;
+}
+

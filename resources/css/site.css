@@ -1,0 +1,263 @@
+/* Storefront specific styles */
+
+.out-of-stock-ribbon {
+  position: absolute;
+  top: 12px;
+  right: -28px;
+  transform: rotate(45deg);
+  background: rgba(192, 57, 43, 0.9);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 32px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.discount-badge {
+  background: var(--green-gradient);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  box-shadow: 0 0 10px rgba(99, 156, 56, 0.4);
+}
+
+.variant-chip {
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.variant-chip.active, .variant-chip:hover {
+  border-color: var(--gold-400);
+  background: rgba(200, 168, 88, 0.15);
+  color: var(--gold-300);
+}
+
+/* ===================================================
+   3D SCROLL & PERSPECTIVE ANIMATION SYSTEM
+   Matches Scope: Subtle, high-performance GPU 3D effects
+   =================================================== */
+
+.perspective-1000 {
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+}
+
+/* 3D Scroll Reveal - Base (Subtle 3D angle into viewport) */
+.scroll-3d {
+  opacity: 0;
+  transform: perspective(1000px) rotateX(10deg) translateY(36px) scale(0.97);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+}
+
+.scroll-3d.in-view {
+  opacity: 1;
+  transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
+}
+
+/* 3D Scroll Reveal Left / Right */
+.scroll-3d-left {
+  opacity: 0;
+  transform: perspective(1000px) rotateY(-12deg) translateX(-36px) scale(0.97);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+}
+
+.scroll-3d-left.in-view {
+  opacity: 1;
+  transform: perspective(1000px) rotateY(0deg) translateX(0) scale(1);
+}
+
+.scroll-3d-right {
+  opacity: 0;
+  transform: perspective(1000px) rotateY(12deg) translateX(36px) scale(0.97);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+}
+
+.scroll-3d-right.in-view {
+  opacity: 1;
+  transform: perspective(1000px) rotateY(0deg) translateX(0) scale(1);
+}
+
+/* Stagger delay classes for cascading grids */
+.stagger-1 { transition-delay: 0.08s; }
+.stagger-2 { transition-delay: 0.16s; }
+.stagger-3 { transition-delay: 0.24s; }
+.stagger-4 { transition-delay: 0.32s; }
+.stagger-5 { transition-delay: 0.40s; }
+.stagger-6 { transition-delay: 0.48s; }
+
+/* Interactive 3D Card Tilt */
+.card-3d-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
+  will-change: transform;
+}
+
+.card-3d-tilt:hover {
+  box-shadow: 0 16px 36px -10px rgba(200, 168, 88, 0.35), 0 0 20px rgba(200, 168, 88, 0.15);
+}
+
+.card-3d-content {
+  transform: translateZ(24px);
+  transform-style: preserve-3d;
+}
+
+/* 3D Depth floating elements */
+.float-3d-slow {
+  animation: float3d 6s ease-in-out infinite;
+}
+
+.float-3d-reverse {
+  animation: float3dReverse 7s ease-in-out infinite;
+}
+
+@keyframes float3d {
+  0%, 100% {
+    transform: perspective(800px) translateY(0px) rotateZ(0deg) rotateX(0deg);
+  }
+  50% {
+    transform: perspective(800px) translateY(-10px) rotateZ(1.5deg) rotateX(5deg);
+  }
+}
+
+@keyframes float3dReverse {
+  0%, 100% {
+    transform: perspective(800px) translateY(0px) rotateZ(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(800px) translateY(10px) rotateZ(-1.5deg) rotateY(-5deg);
+  }
+}
+
+
+/* ===================================================
+   3D COFFEE SEED (BEAN) CURSOR & SCROLL SYSTEM
+   =================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  body.coffee-cursor-enabled,
+  body.coffee-cursor-enabled a,
+  body.coffee-cursor-enabled button,
+  body.coffee-cursor-enabled input,
+  body.coffee-cursor-enabled select,
+  body.coffee-cursor-enabled textarea {
+    cursor: none !important;
+  }
+}
+
+.coffee-seed-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 38px;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate3d(-100px, -100px, 0);
+  perspective: 600px;
+  will-change: transform;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coffee-seed-cursor {
+    display: block;
+  }
+}
+
+.coffee-seed-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease-out;
+}
+
+.coffee-seed-svg {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75)) drop-shadow(0 2px 5px rgba(200, 168, 88, 0.3));
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+}
+
+.coffee-seed-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(200, 168, 88, 0.4) 0%, rgba(200, 168, 88, 0) 70%);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.coffee-seed-cursor.cursor-hover .coffee-seed-svg {
+  transform: scale(1.25);
+  filter: drop-shadow(0 8px 18px rgba(200, 168, 88, 0.55)) drop-shadow(0 0 12px rgba(200, 168, 88, 0.45));
+}
+
+.coffee-seed-cursor.cursor-hover .coffee-seed-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.35);
+}
+
+.coffee-seed-cursor.cursor-click .coffee-seed-svg {
+  transform: scale(0.85);
+  transition: transform 0.08s ease;
+}
+
+/* Fluid Storefront Layout - Remove excessive left/right margins */
+.container:not([class*="max-w-"]) {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Continuous Auto-Scrolling Marquee Ticker */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}

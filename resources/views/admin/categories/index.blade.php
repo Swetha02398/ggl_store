@@ -1,0 +1,254 @@
+@extends('admin.layouts.admin', ['title' => 'Categories Management'])
+
+@section('content')
+<div x-data="{ 
+    createModal: false, 
+    editModal: false,
+    editCategory: { id: '', name: '', parent_id: '', description: '', sort_order: 0, is_active: true }
+}" class="space-y-6">
+
+    <!-- Header Actions -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="font-heading text-xl font-bold gold-gradient-text uppercase">Store Categories</h2>
+            <p class="text-xs text-dark-muted mt-1">Manage catalog hierarchy, parent-child groups, and category banners</p>
+        </div>
+
+        <button @click="createModal = true" class="btn-gold px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            <span>Add Category</span>
+        </button>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="glass-card p-4 rounded-xl border border-gold-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <form method="GET" action="{{ route('admin.categories.index') }}" class="w-full sm:w-auto flex items-center gap-3">
+            <div class="relative w-full sm:w-72">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search categories..."
+                       class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400">
+                <svg class="w-4 h-4 absolute left-3 top-2.5 text-dark-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-gold-500/10 text-gold-300 text-xs font-semibold hover:bg-gold-500/20">Filter</button>
+            @if(request('search'))
+                <a href="{{ route('admin.categories.index') }}" class="text-xs text-dark-muted hover:text-white">Clear</a>
+            @endif
+        </form>
+
+        <span class="text-xs text-dark-muted font-mono">Total Categories: {{ $categories->total() }}</span>
+    </div>
+
+    <!-- Category Table -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Parent Group</th>
+                        <th>Products</th>
+                        <th>Sort Order</th>
+                        <th>Status</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($categories as $category)
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-dark-surface/80 border border-gold-500/20 overflow-hidden flex items-center justify-center shrink-0">
+                                        @if($category->image)
+                                            <img src="{{ asset($category->image) }}" alt="{{ $category->name }}" class="w-full h-full object-contain p-1">
+                                        @else
+                                            <span class="text-xs font-bold text-gold-400 font-heading">{{ substr($category->name, 0, 1) }}</span>
+                                        @endif
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-white text-sm">{{ $category->name }}</div>
+                                        <div class="text-[11px] text-dark-muted font-mono">/{{ $category->slug }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                @if($category->parent)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-gold-500/10 text-gold-300 border border-gold-500/20">
+                                        {{ $category->parent->name }}
+                                    </span>
+                                @else
+                                    <span class="text-xs text-dark-muted/60 font-mono">Root Category</span>
+                                @endif
+                            </td>
+                            <td>
+                                <span class="font-bold text-white text-xs">{{ $category->products_count }}</span>
+                                <span class="text-dark-muted text-[11px]">items</span>
+                            </td>
+                            <td class="font-mono text-xs text-dark-muted">
+                                {{ $category->sort_order }}
+                            </td>
+                            <td>
+                                @if($category->is_active)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-leaf-500/15 text-leaf-300 border border-leaf-500/30">
+                                        Active
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30">
+                                        Disabled
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button @click="
+                                        editCategory = {
+                                            id: {{ $category->id }},
+                                            name: '{{ addslashes($category->name) }}',
+                                            parent_id: '{{ $category->parent_id ?? '' }}',
+                                            description: '{{ addslashes($category->description ?? '') }}',
+                                            sort_order: {{ $category->sort_order }},
+                                            is_active: {{ $category->is_active ? 'true' : 'false' }}
+                                        };
+                                        editModal = true;
+                                    " class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    </button>
+
+                                    <form method="POST" action="{{ route('admin.categories.destroy', $category->id) }}" onsubmit="return confirm('Are you sure you want to delete this category?');" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="p-1.5 rounded text-red-400 hover:text-red-300 hover:bg-red-500/10 transition" title="Delete">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center py-8 text-dark-muted text-xs">
+                                No categories found. Click "Add Category" to create one.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($categories->hasPages())
+            <div class="p-4 border-t border-gold-500/15">
+                {{ $categories->links('global.components.pagination') }}
+            </div>
+        @endif
+    </div>
+
+    <!-- Create Category Modal -->
+    <div x-show="createModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" @click="createModal = false"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-lg glass-card p-6 rounded-2xl border border-gold-500/30 bg-dark-surface" @click.outside="createModal = false">
+                <div class="flex items-center justify-between pb-3 border-b border-gold-500/20 mb-4">
+                    <h3 class="font-heading text-lg font-bold gold-gradient-text uppercase">Create Category</h3>
+                    <button @click="createModal = false" class="text-dark-muted hover:text-white text-xl">&times;</button>
+                </div>
+
+                <form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    <x-global.components.input label="Category Name" name="name" required placeholder="e.g. Cold-Pressed Oils" />
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Parent Category (Optional)</label>
+                        <select name="parent_id" class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                            <option value="">None (Top-Level Root Category)</option>
+                            @foreach($parentCategories as $parent)
+                                <option value="{{ $parent->id }}">{{ $parent->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Description</label>
+                        <textarea name="description" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400" placeholder="Short description of category contents..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <x-global.components.input label="Sort Order" name="sort_order" type="number" value="0" />
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Category Banner/Icon</label>
+                            <input type="file" name="image" accept="image/*" class="text-xs text-dark-muted file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-gold-500/10 file:text-gold-300 hover:file:bg-gold-500/20">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="checkbox" name="is_active" value="1" id="create_active" checked class="rounded bg-dark-surface border-gold-500/40 text-gold-500 focus:ring-0">
+                        <label for="create_active" class="text-xs text-white cursor-pointer">Active and visible on storefront</label>
+                    </div>
+
+                    <div class="pt-4 flex justify-end gap-3 border-t border-gold-500/15">
+                        <button type="button" @click="createModal = false" class="px-4 py-2 text-xs text-dark-muted hover:text-white">Cancel</button>
+                        <x-global.components.button type="submit" variant="gold" size="md">Save Category</x-global.components.button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Category Modal -->
+    <div x-show="editModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" @click="editModal = false"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-lg glass-card p-6 rounded-2xl border border-gold-500/30 bg-dark-surface" @click.outside="editModal = false">
+                <div class="flex items-center justify-between pb-3 border-b border-gold-500/20 mb-4">
+                    <h3 class="font-heading text-lg font-bold gold-gradient-text uppercase">Edit Category</h3>
+                    <button @click="editModal = false" class="text-dark-muted hover:text-white text-xl">&times;</button>
+                </div>
+
+                <form :action="'{{ url('/admin/categories') }}/' + editCategory.id" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    @method('PUT')
+                    
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Category Name</label>
+                        <input type="text" name="name" x-model="editCategory.name" required class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Parent Category</label>
+                        <select name="parent_id" x-model="editCategory.parent_id" class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                            <option value="">None (Top-Level Root Category)</option>
+                            @foreach($parentCategories as $parent)
+                                <option value="{{ $parent->id }}">{{ $parent->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Description</label>
+                        <textarea name="description" x-model="editCategory.description" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white focus:outline-none focus:border-gold-400"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Sort Order</label>
+                            <input type="number" name="sort_order" x-model="editCategory.sort_order" class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Replace Banner</label>
+                            <input type="file" name="image" accept="image/*" class="text-xs text-dark-muted file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-gold-500/10 file:text-gold-300">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="checkbox" name="is_active" value="1" id="edit_active" :checked="editCategory.is_active" class="rounded bg-dark-surface border-gold-500/40 text-gold-500 focus:ring-0">
+                        <label for="edit_active" class="text-xs text-white cursor-pointer">Active and visible on storefront</label>
+                    </div>
+
+                    <div class="pt-4 flex justify-end gap-3 border-t border-gold-500/15">
+                        <button type="button" @click="editModal = false" class="px-4 py-2 text-xs text-dark-muted hover:text-white">Cancel</button>
+                        <x-global.components.button type="submit" variant="gold" size="md">Update Category</x-global.components.button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+@endsection

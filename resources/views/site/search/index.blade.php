@@ -1,0 +1,180 @@
+@extends('site.layouts.app', ['title' => 'Search: ' . ($q ? $q : 'Catalog') . ' - Golden Green Leaf'])
+
+@section('content')
+<div x-data="{
+    searchQuery: '{{ addslashes($q) }}',
+    suggestions: [],
+    loading: false,
+    showDropdown: false,
+    async fetchSuggestions() {
+        if (this.searchQuery.length < 2) {
+            this.suggestions = [];
+            this.showDropdown = false;
+            return;
+        }
+        this.loading = true;
+        try {
+            const res = await fetch('{{ route('site.search.suggestions') }}?q=' + encodeURIComponent(this.searchQuery));
+            this.suggestions = await res.json();
+            this.showDropdown = this.suggestions.length > 0;
+        } catch(e) {
+            this.suggestions = [];
+        } finally {
+            this.loading = false;
+        }
+    }
+}" class="container mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+
+    <!-- Search Header with Live Suggestion Autocomplete Input -->
+    <div class="max-w-3xl mx-auto space-y-4 text-center">
+        <h1 class="font-heading text-3xl font-extrabold gold-gradient-text uppercase">Product Search</h1>
+        <p class="text-xs text-dark-muted">Find pure wood-pressed oils, hill teas, filter coffees, honeys, and traditional aval</p>
+
+        <!-- Search Bar with Live Suggestion Dropdown -->
+        <div class="relative text-left">
+            <form method="GET" action="{{ route('site.search') }}">
+                <div class="relative">
+                    <input type="text" name="q" x-model="searchQuery" 
+                           @input.debounce.300ms="fetchSuggestions()" 
+                           @focus="if(suggestions.length) showDropdown = true"
+                           placeholder="Type product name, ingredient, or SKU (e.g. Groundnut Oil, Chai, Aval)..." 
+                           autocomplete="off"
+                           class="w-full pl-12 pr-28 py-3.5 rounded-2xl bg-dark-surface/90 border border-gold-500/40 text-white placeholder-dark-muted text-sm focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400/50 shadow-2xl backdrop-blur-xl">
+                    
+                    <svg class="w-5 h-5 absolute left-4 top-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    
+                    <button type="submit" class="absolute right-2 top-2 px-5 py-2 btn-gold rounded-xl text-xs font-semibold uppercase tracking-wider">
+                        Search
+                    </button>
+                </div>
+            </form>
+
+            <!-- Live Suggestion Dropdown -->
+            <div x-show="showDropdown" @click.outside="showDropdown = false" x-cloak
+                 class="absolute left-0 right-0 mt-2 rounded-2xl glass-card border border-gold-500/30 p-2 shadow-2xl z-50 divide-y divide-white/5 bg-dark-elevated">
+                <template x-for="item in suggestions" :key="item.id">
+                    <a :href="item.url" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gold-500/10 transition group">
+                        <img :src="item.thumbnail" :alt="item.name" class="w-10 h-10 object-contain rounded-lg bg-black/40 p-1 border border-white/10 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <span class="text-xs font-semibold text-white group-hover:text-gold-300 truncate block" x-text="item.name"></span>
+                            <span class="text-[10px] text-dark-muted" x-text="item.category"></span>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-xs font-bold text-gold-300" x-text="'₹' + item.price"></span>
+                            <span class="block text-[9px] font-semibold" :class="item.in_stock ? 'text-leaf-400' : 'text-red-400'" x-text="item.in_stock ? 'In Stock' : 'Out of Stock'"></span>
+                        </div>
+                    </a>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 pt-4">
+        
+        <!-- Filters Sidebar -->
+        <aside class="space-y-6">
+            <div class="glass-card p-6 rounded-2xl border border-gold-500/20 space-y-6">
+                <div class="flex items-center justify-between pb-3 border-b border-gold-500/15">
+                    <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-gold-400">Filters</h3>
+                    @if(request()->anyFilled(['category', 'min_price', 'max_price', 'availability']))
+                        <a href="{{ route('site.search', ['q' => $q]) }}" class="text-[11px] text-dark-muted hover:text-gold-300">Reset</a>
+                    @endif
+                </div>
+
+                <form method="GET" action="{{ route('site.search') }}" class="space-y-6">
+                    <input type="hidden" name="q" value="{{ $q }}">
+
+                    <!-- Category Filter -->
+                    <div class="space-y-2">
+                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading font-semibold">Category</label>
+                        <select name="category" onchange="this.form.submit()" class="w-full px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
+                            <option value="">All Categories</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>
+                                    {{ $cat->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="space-y-2">
+                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading font-semibold">Price Range (&#8377;)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min" class="px-3 py-1.5 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white placeholder-dark-muted">
+                            <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" class="px-3 py-1.5 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white placeholder-dark-muted">
+                        </div>
+                    </div>
+
+                    <!-- In Stock Checkbox -->
+                    <div class="pt-2">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs text-white">
+                            <input type="checkbox" name="availability" value="in_stock" {{ request('availability') === 'in_stock' ? 'checked' : '' }} onchange="this.form.submit()" class="rounded bg-black border-gold-500/40 text-gold-500 focus:ring-0">
+                            <span>In Stock Only</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full py-2 btn-gold rounded-lg text-xs font-semibold uppercase tracking-wider">
+                        Filter Results
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Results Grid -->
+        <main class="lg:col-span-3 space-y-6">
+            
+            <div class="glass-panel p-4 rounded-xl flex items-center justify-between text-xs">
+                <div>
+                    @if($q)
+                        <span class="text-dark-muted">Results for "<strong class="text-white">{{ $q }}</strong>":</span>
+                    @else
+                        <span class="text-dark-muted">Catalog Search:</span>
+                    @endif
+                    <strong class="text-gold-300 ml-1">{{ $products->total() }} items</strong>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span class="text-dark-muted">Sort:</span>
+                    <form method="GET" action="{{ route('site.search') }}" class="inline">
+                        <input type="hidden" name="q" value="{{ $q }}">
+                        @foreach(request()->except(['sort', 'q']) as $k => $v)
+                            <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                        @endforeach
+                        <select name="sort" onchange="this.form.submit()" class="bg-dark-surface px-3 py-1.5 rounded-lg border border-gold-500/20 text-white text-xs">
+                            <option value="newest" {{ request('sort') === 'newest' ? 'selected' : '' }}>Newest</option>
+                            <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                            <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                            <option value="name" {{ request('sort') === 'name' ? 'selected' : '' }}>Name A-Z</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                @forelse($products as $product)
+                    @include('site.products.card', ['product' => $product])
+                @empty
+                    <div class="col-span-full glass-card p-12 text-center rounded-2xl border border-gold-500/20 space-y-3">
+                        <p class="font-heading text-lg text-white">No products found matching your search.</p>
+                        <p class="text-xs text-dark-muted">Try searching with a broader keyword or exploring all categories.</p>
+                        <a href="{{ route('site.products.index') }}" class="inline-block mt-2 btn-gold px-4 py-2 rounded-lg text-xs font-semibold">
+                            Browse All Products
+                        </a>
+                    </div>
+                @endforelse
+            </div>
+
+            @if($products->hasPages())
+                <div class="pt-6">
+                    {{ $products->links('global.components.pagination') }}
+                </div>
+            @endif
+
+        </main>
+
+    </div>
+
+</div>
+@endsection

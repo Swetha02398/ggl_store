@@ -1,0 +1,105 @@
+<?php
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EnquiryController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PromoSectionController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SeoController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\StockController;
+use App\Http\Controllers\Admin\TrackingController;
+use App\Http\Controllers\Admin\VariantController;
+use App\Http\Middleware\EnsureAdmin;
+use Illuminate\Support\Facades\Route;
+
+// Admin Authentication (Guest)
+Route::middleware('guest:admin')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
+
+    // Forgot Password & OTP Flow
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('forgot-password');
+    Route::post('/send-otp', [AuthController::class, 'sendOtp'])->middleware('throttle:5,1')->name('send-otp');
+    Route::get('/verify-otp', [AuthController::class, 'showVerifyOtpForm'])->name('verify-otp');
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('verify-otp.submit');
+    Route::get('/reset-password', [AuthController::class, 'showResetPasswordForm'])->name('reset-password');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('reset-password.submit');
+});
+
+// Protected Admin Panel
+Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    // Categories CRUD
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+    // Products CRUD
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::delete('/products/{productId}/images/{imageId}', [ProductController::class, 'deleteImage'])->name('products.images.delete');
+    Route::post('/products/{productId}/images/{imageId}/primary', [ProductController::class, 'setPrimaryImage'])->name('products.images.primary');
+
+    // Variants & Stock Management
+    Route::get('/variants', [VariantController::class, 'index'])->name('variants.index');
+    Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
+    Route::post('/stock/update', [StockController::class, 'update'])->name('stock.update');
+    Route::post('/stock/threshold', [StockController::class, 'updateThreshold'])->name('stock.threshold');
+
+    // Orders & Tracking
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
+    Route::put('/orders/{id}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
+    Route::get('/orders/{id}/print', [OrderController::class, 'printSlip'])->name('orders.print');
+    Route::post('/orders/{id}/tracking', [TrackingController::class, 'update'])->name('tracking.update');
+
+    // Customers & Marketing
+    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customers/{id}', [CustomerController::class, 'show'])->name('customers.show');
+    Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
+    Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
+    Route::put('/coupons/{coupon}', [CouponController::class, 'update'])->name('coupons.update');
+    Route::delete('/coupons/{coupon}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'exportCsv'])->name('reports.export');
+
+    // Content & Settings
+    Route::get('/banners', [BannerController::class, 'index'])->name('banners.index');
+    Route::post('/banners', [BannerController::class, 'store'])->name('banners.store');
+    Route::put('/banners/{id}', [BannerController::class, 'update'])->name('banners.update');
+    Route::delete('/banners/{id}', [BannerController::class, 'destroy'])->name('banners.destroy');
+
+    Route::get('/promo-sections', [PromoSectionController::class, 'index'])->name('promo-sections.index');
+    Route::put('/promo-sections/{id}', [PromoSectionController::class, 'update'])->name('promo-sections.update');
+    Route::post('/promo-sections/video', [PromoSectionController::class, 'updateVideo'])->name('promo-sections.video');
+
+    Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
+    Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('pages.edit');
+    Route::put('/pages/{id}', [PageController::class, 'update'])->name('pages.update');
+
+    Route::get('/seo', [SeoController::class, 'index'])->name('seo.index');
+    Route::post('/seo', [SeoController::class, 'update'])->name('seo.update');
+
+    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+
+    Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
+    Route::put('/enquiries/{id}/read', [EnquiryController::class, 'markRead'])->name('enquiries.read');
+    Route::delete('/enquiries/{id}', [EnquiryController::class, 'destroy'])->name('enquiries.destroy');
+});

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650" width="100%" height="100%">
+  <defs>
+    <radialGradient id="chocoGlow" cx="75%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#5E1D24" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#2D0B10" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#080204" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chocoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#140609"/>
+      <stop offset="50%" stop-color="#0B0305"/>
+      <stop offset="100%" stop-color="#030001"/>
+    </linearGradient>
+    <linearGradient id="goldLinear" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A87818"/>
+      <stop offset="35%" stop-color="#F4D388"/>
+      <stop offset="70%" stop-color="#D5AE67"/>
+      <stop offset="100%" stop-color="#96670E"/>
+    </linearGradient>
+    <linearGradient id="richChoco" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A2511"/>
+      <stop offset="50%" stop-color="#321609"/>
+      <stop offset="100%" stop-color="#1E0A04"/>
+    </linearGradient>
+    <linearGradient id="darkChoco" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B140A"/>
+      <stop offset="100%" stop-color="#140702"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Deep Canvas -->
+  <rect width="1600" height="650" fill="url(#chocoBg)"/>
+  <rect width="1600" height="650" fill="url(#chocoGlow)"/>
+
+  <!-- Celestial Radial Rings -->
+  <g stroke="url(#goldLinear)" stroke-width="1" opacity="0.12">
+    <circle cx="1250" cy="325" r="300" fill="none" stroke-dasharray="6 12"/>
+    <circle cx="1250" cy="325" r="220" fill="none"/>
+    <circle cx="1250" cy="325" r="150" fill="none" stroke-dasharray="4 6"/>
+    <line x1="900" y1="325" x2="1600" y2="325"/>
+    <line x1="1250" y1="0" x2="1250" y2="650"/>
+  </g>
+
+  <!-- Luxurious Chocolates, Cacao Pod & Dry Fruits Artwork -->
+  <g transform="translate(1120, 180)" filter="url(#softGlow)">
+    
+    <!-- Large Golden Platter / Display Slab -->
+    <ellipse cx="140" cy="230" rx="190" ry="38" fill="#1A0D08" stroke="url(#goldLinear)" stroke-width="2.5"/>
+    <ellipse cx="140" cy="226" rx="160" ry="30" fill="#29160E" stroke="url(#goldLinear)" stroke-width="1" opacity="0.5"/>
+
+    <!-- Exotic Ripe Cacao Pod (Cocoa Pod) in Background -->
+    <g transform="translate(160, 40) rotate(32)">
+      <!-- Pod Body -->
+      <path d="M0 0 C 40 -30, 120 -30, 160 10 C 120 70, 40 70, 0 0 Z" fill="#6B281B" stroke="url(#goldLinear)" stroke-width="1.8"/>
+      <!-- Pod Ridges -->
+      <path d="M0 0 C 40 -15, 120 -15, 160 10" fill="none" stroke="#8A3826" stroke-width="2"/>
+      <path d="M0 0 C 40 10, 120 10, 160 10" fill="none" stroke="#501C11" stroke-width="2"/>
+      <path d="M0 0 C 40 35, 120 35, 160 10" fill="none" stroke="#8A3826" stroke-width="2"/>
+      <!-- Stem -->
+      <path d="M160 10 L180 18" stroke="#4A1E14" stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Glossy Handcrafted Truffles & Chocolate Bars -->
+    <g transform="translate(40, 110)">
+      <!-- Gourmet Dark Chocolate Slab Cube 1 -->
+      <polygon points="40,50 85,30 130,50 85,70" fill="#3D1C0E" stroke="url(#goldLinear)" stroke-width="1.2"/>
+      <polygon points="40,50 85,70 85,115 40,95" fill="#250F07" stroke="url(#goldLinear)" stroke-width="1.2"/>
+      <polygon points="85,70 130,50 130,95 85,115" fill="#1C0A04" stroke="url(#goldLinear)" stroke-width="1.2"/>
+      <!-- Gold Leaf / Foil Flake on top -->
+      <path d="M75 45 C 80 40, 95 40, 90 55 C 85 60, 70 55, 75 45 Z" fill="url(#goldLinear)"/>
+
+      <!-- Second Chocolate Cube (Tilted) -->
+      <polygon points="105,75 145,55 185,75 145,95" fill="#4A2514" stroke="url(#goldLinear)" stroke-width="1"/>
+      <polygon points="105,75 145,95 145,135 105,115" fill="#301509" stroke="url(#goldLinear)" stroke-width="1"/>
+      <polygon points="145,95 185,75 185,115 145,135" fill="#220D05" stroke="url(#goldLinear)" stroke-width="1"/>
+
+      <!-- Round Gourmet Truffle with Cocoa Dusting -->
+      <circle cx="20" cy="115" r="24" fill="url(#richChoco)" stroke="url(#goldLinear)" stroke-width="1.5"/>
+      <path d="M8 100 C 18 92, 32 94, 34 108" stroke="#F4D388" stroke-width="1.5" fill="none" stroke-dasharray="2 3"/>
+
+      <!-- Crunchy Roasted Almonds & Cashews scatter -->
+      <!-- Roasted Almond 1 -->
+      <path d="M-15 140 C -25 125, -20 110, -5 120 C 10 130, 0 155, -15 140 Z" fill="#915228" stroke="url(#goldLinear)" stroke-width="1"/>
+      <!-- Cashew Nut -->
+      <path d="M175 135 C 190 120, 210 130, 205 145 C 198 160, 180 155, 175 135 Z" fill="#DBC69E" stroke="#A88B59" stroke-width="1"/>
+      <path d="M140 150 C 155 140, 170 148, 168 158" fill="none" stroke="#B89660" stroke-width="1"/>
+      <!-- Golden Raisin -->
+      <ellipse cx="60" cy="148" rx="8" ry="5" fill="#C98628" transform="rotate(-20 60 148)"/>
+      <ellipse cx="110" cy="145" rx="9" ry="5" fill="#8A4A1C" transform="rotate(30 110 145)"/>
+    </g>
+
+    <!-- Swirling Liquid Chocolate Ribbon / Gold Curve -->
+    <path d="M-40 220 C 60 180, 200 280, 320 220" fill="none" stroke="url(#goldLinear)" stroke-width="2" stroke-dasharray="6 6" opacity="0.4"/>
+  </g>
+
+  <!-- Luxury Seal Badge on Top Right -->
+  <g transform="translate(1420, 80)">
+    <circle cx="50" cy="50" r="42" fill="#1C0609" stroke="url(#goldLinear)" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="url(#goldLinear)" stroke-width="0.75" stroke-dasharray="3 3"/>
+    <text x="50" y="46" font-family="'Cinzel', serif" font-size="14" font-weight="bold" fill="#F4D388" text-anchor="middle" letter-spacing="2">GGL™</text>
+    <text x="50" y="60" font-family="'Inter', sans-serif" font-size="7" font-weight="600" fill="#E8A924" text-anchor="middle" letter-spacing="1">FINE CHOCOLATES</text>
+  </g>
+
+  <!-- Golden Frame Accent lines -->
+  <line x1="60" y1="25" x2="1540" y2="25" stroke="url(#goldLinear)" stroke-width="1" opacity="0.25"/>
+  <line x1="60" y1="625" x2="1540" y2="625" stroke="url(#goldLinear)" stroke-width="1" opacity="0.25"/>
+</svg>

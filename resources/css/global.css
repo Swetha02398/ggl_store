@@ -1,0 +1,190 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] {
+  display: none !important;
+}
+
+:root {
+  color-scheme: dark;
+  /* Gold (from logo) */
+  --gold-900: #7A5410;
+  --gold-700: #A87818;
+  --gold-500: #C8A858;
+  --gold-400: #D5AE67;
+  --gold-300: #E8D8B8;
+  --gold-gradient: linear-gradient(135deg, #A87818 0%, #D5AE67 45%, #C8A858 70%, #A87818 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #D5AE67 0%, #C8A858 50%, #A87818 100%);
+
+  /* Leaf Green (from logo) */
+  --green-800: #1F5E2E;
+  --green-600: #3C861E;
+  --green-500: #639C38;
+  --green-400: #8AB45B;
+  --green-300: #A4C639;
+  --green-gradient: linear-gradient(135deg, #3C861E 0%, #639C38 50%, #A4C639 100%);
+  --green-gradient-hover: linear-gradient(135deg, #639C38 0%, #A4C639 50%, #3C861E 100%);
+
+  /* Dark theme (DEFAULT) */
+  --bg: #000000;
+  --bg-elevated: #0B0B0B;
+  --surface: #141414;
+  --surface-glass: rgba(255, 255, 255, 0.05);
+  --border: rgba(200, 168, 88, 0.25);
+  --text: #F5F1E8;
+  --text-muted: #A59F90;
+
+  /* Status */
+  --success: #3C861E;
+  --warning: #D5AE67;
+  --danger: #C0392B;
+  --info: #4A90A4;
+}
+
+.light {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --bg-elevated: #F8F5EE;
+  --surface: #FAF7F0;
+  --surface-glass: rgba(200, 168, 88, 0.08);
+  --border: rgba(168, 120, 24, 0.3);
+  --text: #1A1A1A;
+  --text-muted: #555555;
+}
+
+/* Base resets & typography */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Poppins', sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: 'Cinzel', 'Playfair Display', serif;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.glass-card {
+  background: radial-gradient(100% 100% at 50% 0%, rgba(200, 168, 88, 0.08) 0%, rgba(20, 20, 20, 0.6) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(200, 168, 88, 0.6);
+  box-shadow: 0 0 24px rgba(200, 168, 88, 0.3);
+  transform: translateY(-3px);
+}
+
+.glass-header {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.light .glass-header {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Gold Gradient Text */
+.gold-gradient-text {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.green-gradient-text {
+  background: var(--green-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Buttons */
+.btn-gold {
+  background: var(--gold-gradient);
+  color: #000000;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 10px rgba(168, 120, 24, 0.25);
+}
+
+.btn-gold:hover {
+  background: var(--gold-gradient-hover);
+  box-shadow: 0 0 24px rgba(200, 168, 88, 0.45);
+  transform: translateY(-2px);
+}
+
+.btn-green {
+  background: var(--green-gradient);
+  color: #FFFFFF;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 10px rgba(60, 134, 30, 0.25);
+}
+
+.btn-green:hover {
+  background: var(--green-gradient-hover);
+  box-shadow: 0 0 24px rgba(99, 156, 56, 0.45);
+  transform: translateY(-2px);
+}
+
+.btn-outline-gold {
+  border: 1px solid var(--gold-500);
+  color: var(--gold-400);
+  background: transparent;
+  transition: all 0.25s ease;
+}
+
+.btn-outline-gold:hover {
+  background: rgba(200, 168, 88, 0.15);
+  border-color: var(--gold-300);
+  color: var(--gold-300);
+  box-shadow: 0 0 16px rgba(200, 168, 88, 0.3);
+}
+
+/* Hairline Borders */
+.gold-hairline {
+  border: 1px solid var(--border);
+}
+
+.gold-hairline-t {
+  border-top: 1px solid var(--border);
+}
+
+.gold-hairline-b {
+  border-bottom: 1px solid var(--border);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0B0B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7A5410;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C8A858;
+}

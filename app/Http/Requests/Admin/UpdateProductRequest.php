@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\Http\Requests\Shared\BaseRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateProductRequest extends BaseRequest
+{
+    public function rules(): array
+    {
+        $productId = $this->route('id') ?? $this->route('product');
+
+        return [
+            'category_id' => ['required', 'exists:categories,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'short_description' => ['nullable', 'string', 'max:500'],
+            'description' => ['nullable', 'string'],
+            'ingredients' => ['nullable', 'string'],
+            'shelf_life' => ['nullable', 'string', 'max:100'],
+            'hsn_code' => ['nullable', 'string', 'max:50'],
+            'mrp' => ['required', 'numeric', 'min:0'],
+            'sku' => ['required', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($productId)],
+            'status' => ['required', 'in:active,draft,inactive'],
+            'is_featured' => ['nullable', 'boolean'],
+            'is_new' => ['nullable', 'boolean'],
+            'is_best_seller' => ['nullable', 'boolean'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
+            'meta_keywords' => ['nullable', 'string', 'max:255'],
+            
+            // Image uploads
+            'images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:3072'],
+            
+            // Variants
+            'variants' => ['nullable', 'array'],
+            'variants.*.id' => ['nullable', 'integer'],
+            'variants.*.label' => ['required', 'string', 'max:100'],
+            'variants.*.sku' => ['nullable', 'string', 'max:100'],
+            'variants.*.price' => ['required', 'numeric', 'min:0'],
+            'variants.*.stock' => ['required', 'integer', 'min:0'],
+            'variants.*.is_default' => ['nullable'],
+        ];
+    }
+}
