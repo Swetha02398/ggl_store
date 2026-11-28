@@ -19,14 +19,18 @@
         <div class="glass-card rounded-2xl border border-gold-500/20 p-6 shadow-gold-sm space-y-4">
             <h2 class="text-xs font-heading font-bold gold-gradient-text uppercase tracking-wider border-b border-gold-500/15 pb-2">1. Brand Identity & Logos</h2>
             
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-dark-muted mb-1 font-medium">Brand Name *</label>
                     <input type="text" name="brand_name" value="{{ old('brand_name', $settings['brand_name']) }}" required class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text focus:border-gold-400 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-dark-muted mb-1 font-medium">Brand Tagline</label>
+                    <label class="block text-dark-muted mb-1 font-medium">Brand Tagline (English)</label>
                     <input type="text" name="brand_tagline" value="{{ old('brand_tagline', $settings['brand_tagline']) }}" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text focus:border-gold-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-dark-muted mb-1 font-medium">பிராண்ட் வாசகம் (Tagline in Tamil)</label>
+                    <input type="text" name="brand_tagline_ta" value="{{ old('brand_tagline_ta', $settings['brand_tagline_ta'] ?? '') }}" placeholder="தமிழ்நாட்டின் தூய இயற்கை விளைபொருட்கள்" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text focus:border-gold-400 focus:outline-none">
                 </div>
             </div>
 

@@ -5,13 +5,14 @@ document.addEventListener('DOMContentLoaded', () => {
     init3DCardTilt();
     initScrollParallax();
     initCoffeeSeedCursor();
+    initBackToTop();
 });
 
 /**
  * 1. 3D Scroll Reveal with Intersection Observer
  */
 function init3DScrollReveal() {
-    const targets = document.querySelectorAll('.scroll-3d, .scroll-3d-left, .scroll-3d-right, .scroll-reveal');
+    const targets = document.querySelectorAll('.scroll-3d, .scroll-3d-left, .scroll-3d-right, .scroll-reveal, [data-reveal="fade-up"], [data-stagger]');
     
     if (!('IntersectionObserver' in window)) {
         targets.forEach(el => el.classList.add('in-view', 'opacity-100', 'translate-y-0'));
@@ -125,7 +126,7 @@ function initCoffeeSeedCursor() {
         cursor.className = 'coffee-seed-cursor';
         cursor.innerHTML = `
             <div class="coffee-seed-wrap">
-                <svg viewBox="0 0 40 48" class="coffee-seed-svg" width="28" height="34">
+                <svg viewBox="0 0 40 48" class="coffee-seed-svg" width="18" height="22">
                     <defs>
                         <radialGradient id="coffeeRoast" cx="38%" cy="32%" r="65%">
                             <stop offset="0%" stop-color="#9E5D2A" />
@@ -236,7 +237,7 @@ function initCoffeeSeedCursor() {
         const tiltX = Math.min(Math.max(scrollVelocity * 0.6, -25), 25);
         const tiltY = Math.min(Math.max((mouseX - cursorX) * 0.8, -20), 20);
 
-        cursor.style.transform = `translate3d(${cursorX - 16}px, ${cursorY - 19}px, 0)`;
+        cursor.style.transform = `translate3d(${cursorX - 10}px, ${cursorY - 12}px, 0)`;
         if (wrap) {
             wrap.style.transform = `perspective(600px) rotateZ(${rollAngle.toFixed(1)}deg) rotateX(${tiltX.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg)`;
         }
@@ -248,3 +249,183 @@ function initCoffeeSeedCursor() {
     }
     render();
 }
+
+/**
+ * 5. Back to Top Smooth Scroll Helper
+ */
+function initBackToTop() {
+    const btn = document.getElementById('btn-back-to-top');
+    if (!btn) return;
+
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+}
+
+/**
+ * 6. Alpine Component: Collection Showcase
+ * Handles tab switching with smooth indicator slide, sessionStorage persistence,
+ * keyboard accessibility, and dynamic min-height to prevent layout jump.
+ */
+if (typeof window.collectionShowcase !== 'function') {
+    window.collectionShowcase = function (config) {
+        config = config || {};
+        return {
+            availableTabs: config.availableTabs || ['best_sellers', 'new', 'featured'],
+            activeTab: config.defaultTab || 'best_sellers',
+            viewAllUrls: config.viewAllUrls || {},
+            minHeight: 'auto',
+            indicatorStyle: {
+                transform: 'translateX(0px)',
+                width: '0px'
+            },
+
+            init() {
+                try {
+                    const saved = sessionStorage.getItem('ggl_collection_active_tab');
+                    if (saved && this.availableTabs.includes(saved)) {
+                        this.activeTab = saved;
+                    }
+                } catch (e) {}
+
+                this.updateIndicator();
+                this.updateMinHeight();
+                this.$nextTick(() => {
+                    this.updateIndicator();
+                    this.updateMinHeight();
+                });
+                setTimeout(() => {
+                    this.updateIndicator();
+                    this.updateMinHeight();
+                }, 100);
+            },
+
+            setTab(tabKey) {
+                if (!this.availableTabs.includes(tabKey)) return;
+                this.activeTab = tabKey;
+
+                try {
+                    sessionStorage.setItem('ggl_collection_active_tab', tabKey);
+                } catch (e) {}
+
+                this.$nextTick(() => {
+                    this.updateIndicator();
+                    this.updateMinHeight();
+                });
+            },
+
+            nextTab() {
+                const idx = this.availableTabs.indexOf(this.activeTab);
+                const nextIdx = (idx + 1) % this.availableTabs.length;
+                this.setTab(this.availableTabs[nextIdx]);
+                this.focusActiveTab();
+            },
+
+            prevTab() {
+                const idx = this.availableTabs.indexOf(this.activeTab);
+                const prevIdx = (idx - 1 + this.availableTabs.length) % this.availableTabs.length;
+                this.setTab(this.availableTabs[prevIdx]);
+                this.focusActiveTab();
+            },
+
+            firstTab() {
+                if (this.availableTabs.length > 0) {
+                    this.setTab(this.availableTabs[0]);
+                    this.focusActiveTab();
+                }
+            },
+
+            lastTab() {
+                if (this.availableTabs.length > 0) {
+                    this.setTab(this.availableTabs[this.availableTabs.length - 1]);
+                    this.focusActiveTab();
+                }
+            },
+
+            focusActiveTab() {
+                this.$nextTick(() => {
+                    const btn = this.$refs['tabBtn_' + this.activeTab];
+                    if (btn && typeof btn.focus === 'function') {
+                        btn.focus();
+                    }
+                });
+            },
+
+            updateIndicator() {
+                const activeBtn = this.$refs['tabBtn_' + this.activeTab];
+                const tabList = this.$refs.tabList;
+                if (!activeBtn || !tabList) return;
+
+                const listRect = tabList.getBoundingClientRect();
+                const btnRect = activeBtn.getBoundingClientRect();
+                const left = btnRect.left - listRect.left + tabList.scrollLeft;
+                const width = btnRect.width;
+
+                this.indicatorStyle = {
+                    transform: `translateX(${left}px)`,
+                    width: `${width}px`
+                };
+            },
+
+            updateMinHeight() {
+                const container = this.$refs.panelsContainer;
+                if (!container) return;
+
+                const panels = container.querySelectorAll('.collection-tabpanel');
+                let maxHeight = 0;
+
+                panels.forEach(panel => {
+                    const isHidden = (panel.style.display === 'none' || panel.hasAttribute('hidden') || panel.classList.contains('hidden'));
+                    if (isHidden) {
+                        panel.style.visibility = 'hidden';
+                        panel.style.display = 'block';
+                        panel.style.position = 'absolute';
+                        panel.style.top = '-9999px';
+                        panel.style.left = '0';
+                        panel.style.width = '100%';
+                    }
+
+                    const height = panel.offsetHeight;
+                    if (height > maxHeight) {
+                        maxHeight = height;
+                    }
+
+                    if (isHidden) {
+                        panel.style.visibility = '';
+                        panel.style.display = '';
+                        panel.style.position = '';
+                        panel.style.top = '';
+                        panel.style.left = '';
+                        panel.style.width = '';
+                    }
+                });
+
+                if (maxHeight > 0) {
+                    this.minHeight = `${maxHeight}px`;
+                }
+            },
+
+            onResize() {
+                this.updateIndicator();
+                this.updateMinHeight();
+            }
+        };
+    };
+}
+
+if (window.Alpine) {
+    try {
+        window.Alpine.data('collectionShowcase', window.collectionShowcase);
+    } catch(e) {}
+} else {
+    document.addEventListener('alpine:init', () => {
+        try {
+            window.Alpine.data('collectionShowcase', window.collectionShowcase);
+        } catch(e) {}
+    });
+}
+

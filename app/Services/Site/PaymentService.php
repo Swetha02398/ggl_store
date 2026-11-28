@@ -86,7 +86,7 @@ class PaymentService
     public function verifyRazorpaySignature(string $razorpayOrderId, string $razorpayPaymentId, string $signature): bool
     {
         // Support test/mock mode signatures
-        if (str_starts_with($razorpayOrderId, 'order_mock_') || str_starts_with($razorpayOrderId, 'order_test_')) {
+        if (str_starts_with($razorpayOrderId, 'order_mock_') || str_starts_with($razorpayOrderId, 'order_test_') || str_starts_with($razorpayOrderId, 'order_retry_mock_')) {
             return !empty($razorpayPaymentId);
         }
 

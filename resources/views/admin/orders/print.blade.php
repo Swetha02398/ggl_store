@@ -230,7 +230,11 @@
             @endif
             <tr>
                 <td style="color: #6b7280;">Standard Delivery:</td>
-                <td class="text-right font-mono" style="color: #059669;">FREE</td>
+                @if((float)$order->shipping_fee > 0)
+                    <td class="text-right font-mono">&#8377;{{ number_format($order->shipping_fee, 2) }}</td>
+                @else
+                    <td class="text-right font-mono" style="color: #059669;">FREE</td>
+                @endif
             </tr>
             <tr class="grand-total">
                 <td>Total MRP:</td>

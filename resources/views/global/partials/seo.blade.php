@@ -18,6 +18,7 @@
 <meta name="description" content="{{ $metaDesc }}">
 <meta name="keywords" content="{{ $keywords }}">
 <meta name="author" content="{{ config('brand.company') }}">
+<meta http-equiv="content-language" content="{{ app()->getLocale() }}">
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
@@ -25,6 +26,12 @@
 <meta property="og:title" content="{{ $pageTitle }}">
 <meta property="og:description" content="{{ $metaDesc }}">
 <meta property="og:image" content="{{ $ogImage }}">
+<meta property="og:locale" content="{{ app()->getLocale() === 'ta' ? 'ta_IN' : 'en_IN' }}">
+@if(app()->getLocale() === 'ta')
+<meta property="og:locale:alternate" content="en_IN">
+@else
+<meta property="og:locale:alternate" content="ta_IN">
+@endif
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image">

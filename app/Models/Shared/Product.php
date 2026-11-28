@@ -2,6 +2,7 @@
 
 namespace App\Models\Shared;
 
+use App\Shared\Concerns\HasTranslatedAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,15 +12,19 @@ use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslatedAttributes;
 
     protected $fillable = [
         'category_id',
         'name',
+        'name_ta',
         'slug',
         'short_description',
+        'short_description_ta',
         'description',
+        'description_ta',
         'ingredients',
+        'ingredients_ta',
         'shelf_life',
         'hsn_code',
         'mrp',
@@ -27,17 +32,25 @@ class Product extends Model
         'is_featured',
         'is_new',
         'is_best_seller',
+        'is_offer',
         'status',
         'meta_title',
+        'meta_title_ta',
         'meta_description',
+        'meta_description_ta',
         'meta_keywords',
     ];
+
+    protected array $translatableAttributes = ['name', 'description'];
+
+    protected $appends = ['display_price', 'display_name', 'in_stock'];
 
     protected $casts = [
         'mrp' => 'decimal:2',
         'is_featured' => 'boolean',
         'is_new' => 'boolean',
         'is_best_seller' => 'boolean',
+        'is_offer' => 'boolean',
     ];
 
     protected static function boot()
@@ -47,6 +60,12 @@ class Product extends Model
             if (empty($product->slug)) {
                 $product->slug = Str::slug($product->name);
             }
+        });
+        static::saved(function () {
+            \App\Services\Site\HomeService::clearCache();
+        });
+        static::deleted(function () {
+            \App\Services\Site\HomeService::clearCache();
         });
     }
 
@@ -75,6 +94,23 @@ class Product extends Model
     {
         return $this->hasOne(ProductVariant::class)
             ->ofMany(['is_default' => 'max', 'id' => 'min']);
+    }
+
+    public function offers(): HasMany
+    {
+        return $this->hasMany(Offer::class)->orderBy('sort_order', 'asc')->latest();
+    }
+
+    public function activeOffer(): HasOne
+    {
+        return $this->hasOne(Offer::class)
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
+            });
     }
 
     // Accessors

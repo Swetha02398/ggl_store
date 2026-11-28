@@ -1,5 +1,5 @@
 @extends('site.layouts.app', [
-    'title' => $page->meta_title ?? 'Shipping Policy | Golden Green Leaf (GGL™)'
+    'title' => ($page->display_meta_title ?? $page->display_title ?? __('Shipping Policy')) . ' | Golden Green Leaf (GGL™)'
 ])
 
 @section('content')
@@ -8,14 +8,14 @@
         
         <div class="flex items-center gap-2">
             <span class="w-6 h-0.5 bg-gold-400"></span>
-            <span class="text-xs uppercase tracking-widest font-mono text-gold-400 font-bold">Logistics & Care</span>
+            <span class="text-xs uppercase tracking-widest font-mono text-gold-400 font-bold">{{ __('Logistics & Care') }}</span>
         </div>
 
-        <h1 class="font-heading text-3xl sm:text-4xl font-bold gold-gradient-text">{{ $page->title ?? 'Shipping Policy' }}</h1>
+        <h1 class="font-heading text-3xl sm:text-4xl font-bold gold-gradient-text">{{ $page->display_title ?? __('Shipping Policy') }}</h1>
 
         <div class="prose prose-invert max-w-none text-dark-text text-xs sm:text-sm leading-relaxed space-y-4">
-            @if($page && $page->content)
-                {!! $page->content !!}
+            @if($page && ($page->display_content || $page->content))
+                {!! $page->display_content ?: $page->content !!}
             @else
                 <h2>Packaging & Dispatch Standards</h2>
                 <p>All oils, teas, honey, and dry fruits are packed in food-grade, leak-proof materials and dispatched within 24 to 48 hours of order confirmation from our Pudukkottai depot.</p>

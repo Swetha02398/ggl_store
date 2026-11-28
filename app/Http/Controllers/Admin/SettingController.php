@@ -16,6 +16,7 @@ class SettingController extends Controller
         $settings = [
             'brand_name' => Setting::get('brand_name', 'Golden Green Leaf'),
             'brand_tagline' => Setting::get('brand_tagline', 'Pure Natural Harvests of Tamil Nadu'),
+            'brand_tagline_ta' => Setting::get('brand_tagline_ta', 'தமிழ்நாட்டின் தூய இயற்கை விளைபொருட்கள்'),
             'company_name' => Setting::get('company_name', 'Sree Karkuvel Agencies'),
             'owner_name' => Setting::get('owner_name', 'Subha'),
             'address' => Setting::get('address', '63/31, Kamarajapuram 8th Street, Pudukkottai, Tamil Nadu – 622001'),
@@ -43,6 +44,7 @@ class SettingController extends Controller
         $validated = $request->validate([
             'brand_name' => ['required', 'string', 'max:120'],
             'brand_tagline' => ['nullable', 'string', 'max:255'],
+            'brand_tagline_ta' => ['nullable', 'string', 'max:255'],
             'company_name' => ['required', 'string', 'max:150'],
             'owner_name' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:255'],
@@ -63,18 +65,28 @@ class SettingController extends Controller
         ]);
 
         // Handle Logo Uploads
+        $logoDir = public_path('assets/logo');
+        if (!file_exists($logoDir)) {
+            mkdir($logoDir, 0755, true);
+        }
+
         if ($request->hasFile('logo_light_file')) {
-            $path = $request->file('logo_light_file')->store('brand', 'public');
-            Setting::set('logo_light', 'storage/' . $path);
+            $file = $request->file('logo_light_file');
+            $filename = 'logo-light-' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($logoDir, $filename);
+            Setting::set('logo_light', 'assets/logo/' . $filename);
         }
 
         if ($request->hasFile('logo_dark_file')) {
-            $path = $request->file('logo_dark_file')->store('brand', 'public');
-            Setting::set('logo_dark', 'storage/' . $path);
+            $file = $request->file('logo_dark_file');
+            $filename = 'logo-dark-' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($logoDir, $filename);
+            Setting::set('logo_dark', 'assets/logo/' . $filename);
         }
 
         Setting::set('brand_name', $validated['brand_name']);
         Setting::set('brand_tagline', $validated['brand_tagline'] ?? '');
+        Setting::set('brand_tagline_ta', $validated['brand_tagline_ta'] ?? '');
         Setting::set('company_name', $validated['company_name']);
         Setting::set('owner_name', $validated['owner_name']);
         Setting::set('address', $validated['address']);

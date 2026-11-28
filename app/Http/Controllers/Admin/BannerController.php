@@ -7,6 +7,7 @@ use App\Models\Shared\Banner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class BannerController extends Controller
@@ -21,25 +22,38 @@ class BannerController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'title_ta' => ['nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:500'],
+            'subtitle_ta' => ['nullable', 'string', 'max:500'],
             'badge_text' => ['nullable', 'string', 'max:100'],
             'button_text' => ['required', 'string', 'max:100'],
+            'button_text_ta' => ['nullable', 'string', 'max:100'],
             'button_link' => ['required', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'file', 'mimes:jpeg,png,jpg,webp,svg,mp4,webm,mov', 'max:51200'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('banners', 'public');
+            $bannerDir = public_path('assets/banners');
+            if (!file_exists($bannerDir)) {
+                mkdir($bannerDir, 0755, true);
+            }
+            $file = $request->file('image');
+            $filename = 'banner-' . time() . '-' . Str::random(4) . '.' . $file->getClientOriginalExtension();
+            $file->move($bannerDir, $filename);
+            $imagePath = 'assets/banners/' . $filename;
         }
 
         Banner::create([
             'title' => $validated['title'],
+            'title_ta' => $validated['title_ta'] ?? null,
             'subtitle' => $validated['subtitle'] ?? null,
+            'subtitle_ta' => $validated['subtitle_ta'] ?? null,
             'badge_text' => $validated['badge_text'] ?? null,
             'button_text' => $validated['button_text'],
+            'button_text_ta' => $validated['button_text_ta'] ?? null,
             'button_link' => $validated['button_link'],
             'sort_order' => $validated['sort_order'] ?? 0,
             'image_path' => $imagePath,
@@ -55,27 +69,43 @@ class BannerController extends Controller
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'title_ta' => ['nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:500'],
+            'subtitle_ta' => ['nullable', 'string', 'max:500'],
             'badge_text' => ['nullable', 'string', 'max:100'],
             'button_text' => ['required', 'string', 'max:100'],
+            'button_text_ta' => ['nullable', 'string', 'max:100'],
             'button_link' => ['required', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'file', 'mimes:jpeg,png,jpg,webp,svg,mp4,webm,mov', 'max:51200'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         if ($request->hasFile('image')) {
+            if ($banner->image_path && file_exists(public_path($banner->image_path))) {
+                @unlink(public_path($banner->image_path));
+            }
             if ($banner->image_path && Storage::disk('public')->exists($banner->image_path)) {
                 Storage::disk('public')->delete($banner->image_path);
             }
-            $banner->image_path = $request->file('image')->store('banners', 'public');
+            $bannerDir = public_path('assets/banners');
+            if (!file_exists($bannerDir)) {
+                mkdir($bannerDir, 0755, true);
+            }
+            $file = $request->file('image');
+            $filename = 'banner-' . time() . '-' . Str::random(4) . '.' . $file->getClientOriginalExtension();
+            $file->move($bannerDir, $filename);
+            $banner->image_path = 'assets/banners/' . $filename;
         }
 
         $banner->update([
             'title' => $validated['title'],
+            'title_ta' => $validated['title_ta'] ?? null,
             'subtitle' => $validated['subtitle'] ?? null,
+            'subtitle_ta' => $validated['subtitle_ta'] ?? null,
             'badge_text' => $validated['badge_text'] ?? null,
             'button_text' => $validated['button_text'],
+            'button_text_ta' => $validated['button_text_ta'] ?? null,
             'button_link' => $validated['button_link'],
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active', false),
@@ -87,6 +117,9 @@ class BannerController extends Controller
     public function destroy($id): RedirectResponse
     {
         $banner = Banner::findOrFail($id);
+        if ($banner->image_path && file_exists(public_path($banner->image_path))) {
+            @unlink(public_path($banner->image_path));
+        }
         if ($banner->image_path && Storage::disk('public')->exists($banner->image_path)) {
             Storage::disk('public')->delete($banner->image_path);
         }

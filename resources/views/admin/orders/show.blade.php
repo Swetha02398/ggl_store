@@ -75,7 +75,11 @@
 
                     <div class="flex justify-between text-dark-muted">
                         <span>Shipping Fee</span>
-                        <span class="text-green-400 font-mono">₹0.00 (Free)</span>
+                        @if((float)$order->shipping_fee > 0)
+                            <span class="text-gold-300 font-mono">₹{{ number_format($order->shipping_fee, 2) }}</span>
+                        @else
+                            <span class="text-green-400 font-mono">₹0.00 (Free)</span>
+                        @endif
                     </div>
 
                     <div class="flex justify-between text-sm font-bold pt-2 border-t border-gold-500/20 text-dark-text">

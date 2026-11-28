@@ -7,6 +7,7 @@ use App\Http\Controllers\Site\CategoryController;
 use App\Http\Controllers\Site\CheckoutController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\OfferController;
 use App\Http\Controllers\Site\OrderController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PaymentController;
@@ -30,6 +31,7 @@ Route::middleware('guest:web')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:web')->name('logout');
 
 // Catalog & Search
+Route::get('/offers', [OfferController::class, 'index'])->name('offers');
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/category/{slug}', [CategoryController::class, 'show'])->name('category.show');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');

@@ -3,6 +3,7 @@
 namespace App\Models\Site;
 
 use App\Models\Shared\Coupon;
+use App\Models\Shared\Setting;
 use App\Models\Shared\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -55,9 +56,27 @@ class Cart extends Model
         return $this->coupon->calculateDiscount($this->subtotal);
     }
 
+    public function getShippingFeeAttribute(): float
+    {
+        if ($this->items->isEmpty() || $this->subtotal <= 0) {
+            return 0.0;
+        }
+
+        $subtotalAfterDiscount = max(0, $this->subtotal - $this->discount);
+        $freeShippingEnabled = (bool) Setting::get('shipping_enable_free', '1');
+        $freeThreshold = (float) Setting::get('shipping_free_threshold', '499');
+        $defaultFee = (float) Setting::get('shipping_fee_default', '0');
+
+        if ($freeShippingEnabled && $subtotalAfterDiscount >= $freeThreshold) {
+            return 0.0;
+        }
+
+        return $defaultFee;
+    }
+
     public function getTotalAttribute(): float
     {
-        return max(0, round($this->subtotal - $this->discount, 2));
+        return max(0, round($this->subtotal - $this->discount + $this->shipping_fee, 2));
     }
 
     public function getItemsCountAttribute(): int

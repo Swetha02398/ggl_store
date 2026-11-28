@@ -2,15 +2,18 @@
 
 namespace App\Models\Shared;
 
+use App\Shared\Concerns\HasTranslatedAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Coupon extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslatedAttributes;
 
     protected $fillable = [
         'code',
+        'description',
+        'description_ta',
         'type', // percentage, flat
         'value',
         'min_order_value',

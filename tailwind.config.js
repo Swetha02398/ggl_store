@@ -20,11 +20,11 @@ export default {
     extend: {
       colors: {
         gold: {
-          300: '#E8D8B8',
-          400: '#D5AE67',
-          500: '#C8A858',
-          700: '#A87818',
-          900: '#7A5410',
+          300: 'rgb(var(--color-gold-300-rgb) / <alpha-value>)',
+          400: 'rgb(var(--color-gold-400-rgb) / <alpha-value>)',
+          500: 'rgb(var(--color-gold-500-rgb) / <alpha-value>)',
+          700: 'rgb(var(--color-gold-700-rgb) / <alpha-value>)',
+          900: 'rgb(var(--color-gold-900-rgb) / <alpha-value>)',
         },
         leaf: {
           300: '#A4C639',
@@ -45,7 +45,7 @@ export default {
           elevated: '#0B0B0B',
           surface: '#141414',
           'surface-glass': 'rgba(255, 255, 255, 0.05)',
-          border: 'rgba(200, 168, 88, 0.25)',
+          border: 'var(--border, rgba(200, 168, 88, 0.25))',
           text: '#F5F1E8',
           muted: '#A59F90',
         },
@@ -76,6 +76,8 @@ export default {
       fontFamily: {
         heading: ['Cinzel', 'Playfair Display', 'serif'],
         body: ['Inter', 'Poppins', 'sans-serif'],
+        tamil: ['Noto Sans Tamil', 'Inter', 'sans-serif'],
+        'tamil-heading': ['Noto Serif Tamil', 'Playfair Display', 'serif'],
       },
     },
   },

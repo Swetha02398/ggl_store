@@ -7,9 +7,12 @@
     activeBanner: {
         id: null,
         title: '',
+        title_ta: '',
         subtitle: '',
+        subtitle_ta: '',
         badge_text: '',
         button_text: 'Explore Collection',
+        button_text_ta: 'தொகுப்பை ஆராயுங்கள்',
         button_link: '/products',
         sort_order: 0,
         is_active: 1
@@ -18,12 +21,16 @@
         this.activeBanner = {
             id: banner.id,
             title: banner.title,
+            title_ta: banner.title_ta || '',
             subtitle: banner.subtitle || '',
+            subtitle_ta: banner.subtitle_ta || '',
             badge_text: banner.badge_text || '',
             button_text: banner.button_text,
+            button_text_ta: banner.button_text_ta || '',
             button_link: banner.button_link,
             sort_order: banner.sort_order,
             image_url: banner.image_url || null,
+            is_video: banner.is_video || false,
             is_active: banner.is_active ? 1 : 0
         };
         this.editModal = true;
@@ -70,9 +77,16 @@
                             </td>
                             <td class="p-3.5">
                                 @if($banner->image_url)
-                                    <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" class="w-20 h-10 object-cover rounded-lg border border-gold-500/30 bg-surface shadow-sm">
+                                    @if($banner->is_video)
+                                        <div class="relative w-20 h-10 rounded-lg overflow-hidden border border-gold-500/30 bg-surface shadow-sm group">
+                                            <video src="{{ $banner->image_url }}" class="w-full h-full object-cover" muted autoplay loop playsinline></video>
+                                            <span class="absolute bottom-0.5 right-0.5 bg-black/80 text-gold-400 text-[8px] font-mono px-1 rounded uppercase font-bold">Video</span>
+                                        </div>
+                                    @else
+                                        <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}" class="w-20 h-10 object-cover rounded-lg border border-gold-500/30 bg-surface shadow-sm">
+                                    @endif
                                 @else
-                                    <div class="w-20 h-10 rounded-lg bg-surface border border-gold-500/20 flex items-center justify-center text-[9px] text-dark-muted font-mono">No Image</div>
+                                    <div class="w-20 h-10 rounded-lg bg-surface border border-gold-500/20 flex items-center justify-center text-[9px] text-dark-muted font-mono">No Media</div>
                                 @endif
                             </td>
                             <td class="p-3.5">
@@ -132,13 +146,25 @@
             </div>
             <form action="{{ route('admin.banners.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
                 @csrf
-                <div>
-                    <label class="block text-dark-muted mb-1 font-medium">Headline Title *</label>
-                    <input type="text" name="title" required placeholder="e.g. Pure Nilgiri Whole Leaf Teas" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">Headline Title (English) *</label>
+                        <input type="text" name="title" required placeholder="e.g. Pure Nilgiri Whole Leaf Teas" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">தலைப்பு (Tamil)</label>
+                        <input type="text" name="title_ta" placeholder="எ.கா. தூய நீலகிரி தேயிலை" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-dark-muted mb-1 font-medium">Subtext / Description</label>
-                    <textarea name="subtitle" rows="2" placeholder="Brief description displayed under the headline..." class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none resize-none"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">Subtext (English)</label>
+                        <textarea name="subtitle" rows="2" placeholder="Brief description in English..." class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">துணை உரை (Tamil)</label>
+                        <textarea name="subtitle_ta" rows="2" placeholder="விளக்கம் தமிழில்..." class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none resize-none"></textarea>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -150,19 +176,23 @@
                         <input type="number" name="sort_order" value="0" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none font-mono">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-dark-muted mb-1 font-medium">Button Text *</label>
+                        <label class="block text-dark-muted mb-1 font-medium">Button (English) *</label>
                         <input type="text" name="button_text" required value="Explore Collection" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-dark-muted mb-1 font-medium">Button Target Link *</label>
+                        <label class="block text-dark-muted mb-1 font-medium">பொத்தான் (Tamil)</label>
+                        <input type="text" name="button_text_ta" value="தொகுப்பை ஆராயுங்கள்" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">Target Link *</label>
                         <input type="text" name="button_link" required value="/products" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text font-mono focus:border-gold-400 focus:outline-none">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-dark-muted mb-1 font-medium">Background Image (Optional)</label>
-                    <input type="file" name="image" accept="image/*" class="w-full text-xs text-dark-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500/20 file:text-gold-300 hover:file:bg-gold-500/30">
+                    <label class="block text-dark-muted mb-1 font-medium">Background Media (Image or MP4 Video)</label>
+                    <input type="file" name="image" accept="image/*,video/mp4,video/webm" class="w-full text-xs text-dark-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500/20 file:text-gold-300 hover:file:bg-gold-500/30">
                 </div>
                 <div class="flex items-center gap-2 pt-2">
                     <input type="checkbox" name="is_active" id="create_banner_active" value="1" checked class="rounded border-gold-500/30 text-gold-500 bg-surface-elevated focus:ring-gold-500">
@@ -186,13 +216,25 @@
             <form :action="'{{ url('/admin/banners') }}/' + activeBanner.id" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
                 @csrf
                 @method('PUT')
-                <div>
-                    <label class="block text-dark-muted mb-1 font-medium">Headline Title *</label>
-                    <input type="text" name="title" x-model="activeBanner.title" required class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">Headline Title (English) *</label>
+                        <input type="text" name="title" x-model="activeBanner.title" required class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">தலைப்பு (Tamil)</label>
+                        <input type="text" name="title_ta" x-model="activeBanner.title_ta" placeholder="எ.கா. தூய நீலகிரி தேயிலை" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-dark-muted mb-1 font-medium">Subtext / Description</label>
-                    <textarea name="subtitle" x-model="activeBanner.subtitle" rows="2" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none resize-none"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">Subtext (English)</label>
+                        <textarea name="subtitle" x-model="activeBanner.subtitle" rows="2" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">துணை உரை (Tamil)</label>
+                        <textarea name="subtitle_ta" x-model="activeBanner.subtitle_ta" rows="2" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none resize-none"></textarea>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -204,25 +246,34 @@
                         <input type="number" name="sort_order" x-model="activeBanner.sort_order" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none font-mono">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-dark-muted mb-1 font-medium">Button Text *</label>
+                        <label class="block text-dark-muted mb-1 font-medium">Button (English) *</label>
                         <input type="text" name="button_text" x-model="activeBanner.button_text" required class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-dark-muted mb-1 font-medium">Button Target Link *</label>
+                        <label class="block text-dark-muted mb-1 font-medium">பொத்தான் (Tamil)</label>
+                        <input type="text" name="button_text_ta" x-model="activeBanner.button_text_ta" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-dark-muted mb-1 font-medium">Target Link *</label>
                         <input type="text" name="button_link" x-model="activeBanner.button_link" required class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-lg px-3 py-2 text-dark-text font-mono focus:border-gold-400 focus:outline-none">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-dark-muted mb-1 font-medium">Banner Background Image</label>
+                    <label class="block text-dark-muted mb-1 font-medium">Banner Background Media (Image or MP4 Video)</label>
                     <template x-if="activeBanner.image_url">
                         <div class="mb-2 flex items-center gap-3 p-2 rounded-lg bg-surface-elevated/90 border border-gold-500/20">
-                            <img :src="activeBanner.image_url" alt="Preview" class="w-24 h-12 object-cover rounded border border-gold-500/30">
-                            <span class="text-[11px] text-dark-muted">Current banner graphic</span>
+                            <template x-if="activeBanner.is_video">
+                                <video :src="activeBanner.image_url" class="w-24 h-12 object-cover rounded border border-gold-500/30" muted autoplay loop playsinline></video>
+                            </template>
+                            <template x-if="!activeBanner.is_video">
+                                <img :src="activeBanner.image_url" alt="Preview" class="w-24 h-12 object-cover rounded border border-gold-500/30">
+                            </template>
+                            <span class="text-[11px] text-dark-muted" x-text="activeBanner.is_video ? 'Current banner video (MP4)' : 'Current banner graphic'"></span>
                         </div>
                     </template>
-                    <input type="file" name="image" accept="image/*" class="w-full text-xs text-dark-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500/20 file:text-gold-300 hover:file:bg-gold-500/30">
+                    <input type="file" name="image" accept="image/*,video/mp4,video/webm" class="w-full text-xs text-dark-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500/20 file:text-gold-300 hover:file:bg-gold-500/30">
                 </div>
                 <div class="flex items-center gap-2 pt-2">
                     <input type="checkbox" name="is_active" id="edit_banner_active" value="1" :checked="activeBanner.is_active == 1" class="rounded border-gold-500/30 text-gold-500 bg-surface-elevated focus:ring-gold-500">

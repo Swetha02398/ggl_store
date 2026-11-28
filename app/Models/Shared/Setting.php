@@ -24,6 +24,19 @@ class Setting extends Model
         });
     }
 
+    public static function getTranslated(string $key, mixed $default = null): mixed
+    {
+        $locale = app()->getLocale();
+        if ($locale === 'ta') {
+            $valTa = static::get("{$key}_ta");
+            if (!empty($valTa) && trim((string)$valTa) !== '') {
+                return $valTa;
+            }
+        }
+
+        return static::get($key, $default);
+    }
+
     public static function set(string $key, mixed $value, string $group = 'general'): static
     {
         Cache::forget("setting_{$key}");

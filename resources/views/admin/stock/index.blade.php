@@ -2,6 +2,10 @@
 
 @section('content')
 <div x-data="{
+    threshold: {{ $threshold }},
+    totalVariants: {{ $totalVariants }},
+    lowCount: {{ $lowStockCount }},
+    zeroCount: {{ $zeroStockCount }},
     async updateStock(variantId, newStock) {
         try {
             const token = document.querySelector('meta[name=csrf-token]').content;
@@ -16,12 +20,27 @@
             });
             const data = await res.json();
             if (data.success) {
+                if (data.zero_stock_count !== undefined) {
+                    this.zeroCount = data.zero_stock_count;
+                }
+                if (data.low_stock_count !== undefined) {
+                    this.lowCount = data.low_stock_count;
+                }
+                window.dispatchEvent(new CustomEvent('stock-count-updated', {
+                    detail: {
+                        zeroStockCount: data.zero_stock_count,
+                        lowStockCount: data.low_stock_count
+                    }
+                }));
                 window.showToast(data.message, 'success');
+                return data;
             } else {
-                window.showToast('Failed to update stock.', 'error');
+                window.showToast(data.message || 'Failed to update stock.', 'error');
+                return null;
             }
         } catch (err) {
             window.showToast('Network error updating stock.', 'error');
+            return null;
         }
     }
 }" class="space-y-6">
@@ -40,7 +59,9 @@
                 <span class="text-gold-400 font-semibold block">Low Stock Alert:</span>
                 <span class="text-[10px] text-dark-muted">&le; {{ $threshold }} units</span>
             </div>
-            <input type="number" name="threshold" value="{{ $threshold }}" min="1" max="1000" class="w-16 px-2 py-1 text-xs rounded bg-dark-surface border border-gold-500/40 text-white font-mono text-center">
+            <div class="relative">
+                <input type="number" name="threshold" value="{{ $threshold }}" min="1" max="1000" class="w-16 px-2 py-1 text-xs rounded bg-dark-surface border border-gold-500/40 text-white font-mono text-center">
+            </div>
             <button type="submit" class="px-2.5 py-1 text-[11px] font-semibold bg-gold-500/20 text-gold-300 hover:bg-gold-500/30 rounded border border-gold-500/40 transition">
                 Set
             </button>
@@ -75,7 +96,7 @@
                 </span>
             </div>
             <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-3xl font-extrabold text-yellow-400">{{ $lowStockCount }}</span>
+                <span class="text-3xl font-extrabold text-yellow-400" x-text="lowCount">{{ $lowStockCount }}</span>
                 <span class="text-xs text-yellow-400">&le; {{ $threshold }} units remaining</span>
             </div>
         </a>
@@ -90,7 +111,7 @@
                 </span>
             </div>
             <div class="mt-3 flex items-baseline justify-between">
-                <span class="text-3xl font-extrabold text-red-400">{{ $zeroStockCount }}</span>
+                <span class="text-3xl font-extrabold text-red-400" x-text="zeroCount">{{ $zeroStockCount }}</span>
                 <span class="text-xs text-red-400">Immediate Restock</span>
             </div>
         </a>
@@ -145,7 +166,25 @@
                 </thead>
                 <tbody>
                     @forelse($variants as $variant)
-                        <tr x-data="{ currentStock: {{ $variant->stock }} }">
+                        <tr x-data="{ 
+                            currentStock: {{ (int) $variant->stock }}, 
+                            savedStock: {{ (int) $variant->stock }},
+                            saving: false,
+                            async saveStock() {
+                                const val = parseInt(this.currentStock);
+                                if (isNaN(val) || val < 0) {
+                                    window.showToast('Please enter a valid stock number (0 or higher).', 'error');
+                                    return;
+                                }
+                                this.saving = true;
+                                const res = await updateStock({{ $variant->id }}, val);
+                                this.saving = false;
+                                if (res && res.success) {
+                                    this.savedStock = res.stock;
+                                    this.currentStock = res.stock;
+                                }
+                            }
+                        }">
                             <td>
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-lg bg-dark-surface border border-gold-500/20 overflow-hidden shrink-0 flex items-center justify-center">
@@ -178,31 +217,52 @@
                                 <span class="font-bold text-white text-xs">&#8377;{{ number_format($variant->price, 2) }}</span>
                             </td>
                             <td>
-                                @if($variant->stock <= 0)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30">
-                                        Out of Stock
-                                    </span>
-                                @elseif($variant->stock <= $threshold)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-yellow-500/15 text-yellow-300 border border-yellow-500/30">
-                                        Low Stock
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-leaf-500/15 text-leaf-300 border border-leaf-500/30">
-                                        In Stock
-                                    </span>
-                                @endif
+                                <span x-show="savedStock <= 0" 
+                                      style="{{ $variant->stock <= 0 ? '' : 'display: none;' }}"
+                                      class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30">
+                                    Out of Stock
+                                </span>
+                                <span x-show="savedStock > 0 && savedStock <= threshold" 
+                                      style="{{ ($variant->stock > 0 && $variant->stock <= $threshold) ? '' : 'display: none;' }}"
+                                      class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-yellow-500/15 text-yellow-300 border border-yellow-500/30">
+                                    Low Stock
+                                </span>
+                                <span x-show="savedStock > threshold" 
+                                      style="{{ $variant->stock > $threshold ? '' : 'display: none;' }}"
+                                      class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-leaf-500/15 text-leaf-300 border border-leaf-500/30">
+                                    In Stock
+                                </span>
                             </td>
                             <td>
-                                <span class="font-mono font-bold text-sm" :class="{ 'text-red-400': currentStock <= 0, 'text-yellow-400': currentStock > 0 && currentStock <= {{ $threshold }}, 'text-white': currentStock > {{ $threshold }} }" x-text="currentStock + ' units'"></span>
+                                <span class="font-mono font-bold text-sm" 
+                                      :class="{ 
+                                          'text-red-400': savedStock <= 0, 
+                                          'text-yellow-400': savedStock > 0 && savedStock <= threshold, 
+                                          'text-white': savedStock > threshold 
+                                      }" 
+                                      x-text="savedStock + ' units'">
+                                    {{ $variant->stock }} units
+                                </span>
                             </td>
                             <td class="text-right">
                                 <div class="inline-flex items-center gap-2 justify-end">
-                                    <input type="number" x-model="currentStock" min="0" 
-                                           class="w-20 px-2.5 py-1 text-xs rounded bg-dark-surface border border-gold-500/30 text-white font-mono text-center focus:outline-none focus:border-gold-400">
+                                    <input type="number" 
+                                           x-model.number="currentStock" 
+                                           @keydown.enter.prevent="saveStock()"
+                                           min="0" 
+                                           class="w-20 px-2.5 py-1 text-xs rounded bg-dark-surface border border-gold-500/30 text-white font-mono text-center focus:outline-none focus:border-gold-400 transition"
+                                           :class="{ 'border-gold-400 ring-1 ring-gold-400/40': currentStock !== savedStock }">
                                     
-                                    <button type="button" @click="updateStock({{ $variant->id }}, currentStock)" 
-                                            class="px-3 py-1 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded text-xs font-semibold border border-gold-500/40 transition">
-                                        Save
+                                    <button type="button" 
+                                            @click="saveStock()" 
+                                            :disabled="saving"
+                                            class="px-3 py-1 bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 rounded text-xs font-semibold border border-gold-500/40 transition flex items-center gap-1.5 disabled:opacity-50"
+                                            :class="{ 'bg-gold-500/35 text-white border-gold-400 shadow-sm': currentStock !== savedStock }">
+                                        <svg x-show="saving" class="animate-spin w-3 h-3 text-gold-300" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                        </svg>
+                                        <span x-text="saving ? 'Saving...' : 'Save'">Save</span>
                                     </button>
                                 </div>
                             </td>

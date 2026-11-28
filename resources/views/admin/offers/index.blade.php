@@ -1,0 +1,614 @@
+@extends('admin.layouts.admin', ['title' => 'Product Offers Management'])
+
+@section('content')
+<div x-data="{
+    createModal: false,
+    editModal: false,
+    productsList: {{ Js::from($products) }},
+    activeOffer: {
+        id: null,
+        product_id: '',
+        title: '',
+        title_ta: '',
+        badge_text: '',
+        badge_text_ta: '',
+        type: 'percentage',
+        discount_value: '',
+        description: '',
+        description_ta: '',
+        starts_at: '',
+        expires_at: '',
+        is_active: 1
+    },
+    newOffer: {
+        product_id: '',
+        title: '',
+        title_ta: '',
+        badge_text: '',
+        badge_text_ta: '',
+        type: 'percentage',
+        discount_value: '',
+        description: '',
+        description_ta: '',
+        starts_at: '',
+        expires_at: '',
+        is_active: 1
+    },
+
+    getSelectedProduct(productId) {
+        if (!productId) return null;
+        return this.productsList.find(p => p.id == productId) || null;
+    },
+
+    calcDiscount(productId, type, val) {
+        const prod = this.getSelectedProduct(productId);
+        if (!prod || !val || isNaN(val)) {
+            return { original: 0, discount: 0, offer: 0, percent: 0 };
+        }
+        const orig = parseFloat(prod.price) || 0;
+        const discountVal = parseFloat(val) || 0;
+        let discount = 0;
+        let percent = 0;
+
+        if (type === 'percentage') {
+            percent = Math.min(100, Math.max(0, discountVal));
+            discount = (orig * percent) / 100;
+        } else {
+            discount = Math.min(orig, Math.max(0, discountVal));
+            percent = orig > 0 ? Math.round((discount / orig) * 100) : 0;
+        }
+
+        const offer = Math.max(0, orig - discount);
+        return {
+            original: orig.toFixed(2),
+            discount: discount.toFixed(2),
+            offer: offer.toFixed(2),
+            percent: Math.round(percent)
+        };
+    },
+
+    openEdit(offer) {
+        this.activeOffer = {
+            id: offer.id,
+            product_id: offer.product_id,
+            title: offer.title,
+            title_ta: offer.title_ta || '',
+            badge_text: offer.badge_text || '',
+            badge_text_ta: offer.badge_text_ta || '',
+            type: offer.type || 'percentage',
+            discount_value: offer.discount_value,
+            description: offer.description || '',
+            description_ta: offer.description_ta || '',
+            starts_at: offer.starts_at ? offer.starts_at.replace(' ', 'T').substring(0, 16) : '',
+            expires_at: offer.expires_at ? offer.expires_at.replace(' ', 'T').substring(0, 16) : '',
+            is_active: offer.is_active ? 1 : 0
+        };
+        this.editModal = true;
+    }
+}" class="space-y-6">
+
+    <!-- Top Header -->
+    <div class="glass-card p-6 rounded-2xl border border-gold-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">Promotions</span>
+                <h1 class="text-xl font-heading font-bold gold-gradient-text">Product Offers & Special Deals</h1>
+            </div>
+            <p class="text-xs text-dark-muted mt-1">Configure percentage or flat price cuts for products, with live discount calculation, badges, and storefront showcase.</p>
+        </div>
+        <div>
+            <button @click="createModal = true" class="btn-gold px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 shadow-gold-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Create New Offer</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="glass-card p-4 rounded-xl border border-gold-500/10">
+        <form method="GET" action="{{ route('admin.offers.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search offer title, product name or SKU..." class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text placeholder-dark-muted/60 focus:border-gold-400 focus:outline-none">
+            </div>
+            <div>
+                <select name="type" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    <option value="">All Discount Types</option>
+                    <option value="percentage" {{ request('type') == 'percentage' ? 'selected' : '' }}>Percentage (%)</option>
+                    <option value="fixed" {{ request('type') == 'fixed' ? 'selected' : '' }}>Flat Amount (₹)</option>
+                </select>
+            </div>
+            <div>
+                <select name="status" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    <option value="">All Statuses</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active Only</option>
+                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive / Paused</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="submit" class="w-full btn-gold px-3 py-1.5 text-xs font-semibold rounded-lg text-center cursor-pointer">Filter</button>
+                @if(request()->hasAny(['search', 'type', 'status']))
+                    <a href="{{ route('admin.offers.index') }}" class="px-3 py-1.5 text-xs text-dark-muted hover:text-dark-text border border-gold-500/20 rounded-lg text-center">Clear</a>
+                @endif
+            </div>
+        </form>
+    </div>
+
+    <!-- Offers Table -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-surface-elevated/80 border-b border-gold-500/20 text-dark-muted uppercase font-mono text-[10px] tracking-wider">
+                    <tr>
+                        <th class="p-3.5">Product</th>
+                        <th class="p-3.5">Offer Title & Badge</th>
+                        <th class="p-3.5">Discount Type</th>
+                        <th class="p-3.5">Original → Offer Price</th>
+                        <th class="p-3.5">Validity</th>
+                        <th class="p-3.5 text-center">Status</th>
+                        <th class="p-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gold-500/10">
+                    @forelse($offers as $offer)
+                        @php
+                            $prod = $offer->product;
+                            $calc = $offer->computeDiscount((float) ($offer->original_price ?? $prod?->display_price ?? 0));
+                        @endphp
+                        <tr class="hover:bg-surface-elevated/40 transition">
+                            <!-- Product -->
+                            <td class="p-3.5">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ $prod?->image_url ?? asset('images/products/placeholder.svg') }}" 
+                                         alt="{{ $prod?->name }}" 
+                                         class="w-12 h-12 rounded-lg object-cover border border-gold-500/20 bg-dark-bg/60 shrink-0">
+                                    <div>
+                                        <div class="font-bold text-dark-text hover:text-gold-300 transition">{{ $prod?->name ?? 'Deleted Product' }}</div>
+                                        <div class="text-[11px] text-dark-muted font-mono flex items-center gap-2 mt-0.5">
+                                            <span>SKU: {{ $prod?->sku ?? 'N/A' }}</span>
+                                            <span>•</span>
+                                            <span>{{ $prod?->category?->name ?? 'General' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Title & Badge -->
+                            <td class="p-3.5">
+                                <div>
+                                    <div class="font-semibold text-gold-300 flex items-center gap-2">
+                                        <span>{{ $offer->title }}</span>
+                                    </div>
+                                    @if($offer->title_ta)
+                                        <div class="text-[11px] text-dark-muted font-tamil">{{ $offer->title_ta }}</div>
+                                    @endif
+                                    @if($offer->badge_text)
+                                        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider">
+                                            {{ $offer->badge_text }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </td>
+
+                            <!-- Discount Type & Value -->
+                            <td class="p-3.5">
+                                <div class="space-y-1">
+                                    @if($offer->type === 'percentage')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-green-500/15 text-green-400 border border-green-500/30">
+                                            <span>{{ (int) round($offer->discount_value) }}% OFF</span>
+                                        </span>
+                                        <div class="text-[10px] text-dark-muted">Percentage cut</div>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                                            <span>₹{{ number_format($offer->discount_value, 2) }} FLAT OFF</span>
+                                        </span>
+                                        <div class="text-[10px] text-dark-muted">Fixed amount cut</div>
+                                    @endif
+                                </div>
+                            </td>
+
+                            <!-- Price Calculation -->
+                            <td class="p-3.5">
+                                <div>
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="line-through text-dark-muted text-xs">₹{{ number_format($offer->original_price, 2) }}</span>
+                                        <span class="font-bold text-sm text-gold-300">₹{{ number_format($offer->offer_price, 2) }}</span>
+                                    </div>
+                                    <div class="text-[11px] text-emerald-400 font-medium mt-0.5">
+                                        Save ₹{{ number_format($offer->calculated_discount, 2) }} ({{ $calc['discount_percent'] }}% saved)
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Validity -->
+                            <td class="p-3.5">
+                                <div class="text-[11px] space-y-0.5 text-dark-muted font-mono">
+                                    @if($offer->starts_at)
+                                        <div>From: <span class="text-dark-text">{{ $offer->starts_at->format('d M Y') }}</span></div>
+                                    @endif
+                                    @if($offer->expires_at)
+                                        <div>Till: <span class="{{ $offer->expires_at->isPast() ? 'text-red-400 font-bold' : 'text-dark-text' }}">{{ $offer->expires_at->format('d M Y') }}</span></div>
+                                        @if($offer->expires_at->isPast())
+                                            <span class="inline-block px-1.5 py-0.2 rounded text-[9px] bg-red-500/20 text-red-400">Expired</span>
+                                        @endif
+                                    @else
+                                        <span class="text-green-400 text-[10px]">No Expiration</span>
+                                    @endif
+                                </div>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="p-3.5 text-center">
+                                <form method="POST" action="{{ route('admin.offers.toggle-status', $offer->id) }}">
+                                    @csrf
+                                    <button type="submit" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider cursor-pointer transition {{ $offer->is_active ? 'bg-green-500/15 text-green-400 border border-green-500/30 hover:bg-green-500/25' : 'bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25' }}">
+                                        {{ $offer->is_active ? 'Active' : 'Paused' }}
+                                    </button>
+                                </form>
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="p-3.5 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button @click='openEdit(@json($offer))' class="p-1.5 rounded-lg text-dark-muted hover:text-gold-300 hover:bg-gold-500/10 border border-transparent hover:border-gold-500/20 transition cursor-pointer" title="Edit Offer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </button>
+                                    <form method="POST" action="{{ route('admin.offers.destroy', $offer->id) }}" onsubmit="return confirm('Are you sure you want to delete this offer? Product prices will revert back to normal.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="p-1.5 rounded-lg text-dark-muted hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition cursor-pointer" title="Delete Offer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="p-8 text-center text-dark-muted">
+                                <div class="w-12 h-12 mx-auto rounded-full bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-400 mb-3">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                                <div class="text-sm font-semibold text-dark-text">No Product Offers Found</div>
+                                <p class="text-xs text-dark-muted mt-1">Click "Create New Offer" above to configure your first product deal.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($offers->hasPages())
+            <div class="p-4 border-t border-gold-500/10">
+                {{ $offers->links() }}
+            </div>
+        @endif
+    </div>
+
+    <!-- ==================== CREATE OFFER MODAL ==================== -->
+    <div x-show="createModal" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" 
+         style="display: none;">
+        
+        <div @click.away="createModal = false" class="glass-card max-w-2xl w-full rounded-2xl border border-gold-500/30 shadow-gold-glow p-6 space-y-5 bg-dark-bg/95 my-8">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-4">
+                <div>
+                    <h3 class="text-lg font-heading font-bold gold-gradient-text">Create Product Offer</h3>
+                    <p class="text-xs text-dark-muted mt-0.5">Select a product and configure percentage or fixed discount with live calculation.</p>
+                </div>
+                <button @click="createModal = false" class="text-dark-muted hover:text-dark-text p-1 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('admin.offers.store') }}" enctype="multipart/form-data" class="space-y-4">
+                @csrf
+
+                <!-- Product Selection -->
+                <div>
+                    <label class="block text-xs font-semibold text-dark-text mb-1.5">
+                        Select Product for Offer <span class="text-red-400">*</span>
+                    </label>
+                    <select name="product_id" 
+                            x-model="newOffer.product_id" 
+                            required 
+                            class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                        <option value="">-- Choose a product --</option>
+                        <template x-for="p in productsList" :key="p.id">
+                            <option :value="p.id" x-text="`${p.name} (SKU: ${p.sku}) — Current Price: ₹${p.price}`"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <!-- Offer Title (EN & TA) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Offer Title (English) <span class="text-red-400">*</span></label>
+                        <input type="text" name="title" x-model="newOffer.title" required placeholder="e.g. Weekend Super Savings" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Offer Title (Tamil)</label>
+                        <input type="text" name="title_ta" x-model="newOffer.title_ta" placeholder="எ.கா. வார இறுதி சிறப்பு தள்ளுபடி" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none font-tamil">
+                    </div>
+                </div>
+
+                <!-- Discount Type & Value -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Discount Type <span class="text-red-400">*</span></label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center justify-center gap-2 p-2 rounded-xl border cursor-pointer transition text-xs font-semibold"
+                                   :class="newOffer.type === 'percentage' ? 'border-amber-400 bg-amber-500/20 text-amber-300' : 'border-gold-500/20 bg-surface-elevated text-dark-muted'">
+                                <input type="radio" name="type" value="percentage" x-model="newOffer.type" class="sr-only">
+                                <span>Percentage (%)</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 p-2 rounded-xl border cursor-pointer transition text-xs font-semibold"
+                                   :class="newOffer.type === 'fixed' ? 'border-amber-400 bg-amber-500/20 text-amber-300' : 'border-gold-500/20 bg-surface-elevated text-dark-muted'">
+                                <input type="radio" name="type" value="fixed" x-model="newOffer.type" class="sr-only">
+                                <span>Fixed Amount (₹)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">
+                            <span x-text="newOffer.type === 'percentage' ? 'Percentage Discount (%)' : 'Flat Discount (₹)'"></span>
+                            <span class="text-red-400">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" step="0.01" min="0.01" :max="newOffer.type === 'percentage' ? 100 : null" name="discount_value" x-model="newOffer.discount_value" required placeholder="e.g. 20" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                            <span class="absolute right-3 top-2 text-xs font-bold text-gold-400" x-text="newOffer.type === 'percentage' ? '%' : '₹'"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LIVE REAL-TIME DISCOUNT CALCULATION BOX -->
+                <div x-show="newOffer.product_id && newOffer.discount_value > 0" 
+                     x-transition 
+                     class="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-gold-500/10 to-amber-500/5 border border-amber-500/30">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span>Live Calculation Preview</span>
+                    </div>
+                    <template x-if="newOffer.product_id && newOffer.discount_value > 0">
+                        <div x-data="{ calc: calcDiscount(newOffer.product_id, newOffer.type, newOffer.discount_value) }" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
+                                <div class="text-[10px] text-dark-muted uppercase">Original Price</div>
+                                <div class="text-sm font-bold text-white line-through" x-text="`₹${calc.original}`"></div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
+                                <div class="text-[10px] text-dark-muted uppercase">Discount Cut</div>
+                                <div class="text-sm font-bold text-red-400" x-text="`- ₹${calc.discount}`"></div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-amber-500/20 border border-amber-500/40">
+                                <div class="text-[10px] text-amber-300 font-bold uppercase">Customer Pays</div>
+                                <div class="text-base font-extrabold text-amber-300" x-text="`₹${calc.offer}`"></div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30">
+                                <div class="text-[10px] text-emerald-300 font-bold uppercase">Customer Saves</div>
+                                <div class="text-sm font-bold text-emerald-400" x-text="`${calc.percent}% OFF`"></div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Badge Text (EN & TA) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Badge Text (English)</label>
+                        <input type="text" name="badge_text" x-model="newOffer.badge_text" placeholder="e.g. 20% OFF or LIMITED DEAL" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Badge Text (Tamil)</label>
+                        <input type="text" name="badge_text_ta" x-model="newOffer.badge_text_ta" placeholder="எ.கா. 20% தள்ளுபடி" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none font-tamil">
+                    </div>
+                </div>
+
+                <!-- Start & End Date -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Starts At (Optional)</label>
+                        <input type="datetime-local" name="starts_at" x-model="newOffer.starts_at" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Expires At (Optional)</label>
+                        <input type="datetime-local" name="expires_at" x-model="newOffer.expires_at" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Optional Banner Image -->
+                <div>
+                    <label class="block text-xs font-semibold text-dark-text mb-1">Custom Offer Banner Image (Optional)</label>
+                    <input type="file" name="banner_image" accept="image/*" class="w-full text-xs text-dark-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500/20 file:text-gold-300 hover:file:bg-gold-500/30 cursor-pointer">
+                </div>
+
+                <!-- Active Status -->
+                <div class="flex items-center gap-2 pt-2">
+                    <input type="checkbox" id="new_is_active" name="is_active" value="1" checked class="w-4 h-4 rounded text-gold-500 focus:ring-gold-400 border-gold-500/30 bg-surface-elevated">
+                    <label for="new_is_active" class="text-xs text-dark-text font-medium cursor-pointer">
+                        Activate this offer immediately on storefront
+                    </label>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-gold-500/20">
+                    <button type="button" @click="createModal = false" class="px-4 py-2 text-xs rounded-xl border border-gold-500/20 text-dark-muted hover:text-dark-text cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-gold px-5 py-2 text-xs font-semibold rounded-xl cursor-pointer">
+                        Save &amp; Apply Offer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== EDIT OFFER MODAL ==================== -->
+    <div x-show="editModal" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" 
+         style="display: none;">
+        
+        <div @click.away="editModal = false" class="glass-card max-w-2xl w-full rounded-2xl border border-gold-500/30 shadow-gold-glow p-6 space-y-5 bg-dark-bg/95 my-8">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-4">
+                <div>
+                    <h3 class="text-lg font-heading font-bold gold-gradient-text">Edit Product Offer</h3>
+                    <p class="text-xs text-dark-muted mt-0.5">Update discount rates, validity dates or active status.</p>
+                </div>
+                <button @click="editModal = false" class="text-dark-muted hover:text-dark-text p-1 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form method="POST" :action="`{{ url('admin/offers') }}/${activeOffer.id}`" enctype="multipart/form-data" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <!-- Product Selection -->
+                <div>
+                    <label class="block text-xs font-semibold text-dark-text mb-1.5">
+                        Product <span class="text-red-400">*</span>
+                    </label>
+                    <select name="product_id" 
+                            x-model="activeOffer.product_id" 
+                            required 
+                            class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                        <template x-for="p in productsList" :key="p.id">
+                            <option :value="p.id" :selected="p.id == activeOffer.product_id" x-text="`${p.name} (SKU: ${p.sku}) — Current Price: ₹${p.price}`"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <!-- Offer Title (EN & TA) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Offer Title (English) <span class="text-red-400">*</span></label>
+                        <input type="text" name="title" x-model="activeOffer.title" required class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Offer Title (Tamil)</label>
+                        <input type="text" name="title_ta" x-model="activeOffer.title_ta" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none font-tamil">
+                    </div>
+                </div>
+
+                <!-- Discount Type & Value -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Discount Type <span class="text-red-400">*</span></label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center justify-center gap-2 p-2 rounded-xl border cursor-pointer transition text-xs font-semibold"
+                                   :class="activeOffer.type === 'percentage' ? 'border-amber-400 bg-amber-500/20 text-amber-300' : 'border-gold-500/20 bg-surface-elevated text-dark-muted'">
+                                <input type="radio" name="type" value="percentage" x-model="activeOffer.type" class="sr-only">
+                                <span>Percentage (%)</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 p-2 rounded-xl border cursor-pointer transition text-xs font-semibold"
+                                   :class="activeOffer.type === 'fixed' ? 'border-amber-400 bg-amber-500/20 text-amber-300' : 'border-gold-500/20 bg-surface-elevated text-dark-muted'">
+                                <input type="radio" name="type" value="fixed" x-model="activeOffer.type" class="sr-only">
+                                <span>Fixed Amount (₹)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">
+                            <span x-text="activeOffer.type === 'percentage' ? 'Percentage Discount (%)' : 'Flat Discount (₹)'"></span>
+                            <span class="text-red-400">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" step="0.01" min="0.01" :max="activeOffer.type === 'percentage' ? 100 : null" name="discount_value" x-model="activeOffer.discount_value" required class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                            <span class="absolute right-3 top-2 text-xs font-bold text-gold-400" x-text="activeOffer.type === 'percentage' ? '%' : '₹'"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LIVE REAL-TIME DISCOUNT CALCULATION BOX (EDIT) -->
+                <div x-show="activeOffer.product_id && activeOffer.discount_value > 0" 
+                     x-transition 
+                     class="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-gold-500/10 to-amber-500/5 border border-amber-500/30">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span>Live Calculation Preview</span>
+                    </div>
+                    <template x-if="activeOffer.product_id && activeOffer.discount_value > 0">
+                        <div x-data="{ calc: calcDiscount(activeOffer.product_id, activeOffer.type, activeOffer.discount_value) }" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
+                                <div class="text-[10px] text-dark-muted uppercase">Original Price</div>
+                                <div class="text-sm font-bold text-white line-through" x-text="`₹${calc.original}`"></div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
+                                <div class="text-[10px] text-dark-muted uppercase">Discount Cut</div>
+                                <div class="text-sm font-bold text-red-400" x-text="`- ₹${calc.discount}`"></div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-amber-500/20 border border-amber-500/40">
+                                <div class="text-[10px] text-amber-300 font-bold uppercase">Customer Pays</div>
+                                <div class="text-base font-extrabold text-amber-300" x-text="`₹${calc.offer}`"></div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30">
+                                <div class="text-[10px] text-emerald-300 font-bold uppercase">Customer Saves</div>
+                                <div class="text-sm font-bold text-emerald-400" x-text="`${calc.percent}% OFF`"></div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Badge Text (EN & TA) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Badge Text (English)</label>
+                        <input type="text" name="badge_text" x-model="activeOffer.badge_text" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Badge Text (Tamil)</label>
+                        <input type="text" name="badge_text_ta" x-model="activeOffer.badge_text_ta" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none font-tamil">
+                    </div>
+                </div>
+
+                <!-- Start & End Date -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Starts At (Optional)</label>
+                        <input type="datetime-local" name="starts_at" x-model="activeOffer.starts_at" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-dark-text mb-1">Expires At (Optional)</label>
+                        <input type="datetime-local" name="expires_at" x-model="activeOffer.expires_at" class="w-full bg-surface-elevated border border-gold-500/20 rounded-xl px-3 py-2 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Optional Banner Image -->
+                <div>
+                    <label class="block text-xs font-semibold text-dark-text mb-1">Replace Offer Banner Image (Optional)</label>
+                    <input type="file" name="banner_image" accept="image/*" class="w-full text-xs text-dark-muted file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500/20 file:text-gold-300 hover:file:bg-gold-500/30 cursor-pointer">
+                </div>
+
+                <!-- Active Status -->
+                <div class="flex items-center gap-2 pt-2">
+                    <input type="checkbox" id="edit_is_active" name="is_active" value="1" :checked="activeOffer.is_active == 1" class="w-4 h-4 rounded text-gold-500 focus:ring-gold-400 border-gold-500/30 bg-surface-elevated">
+                    <label for="edit_is_active" class="text-xs text-dark-text font-medium cursor-pointer">
+                        Active offer on storefront
+                    </label>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-gold-500/20">
+                    <button type="button" @click="editModal = false" class="px-4 py-2 text-xs rounded-xl border border-gold-500/20 text-dark-muted hover:text-dark-text cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-gold px-5 py-2 text-xs font-semibold rounded-xl cursor-pointer">
+                        Update Offer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+@endsection

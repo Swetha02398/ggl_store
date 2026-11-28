@@ -19,6 +19,8 @@ class UpdateCouponRequest extends FormRequest
 
         return [
             'code' => ['required', 'string', 'max:50', Rule::unique('coupons', 'code')->ignore($couponId)],
+            'description' => ['nullable', 'string', 'max:500'],
+            'description_ta' => ['nullable', 'string', 'max:500'],
             'type' => ['required', 'in:percentage,flat'],
             'value' => ['required', 'numeric', 'min:0.01'],
             'min_order_value' => ['nullable', 'numeric', 'min:0'],

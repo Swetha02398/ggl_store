@@ -18,8 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'customer' => \App\Http\Middleware\EnsureCustomer::class,
             'share.settings' => \App\Http\Middleware\ShareSettings::class,
+            'set.locale' => \App\Http\Middleware\SetLocale::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+            if ($request->is('admin*')) {
+                return redirect()->route('admin.login')->with('error', 'Your session has expired. Please sign in again.');
+            }
+            return redirect()->back()->withInput($request->except(['password', '_token']))->with('error', 'Your session has expired. Please try again.');
+        });
     })->create();

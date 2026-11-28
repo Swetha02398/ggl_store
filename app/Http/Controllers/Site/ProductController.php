@@ -50,6 +50,18 @@ class ProductController extends Controller
             $query->whereHas('variants', fn ($q) => $q->where('stock', '>', 0));
         }
 
+        // Collection Filter (best_sellers, new, featured, trending)
+        if ($request->filled('filter')) {
+            $filter = $request->input('filter');
+            if (in_array($filter, ['best_sellers', 'best-sellers', 'bestsellers', 'is_best_seller'])) {
+                $query->where('is_best_seller', true);
+            } elseif (in_array($filter, ['new', 'new_arrivals', 'new-arrivals', 'is_new'])) {
+                $query->where('is_new', true);
+            } elseif (in_array($filter, ['featured', 'is_featured', 'trending', 'is_trending'])) {
+                $query->where('is_featured', true);
+            }
+        }
+
         // Sorting
         $sort = $request->input('sort', 'newest');
         if ($sort === 'price_asc') {

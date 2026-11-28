@@ -18,8 +18,11 @@ class SearchController extends Controller
         if (!empty($q)) {
             $query->where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('name_ta', 'like', "%{$q}%")
                     ->orWhere('description', 'like', "%{$q}%")
+                    ->orWhere('description_ta', 'like', "%{$q}%")
                     ->orWhere('ingredients', 'like', "%{$q}%")
+                    ->orWhere('ingredients_ta', 'like', "%{$q}%")
                     ->orWhere('sku', 'like', "%{$q}%");
             });
         }
@@ -78,6 +81,7 @@ class SearchController extends Controller
         $results = Product::where('status', 'active')
             ->where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('name_ta', 'like', "%{$q}%")
                     ->orWhere('sku', 'like', "%{$q}%");
             })
             ->with(['category', 'primaryImage', 'defaultVariant'])
@@ -86,9 +90,9 @@ class SearchController extends Controller
             ->map(function ($product) {
                 return [
                     'id' => $product->id,
-                    'name' => $product->name,
+                    'name' => $product->display_name,
                     'slug' => $product->slug,
-                    'category' => $product->category?->name,
+                    'category' => $product->category?->display_name,
                     'price' => number_format($product->display_price, 2),
                     'url' => route('site.product.show', $product->slug),
                     'thumbnail' => $product->primaryImage?->url ?? asset('images/products/placeholder.svg'),

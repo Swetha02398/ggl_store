@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradients -->
+    <radialGradient id="teaGlow" cx="75%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#2D5A1E" stop-opacity="0.5"/>
+      <stop offset="45%" stop-color="#14260D" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#050904" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="teaBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#081006"/>
+      <stop offset="40%" stop-color="#050A04"/>
+      <stop offset="100%" stop-color="#020402"/>
+    </linearGradient>
+    <linearGradient id="goldLinear" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A87818"/>
+      <stop offset="35%" stop-color="#F4D388"/>
+      <stop offset="70%" stop-color="#D5AE67"/>
+      <stop offset="100%" stop-color="#96670E"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#72B83A"/>
+      <stop offset="50%" stop-color="#458E22"/>
+      <stop offset="100%" stop-color="#20500F"/>
+    </linearGradient>
+    <linearGradient id="teaLiquor" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B86E18"/>
+      <stop offset="50%" stop-color="#E29A2E"/>
+      <stop offset="100%" stop-color="#8C4E0A"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Deep Canvas -->
+  <rect width="1600" height="650" fill="url(#teaBg)"/>
+  <rect width="1600" height="650" fill="url(#teaGlow)"/>
+
+  <!-- Luxury Geometric & Grid Accents -->
+  <g stroke="url(#goldLinear)" stroke-width="1" opacity="0.12">
+    <circle cx="1250" cy="325" r="300" fill="none" stroke-dasharray="8 12"/>
+    <circle cx="1250" cy="325" r="230" fill="none"/>
+    <circle cx="1250" cy="325" r="160" fill="none" stroke-dasharray="4 6"/>
+    <line x1="850" y1="325" x2="1600" y2="325"/>
+    <line x1="1250" y1="0" x2="1250" y2="650"/>
+  </g>
+
+  <!-- Mountain Silhouettes of Nilgiris in Background -->
+  <path d="M700 650 L920 440 L1080 530 L1260 380 L1440 510 L1600 410 L1600 650 Z" fill="#0C1A09" opacity="0.45"/>
+  <path d="M820 650 L1020 490 L1180 570 L1380 430 L1540 540 L1600 490 L1600 650 Z" fill="#13270F" opacity="0.35"/>
+
+  <!-- Subtle Mist / Wave Bands -->
+  <path d="M0 580 C 400 520, 800 620, 1600 560 L1600 650 L0 650 Z" fill="#050C04" opacity="0.8"/>
+
+  <!-- Right Side Visual Showcase: Elegant Tea Cup & Fresh Harvest Leaves -->
+  <g transform="translate(1120, 190)" filter="url(#softGlow)">
+    <!-- Golden Saucer -->
+    <ellipse cx="140" cy="270" rx="170" ry="24" fill="#0E180A" stroke="url(#goldLinear)" stroke-width="2.5"/>
+    <ellipse cx="140" cy="268" rx="135" ry="16" fill="#182A12" stroke="url(#goldLinear)" stroke-width="1" opacity="0.6"/>
+
+    <!-- Premium Glass Tea Cup Body -->
+    <path d="M40 140 C45 220, 80 250, 140 250 C200 250, 235 220, 240 140 Z" fill="#1A2D13" fill-opacity="0.4" stroke="url(#goldLinear)" stroke-width="2"/>
+    <!-- Cup Rim -->
+    <ellipse cx="140" cy="140" rx="100" ry="18" fill="#12200D" stroke="url(#goldLinear)" stroke-width="2"/>
+    <!-- Golden Tea Liquor inside cup -->
+    <ellipse cx="140" cy="155" rx="88" ry="14" fill="url(#teaLiquor)"/>
+    <ellipse cx="140" cy="155" rx="72" ry="10" fill="#F4BA4A" opacity="0.35"/>
+
+    <!-- Cup Handle -->
+    <path d="M230 160 C 275 160, 275 220, 220 225" fill="none" stroke="url(#goldLinear)" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Steaming Aroma Spirals -->
+    <path d="M120 120 C 110 90, 130 70, 120 40" fill="none" stroke="#D5AE67" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+    <path d="M145 115 C 155 85, 135 60, 145 30" fill="none" stroke="#D5AE67" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+    <path d="M170 125 C 180 95, 160 75, 170 45" fill="none" stroke="#D5AE67" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+
+    <!-- Fresh Green Tea Leaves Sprig (Two leaves and a bud) -->
+    <g transform="translate(18, 160) rotate(-24)">
+      <!-- Leaf 1 -->
+      <path d="M0 0 C-30 -50, -70 -70, -110 -75 C-95 -45, -70 -10, 0 0 Z" fill="url(#leafGrad)" stroke="#A4C639" stroke-width="1.5"/>
+      <path d="M0 0 C-50 -35, -85 -55, -110 -75" fill="none" stroke="#C8E662" stroke-width="1.2" opacity="0.7"/>
+      <!-- Leaf 2 -->
+      <path d="M-10 15 C-45 10, -85 20, -115 5 C-95 30, -55 35, -10 15 Z" fill="url(#leafGrad)" stroke="#A4C639" stroke-width="1.5"/>
+      <!-- Tender Bud -->
+      <path d="M5 -15 C-5 -55, -20 -85, -35 -110 C-15 -90, 0 -60, 5 -15 Z" fill="#9CD842" stroke="#D2F284" stroke-width="1.2"/>
+      <!-- Gold Dew Drops -->
+      <circle cx="-65" cy="-45" r="4" fill="url(#goldLinear)"/>
+      <circle cx="-75" cy="18" r="3" fill="url(#goldLinear)"/>
+    </g>
+
+    <!-- Additional Floating Leaves -->
+    <g transform="translate(240, 60) rotate(32)">
+      <path d="M0 0 C25 -35, 60 -45, 90 -45 C75 -25, 50 -5, 0 0 Z" fill="url(#leafGrad)" opacity="0.85"/>
+      <circle cx="50" cy="-25" r="3" fill="#F4D388" opacity="0.8"/>
+    </g>
+    <g transform="translate(-40, 240) rotate(-45)">
+      <path d="M0 0 C20 -25, 45 -30, 65 -30 C55 -15, 35 -5, 0 0 Z" fill="url(#leafGrad)" opacity="0.6"/>
+    </g>
+  </g>
+
+  <!-- Luxury GGL Brand Hologram / Seal on top right -->
+  <g transform="translate(1420, 80)">
+    <circle cx="50" cy="50" r="42" fill="#0C150A" stroke="url(#goldLinear)" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="url(#goldLinear)" stroke-width="0.75" stroke-dasharray="3 3"/>
+    <text x="50" y="46" font-family="'Cinzel', serif, Georgia" font-size="14" font-weight="bold" fill="#F4D388" text-anchor="middle" letter-spacing="2">GGL™</text>
+    <text x="50" y="60" font-family="'Inter', sans-serif" font-size="7" font-weight="600" fill="#A4C639" text-anchor="middle" letter-spacing="1">NILGIRI ESTATE</text>
+  </g>
+
+  <!-- Left Side Luxury Lighting Rays -->
+  <path d="M0 0 L400 0 L250 650 L0 650 Z" fill="url(#goldLinear)" opacity="0.02"/>
+
+  <!-- Golden Frame Accent (Top & Bottom hairline) -->
+  <line x1="60" y1="25" x2="1540" y2="25" stroke="url(#goldLinear)" stroke-width="1" opacity="0.25"/>
+  <line x1="60" y1="625" x2="1540" y2="625" stroke="url(#goldLinear)" stroke-width="1" opacity="0.25"/>
+</svg>

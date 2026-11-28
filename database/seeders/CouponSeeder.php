@@ -15,6 +15,8 @@ class CouponSeeder extends Seeder
         $coupons = [
             [
                 'code' => 'WELCOME10',
+                'description' => 'Get 10% instant discount on orders above ₹499 (Max ₹150)',
+                'description_ta' => 'ரூ.499-க்கு மேல் ஆர்டர் செய்தால் 10% உடனடி தள்ளுபடி (அதிகபட்சம் ரூ.150)',
                 'type' => 'percentage',
                 'value' => 10.00,
                 'min_order_value' => 499.00,
@@ -26,6 +28,8 @@ class CouponSeeder extends Seeder
             ],
             [
                 'code' => 'GGLFLAT100',
+                'description' => 'Flat ₹100 direct savings on orders above ₹999',
+                'description_ta' => 'ரூ.999-க்கு மேல் ஆர்டர் செய்தால் ரூ.100 நேரடி தள்ளுபடி',
                 'type' => 'flat',
                 'value' => 100.00,
                 'min_order_value' => 999.00,
@@ -37,6 +41,8 @@ class CouponSeeder extends Seeder
             ],
             [
                 'code' => 'FESTIVE20',
+                'description' => 'Festive 20% bumper discount on orders above ₹1,499 (Max ₹400)',
+                'description_ta' => 'ரூ.1,499-க்கு மேல் ஆர்டர் செய்தால் 20% பண்டிகை சிறப்பு சேமிப்பு (அதிகபட்சம் ரூ.400)',
                 'type' => 'percentage',
                 'value' => 20.00,
                 'min_order_value' => 1499.00,

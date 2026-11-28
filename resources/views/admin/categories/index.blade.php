@@ -4,7 +4,20 @@
 <div x-data="{ 
     createModal: false, 
     editModal: false,
-    editCategory: { id: '', name: '', parent_id: '', description: '', sort_order: 0, is_active: true }
+    editCategory: { id: '', name: '', name_ta: '', parent_id: '', description: '', description_ta: '', sort_order: 0, is_active: true },
+    openEdit(cat) {
+        this.editCategory = {
+            id: cat.id,
+            name: cat.name || '',
+            name_ta: cat.name_ta || '',
+            parent_id: cat.parent_id ? String(cat.parent_id) : '',
+            description: cat.description || '',
+            description_ta: cat.description_ta || '',
+            sort_order: cat.sort_order ?? 0,
+            is_active: Boolean(cat.is_active)
+        };
+        this.editModal = true;
+    }
 }" class="space-y-6">
 
     <!-- Header Actions -->
@@ -20,21 +33,62 @@
         </button>
     </div>
 
-    <!-- Filters & Search -->
-    <div class="glass-card p-4 rounded-xl border border-gold-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <form method="GET" action="{{ route('admin.categories.index') }}" class="w-full sm:w-auto flex items-center gap-3">
-            <div class="relative w-full sm:w-72">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search categories..."
-                       class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400">
-                <svg class="w-4 h-4 absolute left-3 top-2.5 text-dark-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            </div>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-gold-500/10 text-gold-300 text-xs font-semibold hover:bg-gold-500/20">Filter</button>
-            @if(request('search'))
-                <a href="{{ route('admin.categories.index') }}" class="text-xs text-dark-muted hover:text-white">Clear</a>
-            @endif
-        </form>
+    <!-- Type Filter Tabs & Search -->
+    <div class="space-y-3">
+        <!-- Category Scope Tabs -->
+        <div class="flex items-center flex-wrap gap-2">
+            <a href="{{ route('admin.categories.index', array_merge(request()->except(['page', 'type']), ['type' => 'all'])) }}"
+               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? 'all') === 'all' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-dark-surface/80 text-dark-muted hover:text-white border border-gold-500/20' }}">
+                All Categories ({{ $totalCount ?? $categories->total() }})
+            </a>
+            <a href="{{ route('admin.categories.index', array_merge(request()->except(['page', 'type']), ['type' => 'main'])) }}"
+               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? '') === 'main' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-dark-surface/80 text-dark-muted hover:text-white border border-gold-500/20' }}">
+                Main Ranges ({{ $mainCount ?? 0 }})
+            </a>
+            <a href="{{ route('admin.categories.index', array_merge(request()->except(['page', 'type']), ['type' => 'sub'])) }}"
+               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? '') === 'sub' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-dark-surface/80 text-dark-muted hover:text-white border border-gold-500/20' }}">
+                Subcategories ({{ $subCount ?? 0 }})
+            </a>
+        </div>
 
-        <span class="text-xs text-dark-muted font-mono">Total Categories: {{ $categories->total() }}</span>
+        <!-- Filter Bar -->
+        <div class="glass-card p-4 rounded-xl border border-gold-500/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <form method="GET" action="{{ route('admin.categories.index') }}" class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                <input type="hidden" name="type" value="{{ $type ?? 'all' }}">
+
+                <div class="relative flex-1 sm:w-64">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search category name, slug..."
+                           class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400">
+                    <svg class="w-4 h-4 absolute left-3 top-2.5 text-dark-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+                <div class="w-full sm:w-auto">
+                    <select name="parent_id" onchange="this.form.submit()" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
+                        <option value="">All Parent Ranges</option>
+                        @foreach($parentCategories as $parent)
+                            <option value="{{ $parent->id }}" {{ request('parent_id') == $parent->id ? 'selected' : '' }}>
+                                {{ $parent->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="w-full sm:w-auto">
+                    <select name="per_page" onchange="this.form.submit()" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
+                        <option value="25" {{ request('per_page', 50) == 25 ? 'selected' : '' }}>25 per page</option>
+                        <option value="50" {{ request('per_page', 50) == 50 ? 'selected' : '' }}>50 per page</option>
+                        <option value="100" {{ request('per_page', 50) == 100 ? 'selected' : '' }}>100 per page</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="px-4 py-2 rounded-lg bg-gold-500/10 text-gold-300 text-xs font-semibold hover:bg-gold-500/20">Filter</button>
+                @if(request('search') || request('parent_id') || request('type') != 'all')
+                    <a href="{{ route('admin.categories.index') }}" class="text-xs text-dark-muted hover:text-white underline">Clear</a>
+                @endif
+            </form>
+
+            <span class="text-xs text-dark-muted font-mono self-end lg:self-center">Showing {{ $categories->count() }} of {{ $categories->total() }} Categories</span>
+        </div>
     </div>
 
     <!-- Category Table -->
@@ -53,18 +107,28 @@
                 </thead>
                 <tbody>
                     @forelse($categories as $category)
-                        <tr>
+                        <tr class="{{ $category->parent_id ? 'bg-dark-surface/30' : '' }}">
                             <td>
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-3 {{ $category->parent_id ? 'pl-4 sm:pl-6' : '' }}">
+                                    @if($category->parent_id)
+                                        <span class="text-gold-400/60 font-mono text-xs select-none">&#x2514;&#x2500;</span>
+                                    @endif
                                     <div class="w-10 h-10 rounded-lg bg-dark-surface/80 border border-gold-500/20 overflow-hidden flex items-center justify-center shrink-0">
                                         @if($category->image)
-                                            <img src="{{ asset($category->image) }}" alt="{{ $category->name }}" class="w-full h-full object-contain p-1">
+                                            <img src="{{ asset($category->image) }}" alt="{{ $category->name }}" class="w-full h-full object-cover">
                                         @else
                                             <span class="text-xs font-bold text-gold-400 font-heading">{{ substr($category->name, 0, 1) }}</span>
                                         @endif
                                     </div>
                                     <div>
-                                        <div class="font-semibold text-white text-sm">{{ $category->name }}</div>
+                                        <div class="font-semibold text-white text-sm flex items-center gap-2">
+                                            <span>{{ $category->name }}</span>
+                                            @if($category->name_ta)
+                                                <span class="text-xs text-gold-300 font-normal">({{ $category->name_ta }})</span>
+                                            @else
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">No Tamil</span>
+                                            @endif
+                                        </div>
                                         <div class="text-[11px] text-dark-muted font-mono">/{{ $category->slug }}</div>
                                     </div>
                                 </div>
@@ -75,7 +139,9 @@
                                         {{ $category->parent->name }}
                                     </span>
                                 @else
-                                    <span class="text-xs text-dark-muted/60 font-mono">Root Category</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-gold-500/20 text-gold-300 border border-gold-500/40">
+                                        Main Range
+                                    </span>
                                 @endif
                             </td>
                             <td>
@@ -98,17 +164,7 @@
                             </td>
                             <td class="text-right">
                                 <div class="flex items-center justify-end gap-2">
-                                    <button @click="
-                                        editCategory = {
-                                            id: {{ $category->id }},
-                                            name: '{{ addslashes($category->name) }}',
-                                            parent_id: '{{ $category->parent_id ?? '' }}',
-                                            description: '{{ addslashes($category->description ?? '') }}',
-                                            sort_order: {{ $category->sort_order }},
-                                            is_active: {{ $category->is_active ? 'true' : 'false' }}
-                                        };
-                                        editModal = true;
-                                    " class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit">
+                                    <button @click="openEdit({{ json_encode($category) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
 
@@ -152,7 +208,10 @@
 
                 <form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data" class="space-y-4">
                     @csrf
-                    <x-global.components.input label="Category Name" name="name" required placeholder="e.g. Cold-Pressed Oils" />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <x-global.components.input label="Category Name (English)" name="name" required placeholder="e.g. Cold-Pressed Oils" />
+                        <x-global.components.input label="வகையின் பெயர் (Tamil)" name="name_ta" placeholder="எ.கா. மரச்செக்கு எண்ணெய்கள்" />
+                    </div>
 
                     <div>
                         <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Parent Category (Optional)</label>
@@ -164,9 +223,15 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Description</label>
-                        <textarea name="description" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400" placeholder="Short description of category contents..."></textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Description (English)</label>
+                            <textarea name="description" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400" placeholder="Short description in English..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">விளக்கம் (Tamil)</label>
+                            <textarea name="description_ta" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400" placeholder="சுருக்கமான விளக்கம் தமிழில்..."></textarea>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
@@ -205,9 +270,15 @@
                     @csrf
                     @method('PUT')
                     
-                    <div>
-                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Category Name</label>
-                        <input type="text" name="name" x-model="editCategory.name" required class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Category Name (English)</label>
+                            <input type="text" name="name" x-model="editCategory.name" required class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">வகையின் பெயர் (Tamil)</label>
+                            <input type="text" name="name_ta" x-model="editCategory.name_ta" placeholder="எ.கா. மரச்செக்கு எண்ணெய்கள்" class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                        </div>
                     </div>
 
                     <div>
@@ -220,9 +291,15 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Description</label>
-                        <textarea name="description" x-model="editCategory.description" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white focus:outline-none focus:border-gold-400"></textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Description (English)</label>
+                            <textarea name="description" x-model="editCategory.description" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white focus:outline-none focus:border-gold-400"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">விளக்கம் (Tamil)</label>
+                            <textarea name="description_ta" x-model="editCategory.description_ta" rows="3" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white focus:outline-none focus:border-gold-400" placeholder="சுருக்கமான விளக்கம் தமிழில்..."></textarea>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">

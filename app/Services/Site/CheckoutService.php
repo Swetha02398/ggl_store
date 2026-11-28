@@ -59,7 +59,7 @@ class CheckoutService
             
             $subtotal = $cart->subtotal;
             $discount = $cart->discount;
-            $shippingFee = 0.00; // Free shipping
+            $shippingFee = $cart->shipping_fee;
             $total = $cart->total;
 
             $order = Order::create([

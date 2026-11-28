@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@300;400;500;600;700;800&family=Noto+Serif+Tamil:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -8,8 +8,20 @@
   display: none !important;
 }
 
-:root {
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+:root, .theme-gold {
   color-scheme: dark;
+  /* Gold RGB Channels (Royal Gold theme - DEFAULT) */
+  --color-gold-300-rgb: 232 216 184;
+  --color-gold-400-rgb: 213 174 103;
+  --color-gold-500-rgb: 200 168 88;
+  --color-gold-700-rgb: 168 120 24;
+  --color-gold-900-rgb: 122 84 16;
+
   /* Gold (from logo) */
   --gold-900: #7A5410;
   --gold-700: #A87818;
@@ -44,7 +56,267 @@
   --info: #4A90A4;
 }
 
-.light {
+/* ===================================================
+   GOLDEN GREEN LEAF THEME (MATCHING GGL LOGO LEAF)
+   =================================================== */
+.theme-green {
+  /* Vibrant leaf green palette directly matching the green sprout emblem */
+  --color-gold-300-rgb: 164 214 120; /* #A4D678 Fresh Leaf Light */
+  --color-gold-400-rgb: 102 187 106; /* #66BB6A Vibrant Sprout */
+  --color-gold-500-rgb: 46 125 50;   /* #2E7D32 Emerald Core */
+  --color-gold-700-rgb: 27 94 32;    /* #1B5E20 Forest Leaf */
+  --color-gold-900-rgb: 13 58 19;    /* #0D3A13 Deep Evergreen */
+
+  --gold-900: #0D3A13;
+  --gold-700: #1B5E20;
+  --gold-500: #2E7D32;
+  --gold-400: #66BB6A;
+  --gold-300: #A4D678;
+
+  /* Lush Emerald & Golden Leaf Gradient */
+  --gold-gradient: linear-gradient(135deg, #1B5E20 0%, #2E7D32 40%, #43A047 70%, #A4C639 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #2E7D32 0%, #43A047 50%, #81C784 100%);
+
+  --border: rgba(46, 125, 50, 0.35);
+}
+
+.theme-green .glass-panel {
+  border-color: rgba(46, 125, 50, 0.3);
+}
+
+.theme-green .glass-card {
+  background: radial-gradient(100% 100% at 50% 0%, rgba(46, 125, 50, 0.12) 0%, rgba(14, 22, 15, 0.65) 100%);
+  border-color: rgba(46, 125, 50, 0.28);
+}
+
+.theme-green .glass-card:hover {
+  border-color: rgba(102, 187, 106, 0.7);
+  box-shadow: 0 0 24px rgba(46, 125, 50, 0.45);
+}
+
+.theme-green .btn-gold {
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(27, 94, 32, 0.35);
+}
+
+.theme-green .btn-gold:hover {
+  box-shadow: 0 0 24px rgba(46, 125, 50, 0.55);
+}
+
+.theme-green .btn-outline-gold {
+  border-color: #43A047;
+  color: #81C784;
+}
+
+.theme-green .btn-outline-gold:hover {
+  background: rgba(46, 125, 50, 0.2);
+  border-color: #A4C639;
+  color: #A4C639;
+  box-shadow: 0 0 16px rgba(46, 125, 50, 0.4);
+}
+
+.theme-green ::-webkit-scrollbar-thumb {
+  background: #1B5E20;
+}
+
+.theme-green ::-webkit-scrollbar-thumb:hover {
+  background: #43A047;
+}
+
+/* ===================================================
+   3. WARM IVORY & OLIVE HERBAL (ORGANIC WELLNESS THEME)
+   =================================================== */
+.theme-ivory {
+  --color-gold-300-rgb: 212 188 132; /* Honey warm gold */
+  --color-gold-400-rgb: 138 171 96;  /* Herbal leaf green */
+  --color-gold-500-rgb: 92 133 60;   /* Organic olive green */
+  --color-gold-700-rgb: 60 92 37;    /* Forest moss */
+  --color-gold-900-rgb: 36 56 22;    /* Dark olive earth */
+
+  --gold-900: #243816;
+  --gold-700: #3C5C25;
+  --gold-500: #5C853C;
+  --gold-400: #8AAB60;
+  --gold-300: #D4BC84;
+
+  --bg: #0D130C;
+  --bg-elevated: #131A12;
+  --surface: #192218;
+  --surface-glass: rgba(138, 171, 96, 0.06);
+  --border: rgba(138, 171, 96, 0.3);
+  --text: #F6F4EE;
+  --text-muted: #A3AFA1;
+
+  --gold-gradient: linear-gradient(135deg, #3C5C25 0%, #5C853C 45%, #8AAB60 75%, #D4BC84 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #5C853C 0%, #8AAB60 50%, #D4BC84 100%);
+}
+
+.theme-ivory .glass-panel {
+  border-color: rgba(138, 171, 96, 0.3);
+}
+
+.theme-ivory .glass-card {
+  background: radial-gradient(100% 100% at 50% 0%, rgba(92, 133, 60, 0.12) 0%, rgba(19, 26, 18, 0.68) 100%);
+  border-color: rgba(138, 171, 96, 0.28);
+}
+
+.theme-ivory .glass-card:hover {
+  border-color: rgba(138, 171, 96, 0.7);
+  box-shadow: 0 0 24px rgba(92, 133, 60, 0.45);
+}
+
+.theme-ivory .btn-gold {
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(60, 92, 37, 0.35);
+}
+
+.theme-ivory .btn-gold:hover {
+  box-shadow: 0 0 24px rgba(92, 133, 60, 0.55);
+}
+
+.theme-ivory .btn-outline-gold {
+  border-color: #5C853C;
+  color: #8AAB60;
+}
+
+.theme-ivory .btn-outline-gold:hover {
+  background: rgba(92, 133, 60, 0.2);
+  border-color: #D4BC84;
+  color: #D4BC84;
+}
+
+.theme-ivory ::-webkit-scrollbar-thumb {
+  background: #3C5C25;
+}
+
+.theme-ivory ::-webkit-scrollbar-thumb:hover {
+  background: #8AAB60;
+}
+
+/* Light mode for Warm Ivory & Olive */
+.light.theme-ivory {
+  color-scheme: light;
+  --bg: #FAF7F0;
+  --bg-elevated: #F2ECE0;
+  --surface: #ECE4D6;
+  --surface-glass: rgba(92, 133, 60, 0.08);
+  --border: rgba(92, 133, 60, 0.3);
+  --text: #1B2418;
+  --text-muted: #566453;
+}
+
+.light.theme-ivory .glass-header {
+  background: rgba(250, 247, 240, 0.92);
+}
+
+.light.theme-ivory .glass-card {
+  background: radial-gradient(100% 100% at 50% 0%, rgba(92, 133, 60, 0.08) 0%, rgba(242, 236, 224, 0.88) 100%);
+  border-color: rgba(92, 133, 60, 0.25);
+}
+
+/* ===================================================
+   4. MIDNIGHT NAVY & ANTIQUE GOLD (ROYAL HERITAGE THEME)
+   =================================================== */
+.theme-navy {
+  --color-gold-300-rgb: 245 224 176; /* Champagne gold */
+  --color-gold-400-rgb: 229 193 125; /* Antique gold */
+  --color-gold-500-rgb: 204 158 75;  /* Imperial gold */
+  --color-gold-700-rgb: 158 114 36;  /* Bronze gold */
+  --color-gold-900-rgb: 94 66 18;    /* Deep bronze */
+
+  --gold-900: #5E4212;
+  --gold-700: #9E7224;
+  --gold-500: #CC9E4B;
+  --gold-400: #E5C17D;
+  --gold-300: #F5E0B0;
+
+  --bg: #060A14;
+  --bg-elevated: #0C1222;
+  --surface: #121A30;
+  --surface-glass: rgba(204, 158, 75, 0.06);
+  --border: rgba(204, 158, 75, 0.28);
+  --text: #F2F5FB;
+  --text-muted: #8E99B3;
+
+  --gold-gradient: linear-gradient(135deg, #1A2846 0%, #9E7224 45%, #E5C17D 75%, #CC9E4B 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #9E7224 0%, #CC9E4B 50%, #F5E0B0 100%);
+}
+
+.theme-navy .glass-header {
+  background: rgba(6, 10, 20, 0.88);
+}
+
+.theme-navy .glass-panel {
+  border-color: rgba(204, 158, 75, 0.28);
+}
+
+.theme-navy .glass-card {
+  background: radial-gradient(100% 100% at 50% 0%, rgba(204, 158, 75, 0.12) 0%, rgba(12, 18, 34, 0.72) 100%);
+  border-color: rgba(204, 158, 75, 0.28);
+}
+
+.theme-navy .glass-card:hover {
+  border-color: rgba(229, 193, 125, 0.75);
+  box-shadow: 0 0 26px rgba(204, 158, 75, 0.45);
+}
+
+.theme-navy .btn-gold {
+  color: #060A14 !important;
+  font-weight: 700;
+  background: linear-gradient(135deg, #9E7224 0%, #E5C17D 45%, #CC9E4B 75%, #9E7224 100%);
+  box-shadow: 0 2px 10px rgba(158, 114, 36, 0.35);
+}
+
+.theme-navy .btn-gold:hover {
+  background: linear-gradient(135deg, #CC9E4B 0%, #F5E0B0 50%, #9E7224 100%);
+  box-shadow: 0 0 24px rgba(204, 158, 75, 0.55);
+}
+
+.theme-navy .btn-outline-gold {
+  border-color: #CC9E4B;
+  color: #E5C17D;
+}
+
+.theme-navy .btn-outline-gold:hover {
+  background: rgba(204, 158, 75, 0.18);
+  border-color: #F5E0B0;
+  color: #F5E0B0;
+}
+
+.theme-navy ::-webkit-scrollbar-thumb {
+  background: #1A2846;
+}
+
+.theme-navy ::-webkit-scrollbar-thumb:hover {
+  background: #CC9E4B;
+}
+
+/* Light mode for Midnight Navy & Antique Gold */
+.light.theme-navy {
+  color-scheme: light;
+  --bg: #F5F7FC;
+  --bg-elevated: #EBF0F9;
+  --surface: #E3EAF5;
+  --surface-glass: rgba(20, 45, 90, 0.06);
+  --border: rgba(30, 60, 115, 0.25);
+  --text: #0E182D;
+  --text-muted: #4B5A79;
+}
+
+.light.theme-navy .glass-header {
+  background: rgba(245, 247, 252, 0.92);
+}
+
+.light.theme-navy .glass-card {
+  background: radial-gradient(100% 100% at 50% 0%, rgba(30, 60, 115, 0.08) 0%, rgba(235, 240, 249, 0.88) 100%);
+  border-color: rgba(30, 60, 115, 0.22);
+}
+
+/* Light mode for Golden theme */
+.light.theme-gold,
+.light:not(.theme-green):not(.theme-ivory):not(.theme-navy) {
   color-scheme: light;
   --bg: #FFFFFF;
   --bg-elevated: #F8F5EE;
@@ -53,6 +325,27 @@
   --border: rgba(168, 120, 24, 0.3);
   --text: #1A1A1A;
   --text-muted: #555555;
+}
+
+/* Light mode for Golden Green theme */
+.light.theme-green {
+  color-scheme: light;
+  --bg: #F7FAF6;
+  --bg-elevated: #EEF5EB;
+  --surface: #EDF5EC;
+  --surface-glass: rgba(46, 125, 50, 0.08);
+  --border: rgba(46, 125, 50, 0.3);
+  --text: #132414;
+  --text-muted: #49634b;
+}
+
+.light.theme-green .glass-header {
+  background: rgba(247, 250, 246, 0.9);
+}
+
+.light.theme-green .glass-card {
+  background: radial-gradient(100% 100% at 50% 0%, rgba(46, 125, 50, 0.08) 0%, rgba(240, 247, 238, 0.85) 100%);
+  border-color: rgba(46, 125, 50, 0.25);
 }
 
 /* Base resets & typography */
@@ -66,6 +359,59 @@ body {
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: 'Cinzel', 'Playfair Display', serif;
+}
+
+/* Tamil Typography Overrides */
+html[lang="ta"] body {
+  font-family: 'Noto Sans Tamil', 'Inter', 'Poppins', sans-serif;
+  line-height: 1.6;
+}
+
+html[lang="ta"] h1,
+html[lang="ta"] h2,
+html[lang="ta"] h3,
+html[lang="ta"] h4,
+html[lang="ta"] h5,
+html[lang="ta"] h6,
+html[lang="ta"] .font-heading {
+  font-family: 'Noto Serif Tamil', 'Cinzel', 'Playfair Display', serif;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+html[lang="ta"] button,
+html[lang="ta"] input,
+html[lang="ta"] select,
+html[lang="ta"] textarea {
+  font-family: 'Noto Sans Tamil', 'Inter', 'Poppins', sans-serif;
+}
+
+/* Tamil tracking normalization: excessive letter-spacing breaks Tamil vowel markers & causes wide text */
+html[lang="ta"] [class*="tracking-"] {
+  letter-spacing: 0.01em;
+}
+
+/* Tamil Mobile View Optimizations */
+@media (max-width: 767px) {
+  html[lang="ta"] body {
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  html[lang="ta"] h1,
+  html[lang="ta"] h2,
+  html[lang="ta"] h3,
+  html[lang="ta"] h4,
+  html[lang="ta"] .font-heading {
+    letter-spacing: normal !important;
+    line-height: 1.35;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  html[lang="ta"] [class*="tracking-"] {
+    letter-spacing: normal !important;
+  }
 }
 
 /* Glassmorphism Utilities */
@@ -188,3 +534,40 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 ::-webkit-scrollbar-thumb:hover {
   background: #C8A858;
 }
+
+/* Frontend Form Validation Styling */
+.ggl-field-error {
+  color: #ef4444;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  margin-top: 0.375rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  animation: gglFadeIn 0.2s ease-in-out;
+}
+
+.dark .ggl-field-error {
+  color: #f87171;
+}
+
+.input-invalid,
+input.input-invalid,
+select.input-invalid,
+textarea.input-invalid {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45) !important;
+}
+
+@keyframes gglFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

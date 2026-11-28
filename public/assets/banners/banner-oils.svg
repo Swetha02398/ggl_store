@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650" width="100%" height="100%">
+  <defs>
+    <radialGradient id="oilGlow" cx="75%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#8A5A12" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#3A2207" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#080502" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="oilBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#120A03"/>
+      <stop offset="50%" stop-color="#0B0602"/>
+      <stop offset="100%" stop-color="#040201"/>
+    </linearGradient>
+    <linearGradient id="goldLinear" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A87818"/>
+      <stop offset="35%" stop-color="#F4D388"/>
+      <stop offset="70%" stop-color="#D5AE67"/>
+      <stop offset="100%" stop-color="#96670E"/>
+    </linearGradient>
+    <linearGradient id="amberOil" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE27A"/>
+      <stop offset="40%" stop-color="#E8A924"/>
+      <stop offset="85%" stop-color="#AA6C0E"/>
+      <stop offset="100%" stop-color="#6E3F05"/>
+    </linearGradient>
+    <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3D2614"/>
+      <stop offset="50%" stop-color="#5A3A1F"/>
+      <stop offset="100%" stop-color="#2E1B0C"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Deep Canvas -->
+  <rect width="1600" height="650" fill="url(#oilBg)"/>
+  <rect width="1600" height="650" fill="url(#oilGlow)"/>
+
+  <!-- Luxury Circular Astrolabe / Wood Rings -->
+  <g stroke="url(#goldLinear)" stroke-width="1" opacity="0.14">
+    <circle cx="1250" cy="325" r="310" fill="none" stroke-dasharray="6 14"/>
+    <circle cx="1250" cy="325" r="240" fill="none"/>
+    <circle cx="1250" cy="325" r="170" fill="none" stroke-dasharray="3 6"/>
+    <line x1="900" y1="325" x2="1600" y2="325"/>
+    <line x1="1250" y1="0" x2="1250" y2="650"/>
+  </g>
+
+  <!-- Traditional Vaagai Chekku (Wooden Cold-Press) Motif & Bottle Artwork -->
+  <g transform="translate(1100, 160)" filter="url(#softGlow)">
+    
+    <!-- Heavy Vaagai Wood Base / Stone Mortar Foundation -->
+    <path d="M-20 380 C 10 330, 290 330, 320 380 L300 410 C 270 425, 30 425, 0 410 Z" fill="url(#woodGrad)" stroke="url(#goldLinear)" stroke-width="1.5" opacity="0.85"/>
+    
+    <!-- Luxury Glass Bottle for Pure Oil -->
+    <g transform="translate(80, 50)">
+      <!-- Bottle Cork / Wooden Cap -->
+      <path d="M50 0 L70 0 L68 25 L52 25 Z" fill="#805026" stroke="url(#goldLinear)" stroke-width="1.5"/>
+      <rect x="46" y="22" width="28" height="6" rx="2" fill="#D5AE67"/>
+
+      <!-- Bottle Neck -->
+      <path d="M48 28 L48 70 L20 120 L20 280 C20 295, 30 305, 60 305 C90 305, 100 295, 100 280 L100 120 L72 70 L72 28 Z" fill="#1C140A" fill-opacity="0.3" stroke="url(#goldLinear)" stroke-width="2.5"/>
+
+      <!-- Pure Golden Viscous Oil Fill -->
+      <path d="M22 130 C35 125, 85 135, 98 130 L98 280 C98 293, 88 302, 60 302 C32 302, 22 293, 22 280 Z" fill="url(#amberOil)"/>
+
+      <!-- Oil Surface Gloss & Liquid Reflections -->
+      <path d="M28 140 L34 275" stroke="#FFF2B8" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+      <path d="M40 145 L42 210" stroke="#FFF2B8" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+
+      <!-- Premium Gold Label on Bottle -->
+      <rect x="32" y="170" width="56" height="75" rx="4" fill="#0D0702" stroke="url(#goldLinear)" stroke-width="1.2"/>
+      <text x="60" y="192" font-family="'Cinzel', serif" font-size="10" font-weight="bold" fill="#F4D388" text-anchor="middle">GGL™</text>
+      <line x1="42" y1="198" x2="78" y2="198" stroke="url(#goldLinear)" stroke-width="0.8"/>
+      <text x="60" y="208" font-family="'Inter', sans-serif" font-size="6.5" font-weight="bold" fill="#FFF" text-anchor="middle">VAAGAI</text>
+      <text x="60" y="218" font-family="'Inter', sans-serif" font-size="5.5" fill="#D5AE67" text-anchor="middle">WOOD PRESSED</text>
+      <text x="60" y="232" font-family="'Inter', sans-serif" font-size="5" fill="#A59F90" text-anchor="middle">100% PURE</text>
+    </g>
+
+    <!-- Pristine Golden Oil Droplet Suspended -->
+    <g transform="translate(250, 180)">
+      <path d="M0 -30 C15 0, 30 20, 30 40 C30 65, 10 75, 0 75 C-10 75, -30 65, -30 40 C-30 20, -15 0, 0 -30 Z" fill="url(#amberOil)" stroke="url(#goldLinear)" stroke-width="1.5"/>
+      <ellipse cx="-8" cy="38" rx="8" ry="16" fill="#FFF" opacity="0.45" transform="rotate(-15 -8 38)"/>
+      <!-- Radiating Ripple below -->
+      <ellipse cx="0" cy="110" rx="45" ry="10" fill="none" stroke="url(#goldLinear)" stroke-width="1.5" opacity="0.7"/>
+      <ellipse cx="0" cy="110" rx="75" ry="16" fill="none" stroke="url(#goldLinear)" stroke-width="1" opacity="0.35"/>
+    </g>
+
+    <!-- Natural Seeds / Raw Ingredients Elements (Sesame & Groundnut Pods) -->
+    <g transform="translate(10, 290)">
+      <!-- Groundnut Pod -->
+      <path d="M0 20 C10 0, 30 0, 40 15 C50 10, 70 15, 75 35 C70 50, 45 55, 35 40 C25 45, 5 45, 0 20 Z" fill="#916538" stroke="url(#goldLinear)" stroke-width="1.2"/>
+      <path d="M15 15 C30 25, 45 25, 60 35" stroke="#CBA474" stroke-width="1" fill="none" opacity="0.6"/>
+      <!-- Golden Sesame Seeds Sprinkled -->
+      <ellipse cx="65" cy="55" rx="5" ry="2.5" fill="#E8C37B" transform="rotate(25 65 55)"/>
+      <ellipse cx="80" cy="50" rx="4.5" ry="2" fill="#E8C37B" transform="rotate(-35 80 50)"/>
+      <ellipse cx="50" cy="62" rx="4" ry="2" fill="#E8C37B" transform="rotate(10 50 62)"/>
+    </g>
+  </g>
+
+  <!-- Luxury Seal Badge on Top Right -->
+  <g transform="translate(1420, 80)">
+    <circle cx="50" cy="50" r="42" fill="#140A03" stroke="url(#goldLinear)" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="url(#goldLinear)" stroke-width="0.75" stroke-dasharray="3 3"/>
+    <text x="50" y="46" font-family="'Cinzel', serif" font-size="14" font-weight="bold" fill="#F4D388" text-anchor="middle" letter-spacing="2">GGL™</text>
+    <text x="50" y="60" font-family="'Inter', sans-serif" font-size="7" font-weight="600" fill="#E8A924" text-anchor="middle" letter-spacing="1">VAAGAI CHEKKU</text>
+  </g>
+
+  <!-- Golden Frame Accent lines -->
+  <line x1="60" y1="25" x2="1540" y2="25" stroke="url(#goldLinear)" stroke-width="1" opacity="0.25"/>
+  <line x1="60" y1="625" x2="1540" y2="625" stroke="url(#goldLinear)" stroke-width="1" opacity="0.25"/>
+</svg>

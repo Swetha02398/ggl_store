@@ -12,10 +12,15 @@
         <p class="text-dark-muted text-sm mt-3 leading-relaxed">
             Your security token has expired. Please refresh the page and try again.
         </p>
-        <div class="mt-8 flex justify-center gap-4">
-            <x-global.components.button href="javascript:location.reload()" variant="gold" size="md">
+        <div class="mt-8 flex justify-center items-center gap-4 flex-wrap">
+            <a href="{{ request()->is('admin*') ? route('admin.login') : (url()->previous() ?: route('site.home')) }}" 
+               class="btn-gold px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider inline-block">
+                {{ request()->is('admin*') ? 'Back to Login' : 'Go Back' }}
+            </a>
+            <a href="javascript:void(0)" onclick="window.location.href = window.location.pathname;" 
+               class="px-5 py-2.5 rounded-xl border border-gold-500/30 text-gold-400 hover:bg-gold-500/10 text-xs uppercase tracking-wider font-semibold transition inline-block">
                 Refresh Page
-            </x-global.components.button>
+            </a>
         </div>
     </div>
 </div>

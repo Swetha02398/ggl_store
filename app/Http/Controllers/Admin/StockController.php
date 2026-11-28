@@ -67,11 +67,22 @@ class StockController extends Controller
         $variant->update(['stock' => (int) $request->input('stock')]);
 
         if ($request->wantsJson()) {
+            $threshold = (int) Setting::get('low_stock_threshold', 5);
+            $zeroStockCount = ProductVariant::where('stock', '<=', 0)->count();
+            $lowStockCount = ProductVariant::where('stock', '<=', $threshold)->where('stock', '>', 0)->count();
+            $totalVariants = ProductVariant::count();
+
             return response()->json([
                 'success' => true,
                 'message' => "Stock updated for {$variant->product->name} ({$variant->label}) from {$oldStock} to {$variant->stock}.",
                 'variant_id' => $variant->id,
-                'stock' => $variant->stock,
+                'stock' => (int) $variant->stock,
+                'threshold' => $threshold,
+                'status' => $variant->stock <= 0 ? 'out_of_stock' : ($variant->stock <= $threshold ? 'low_stock' : 'in_stock'),
+                'status_label' => $variant->stock <= 0 ? 'Out of Stock' : ($variant->stock <= $threshold ? 'Low Stock' : 'In Stock'),
+                'zero_stock_count' => $zeroStockCount,
+                'low_stock_count' => $lowStockCount,
+                'total_variants' => $totalVariants,
             ]);
         }
 

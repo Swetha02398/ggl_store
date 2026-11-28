@@ -9,16 +9,29 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::whereNull('parent_id')
-            ->where('is_active', true)
-            ->with(['children' => fn ($q) => $q->where('is_active', true)])
-            ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
-            ->orderBy('sort_order')
-            ->get();
+        $type = $request->input('type', 'all');
 
-        return view('site.products.categories', compact('categories'));
+        $query = Category::where('is_active', true)
+            ->with(['parent', 'children' => fn ($q) => $q->where('is_active', true)])
+            ->withCount(['products' => fn ($q) => $q->where('status', 'active')]);
+
+        if ($type === 'main') {
+            $query->whereNull('parent_id');
+        } elseif ($type === 'sub') {
+            $query->whereNotNull('parent_id');
+        }
+
+        $categories = $query->orderByRaw('parent_id IS NOT NULL ASC, sort_order ASC, name ASC')
+            ->paginate(12)
+            ->withQueryString();
+
+        $totalCount = Category::where('is_active', true)->count();
+        $mainCount = Category::where('is_active', true)->whereNull('parent_id')->count();
+        $subCount = Category::where('is_active', true)->whereNotNull('parent_id')->count();
+
+        return view('site.products.categories', compact('categories', 'type', 'totalCount', 'mainCount', 'subCount'));
     }
 
     public function show(Request $request, string $slug)

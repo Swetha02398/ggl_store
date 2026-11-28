@@ -49,6 +49,11 @@ class ProductController extends Controller
             }
         }
 
+        // Missing Tamil filter
+        if ($request->input('missing_tamil') === '1' || $request->input('missing_tamil') === 'true') {
+            $query->missingTamil('name');
+        }
+
         // Sorting
         $sort = $request->input('sort', 'newest');
         if ($sort === 'price_asc') {
@@ -90,16 +95,22 @@ class ProductController extends Controller
             $data['is_featured'] = $request->boolean('is_featured');
             $data['is_new'] = $request->boolean('is_new');
             $data['is_best_seller'] = $request->boolean('is_best_seller');
+            $data['is_offer'] = $request->boolean('is_offer');
 
             $product = Product::create($data);
 
             // Handle Multiple Image Uploads
             if ($request->hasFile('images')) {
+                $dir = public_path('assets/products');
+                if (!file_exists($dir)) {
+                    mkdir($dir, 0755, true);
+                }
                 foreach ($request->file('images') as $index => $file) {
-                    $path = $file->store('products', 'public');
+                    $filename = time() . '_' . $index . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dir, $filename);
                     ProductImage::create([
                         'product_id' => $product->id,
-                        'image_path' => 'storage/' . $path,
+                        'image_path' => 'assets/products/' . $filename,
                         'sort_order' => $index,
                         'is_primary' => ($index === 0),
                         'alt_text' => $product->name,
@@ -109,7 +120,7 @@ class ProductController extends Controller
                 // Default placeholder
                 ProductImage::create([
                     'product_id' => $product->id,
-                    'image_path' => 'images/products/placeholder.svg',
+                    'image_path' => 'assets/products/placeholder.svg',
                     'sort_order' => 0,
                     'is_primary' => true,
                     'alt_text' => $product->name,
@@ -129,6 +140,7 @@ class ProductController extends Controller
                     ProductVariant::create([
                         'product_id' => $product->id,
                         'label' => $vData['label'],
+                        'label_ta' => $vData['label_ta'] ?? null,
                         'sku' => $vSku,
                         'price' => $vData['price'],
                         'stock' => $vData['stock'],
@@ -149,6 +161,13 @@ class ProductController extends Controller
         });
 
         return redirect()->route('admin.products.index')->with('success', 'Product created successfully with variants.');
+    }
+
+    public function show($id)
+    {
+        $product = Product::with(['category.parent', 'images', 'variants'])->findOrFail($id);
+
+        return view('admin.products.show', compact('product'));
     }
 
     public function edit($id)
@@ -173,21 +192,32 @@ class ProductController extends Controller
             $data['is_featured'] = $request->boolean('is_featured');
             $data['is_new'] = $request->boolean('is_new');
             $data['is_best_seller'] = $request->boolean('is_best_seller');
+            $data['is_offer'] = $request->boolean('is_offer');
 
             $product->update($data);
 
             // Handle New Uploaded Images
             if ($request->hasFile('images')) {
-                $startOrder = $product->images()->max('sort_order') + 1;
-                foreach ($request->file('images') as $file) {
-                    $path = $file->store('products', 'public');
+                $dir = public_path('assets/products');
+                if (!file_exists($dir)) {
+                    mkdir($dir, 0755, true);
+                }
+                $startOrder = ((int) $product->images()->max('sort_order')) + 1;
+                $hasPrimary = $product->images()->where('is_primary', true)->exists();
+                foreach ($request->file('images') as $idx => $file) {
+                    $filename = time() . '_' . $idx . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dir, $filename);
+                    $isPrimary = (!$hasPrimary && $idx === 0);
                     ProductImage::create([
                         'product_id' => $product->id,
-                        'image_path' => 'storage/' . $path,
+                        'image_path' => 'assets/products/' . $filename,
                         'sort_order' => $startOrder++,
-                        'is_primary' => false,
+                        'is_primary' => $isPrimary,
                         'alt_text' => $product->name,
                     ]);
+                    if ($isPrimary) {
+                        $hasPrimary = true;
+                    }
                 }
             }
 
@@ -204,6 +234,7 @@ class ProductController extends Controller
                         if ($variant) {
                             $variant->update([
                                 'label' => $vData['label'],
+                                'label_ta' => $vData['label_ta'] ?? null,
                                 'sku' => $vSku,
                                 'price' => $vData['price'],
                                 'stock' => $vData['stock'],
@@ -217,6 +248,7 @@ class ProductController extends Controller
                     $newVariant = ProductVariant::create([
                         'product_id' => $product->id,
                         'label' => $vData['label'],
+                        'label_ta' => $vData['label_ta'] ?? null,
                         'sku' => $vSku,
                         'price' => $vData['price'],
                         'stock' => $vData['stock'],
@@ -242,6 +274,9 @@ class ProductController extends Controller
         $product = Product::with('images')->findOrFail($id);
 
         foreach ($product->images as $img) {
+            if ($img->image_path && file_exists(public_path($img->image_path))) {
+                @unlink(public_path($img->image_path));
+            }
             if (str_starts_with($img->image_path, 'storage/')) {
                 Storage::disk('public')->delete(str_replace('storage/', '', $img->image_path));
             }
@@ -256,6 +291,10 @@ class ProductController extends Controller
     {
         $image = ProductImage::where('product_id', $productId)->findOrFail($imageId);
 
+        // Only delete uploaded product images, protect system assets (like assets/logo/)
+        if ($image->image_path && !str_starts_with($image->image_path, 'assets/logo/') && file_exists(public_path($image->image_path))) {
+            @unlink(public_path($image->image_path));
+        }
         if (str_starts_with($image->image_path, 'storage/')) {
             Storage::disk('public')->delete(str_replace('storage/', '', $image->image_path));
         }

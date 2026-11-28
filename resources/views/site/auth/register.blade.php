@@ -1,18 +1,18 @@
-@extends('site.layouts.app', ['title' => 'Create Account - Golden Green Leaf'])
+@extends('site.layouts.app', ['title' => __('Create Account') . ' - Golden Green Leaf'])
 
 @section('content')
 <div class="py-16 md:py-24 container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
     <div class="w-full max-w-md glass-card p-8 sm:p-10 rounded-2xl border border-gold-500/30">
         <div class="text-center mb-8">
-            <h1 class="font-heading text-2xl font-bold gold-gradient-text uppercase">Create Account</h1>
-            <p class="text-xs text-dark-muted mt-1">Join Golden Green Leaf for direct farm-pure natural foods</p>
+            <h1 class="font-heading text-2xl font-bold gold-gradient-text uppercase">{{ __('Create Account') }}</h1>
+            <p class="text-xs text-dark-muted mt-1">{{ __('Join Golden Green Leaf for direct farm-pure natural foods') }}</p>
         </div>
 
         <form method="POST" action="{{ route('site.register.post') }}" class="space-y-4">
             @csrf
 
             <x-global.components.input 
-                label="Full Name" 
+                :label="__('Full Name')" 
                 name="name" 
                 type="text" 
                 placeholder="Subha"
@@ -21,7 +21,7 @@
             />
 
             <x-global.components.input 
-                label="Email Address" 
+                :label="__('Email Address')" 
                 name="email" 
                 type="email" 
                 placeholder="you@example.com"
@@ -30,7 +30,7 @@
             />
 
             <x-global.components.input 
-                label="Mobile Phone" 
+                :label="__('Mobile Phone')" 
                 name="phone" 
                 type="tel" 
                 placeholder="9876543210"
@@ -38,7 +38,7 @@
             />
 
             <x-global.components.input 
-                label="Password" 
+                :label="__('Password')" 
                 name="password" 
                 type="password" 
                 placeholder="••••••••••••"
@@ -47,7 +47,7 @@
             />
 
             <x-global.components.input 
-                label="Confirm Password" 
+                :label="__('Confirm Password')" 
                 name="password_confirmation" 
                 type="password" 
                 placeholder="••••••••••••"
@@ -56,14 +56,14 @@
 
             <div class="pt-2">
                 <button type="submit" class="w-full py-3 btn-gold rounded-lg text-xs font-semibold uppercase tracking-wider">
-                    Register Account
+                    {{ __('Register Account') }}
                 </button>
             </div>
         </form>
 
         <div class="mt-6 text-center text-xs text-dark-muted border-t border-gold-500/15 pt-4">
-            Already registered? 
-            <a href="{{ route('site.login') }}" class="text-gold-400 hover:underline font-semibold ml-1">Sign in here</a>
+            {{ __('Already registered?') }} 
+            <a href="{{ route('site.login') }}" class="text-gold-400 hover:underline font-semibold ml-1">{{ __('Sign in here') }}</a>
         </div>
     </div>
 </div>

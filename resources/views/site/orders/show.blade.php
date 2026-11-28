@@ -1,4 +1,4 @@
-@extends('site.layouts.app', ['title' => 'Order #' . $order->order_number . ' | Tracking & Status'])
+@extends('site.layouts.app', ['title' => __('Order Details') . ' #' . $order->order_number . ' | Golden Green Leaf'])
 
 @section('content')
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -7,17 +7,17 @@
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs text-dark-muted mb-2 font-mono">
-                <a href="{{ route('site.home') }}" class="hover:text-gold-400">Home</a>
+                <a href="{{ route('site.home') }}" class="hover:text-gold-400">{{ __('Home') }}</a>
                 <span>/</span>
-                <a href="{{ route('site.orders.history') }}" class="hover:text-gold-400">Orders</a>
+                <a href="{{ route('site.orders.history') }}" class="hover:text-gold-400">{{ __('My Orders') }}</a>
                 <span>/</span>
                 <span class="text-gold-400 font-bold">{{ $order->order_number }}</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-heading font-bold gold-gradient-text">Order Progress & Details</h1>
+            <h1 class="text-2xl sm:text-3xl font-heading font-bold gold-gradient-text">{{ __('Order Details') }}</h1>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('site.orders.history') }}" class="px-4 py-2 text-xs font-semibold rounded-xl border border-gold-500/20 text-dark-muted hover:text-dark-text hover:bg-gold-500/10 transition">
-                &larr; Back to Orders
+                &larr; {{ __('Back to Orders') }}
             </a>
         </div>
     </div>
@@ -35,13 +35,13 @@
     <!-- Visual Status Stepper (Luxury Dark Gold / Leaf Green) -->
     <div class="glass-card rounded-2xl border border-gold-500/25 p-6 sm:p-8 mb-8 shadow-gold-sm">
         <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xs font-heading font-bold gold-gradient-text uppercase tracking-widest">Shipment Stepper</h2>
-            <span class="text-xs font-mono text-dark-muted">Status: <strong class="text-gold-400">{{ $currentStatus }}</strong></span>
+            <h2 class="text-xs font-heading font-bold gold-gradient-text uppercase tracking-widest">{{ __('Shipment Stepper') }}</h2>
+            <span class="text-xs font-mono text-dark-muted">{{ __('Order Status') }}: <strong class="text-gold-400">{{ __($currentStatus) }}</strong></span>
         </div>
 
         @if($isCancelled)
             <div class="p-4 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs text-center font-semibold">
-                This order has been cancelled. Any payment debited will be refunded to your source account.
+                {{ __('This order has been cancelled. Any payment debited will be refunded to your source account.') }}
             </div>
         @else
             <!-- Responsive Stepper -->
@@ -68,12 +68,12 @@
                                     <span>{{ $index + 1 }}</span>
                                 @endif
                             </div>
-                            <span class="mt-2 text-xs font-bold {{ $isCurrent ? 'gold-gradient-text' : ($isPassed ? 'text-green-400' : 'text-dark-muted') }}">{{ $step }}</span>
+                            <span class="mt-2 text-xs font-bold {{ $isCurrent ? 'gold-gradient-text' : ($isPassed ? 'text-green-400' : 'text-dark-muted') }}">{{ __($step) }}</span>
                             <span class="text-[10px] text-dark-muted/80 mt-0.5">
-                                @if($step === 'Confirmed') Order Verified
-                                @elseif($step === 'Packed') Quality Inspected
-                                @elseif($step === 'Shipped') In Transit
-                                @elseif($step === 'Delivered') Safely Received
+                                @if($step === 'Confirmed') {{ __('Confirmed') }}
+                                @elseif($step === 'Packed') {{ __('Packed') }}
+                                @elseif($step === 'Shipped') {{ __('Shipped') }}
+                                @elseif($step === 'Delivered') {{ __('Delivered') }}
                                 @endif
                             </span>
                         </div>

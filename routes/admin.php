@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnquiryController;
+use App\Http\Controllers\Admin\OfferController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
@@ -14,9 +15,11 @@ use App\Http\Controllers\Admin\PromoSectionController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\TrackingController;
 use App\Http\Controllers\Admin\VariantController;
+use App\Http\Controllers\Admin\VideoAdController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +53,7 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
     Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
@@ -69,6 +73,10 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     Route::get('/orders/{id}/print', [OrderController::class, 'printSlip'])->name('orders.print');
     Route::post('/orders/{id}/tracking', [TrackingController::class, 'update'])->name('tracking.update');
 
+    // Shipping Charges & Delivery Settings
+    Route::get('/shipping', [ShippingController::class, 'index'])->name('shipping.index');
+    Route::post('/shipping', [ShippingController::class, 'update'])->name('shipping.update');
+
     // Customers & Marketing
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('/customers/{id}', [CustomerController::class, 'show'])->name('customers.show');
@@ -76,6 +84,13 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
     Route::put('/coupons/{coupon}', [CouponController::class, 'update'])->name('coupons.update');
     Route::delete('/coupons/{coupon}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+
+    // Offers & Product Discounts CRUD
+    Route::get('/offers', [OfferController::class, 'index'])->name('offers.index');
+    Route::post('/offers', [OfferController::class, 'store'])->name('offers.store');
+    Route::put('/offers/{id}', [OfferController::class, 'update'])->name('offers.update');
+    Route::delete('/offers/{id}', [OfferController::class, 'destroy'])->name('offers.destroy');
+    Route::post('/offers/{id}/toggle-status', [OfferController::class, 'toggleStatus'])->name('offers.toggle-status');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'exportCsv'])->name('reports.export');
 
@@ -85,9 +100,22 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     Route::put('/banners/{id}', [BannerController::class, 'update'])->name('banners.update');
     Route::delete('/banners/{id}', [BannerController::class, 'destroy'])->name('banners.destroy');
 
+    // Video & GIF Ads CRUD
+    Route::get('/video-ads', [VideoAdController::class, 'index'])->name('video-ads.index');
+    Route::post('/video-ads', [VideoAdController::class, 'store'])->name('video-ads.store');
+    Route::put('/video-ads/{id}', [VideoAdController::class, 'update'])->name('video-ads.update');
+    Route::delete('/video-ads/{id}', [VideoAdController::class, 'destroy'])->name('video-ads.destroy');
+    Route::post('/video-ads/{id}/toggle', [VideoAdController::class, 'toggleStatus'])->name('video-ads.toggle');
+
     Route::get('/promo-sections', [PromoSectionController::class, 'index'])->name('promo-sections.index');
+    Route::get('/promo-sections/create', [PromoSectionController::class, 'create'])->name('promo-sections.create');
+    Route::post('/promo-sections', [PromoSectionController::class, 'store'])->name('promo-sections.store');
+    Route::get('/promo-sections/{id}/edit', [PromoSectionController::class, 'edit'])->name('promo-sections.edit');
     Route::put('/promo-sections/{id}', [PromoSectionController::class, 'update'])->name('promo-sections.update');
+    Route::delete('/promo-sections/{id}', [PromoSectionController::class, 'destroy'])->name('promo-sections.destroy');
     Route::post('/promo-sections/video', [PromoSectionController::class, 'updateVideo'])->name('promo-sections.video');
+    Route::post('/promo-sections/video/remove-file', [PromoSectionController::class, 'removeVideoFile'])->name('promo-sections.video.remove-file');
+    Route::post('/promo-sections/video/remove-poster', [PromoSectionController::class, 'removePosterFile'])->name('promo-sections.video.remove-poster');
 
     Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
     Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('pages.edit');

@@ -1,4 +1,4 @@
-@extends('site.layouts.app', ['title' => 'Payment Incomplete #' . $order->order_number . ' | Golden Green Leaf'])
+@extends('site.layouts.app', ['title' => __('Payment Failed') . ' #' . $order->order_number . ' | Golden Green Leaf'])
 
 @section('content')
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-14" x-data="retryApp()">
@@ -10,24 +10,24 @@
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
             </div>
 
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold bg-red-500/10 text-red-400 border border-red-500/30 uppercase tracking-widest mb-3">Payment Incomplete</span>
-            <h1 class="text-2xl sm:text-3xl font-heading font-bold text-dark-text">Your Payment Could Not Be Processed</h1>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold bg-red-500/10 text-red-400 border border-red-500/30 uppercase tracking-widest mb-3">{{ __('Payment Failed') }}</span>
+            <h1 class="text-2xl sm:text-3xl font-heading font-bold text-dark-text">{{ __('Payment Failed') }}</h1>
             
             <p class="text-xs sm:text-sm text-dark-muted mt-2">
-                We were unable to complete the payment for order <span class="text-gold-400 font-mono font-bold">{{ $order->order_number }}</span>. No money was deducted from your account, or it will be refunded within 3-5 business days if debited.
+                {{ __('We could not process your payment. Please try again.') }} ({{ $order->order_number }})
             </p>
 
             <div class="mt-6 p-4 rounded-xl bg-surface-elevated/60 border border-gold-500/15 text-left text-xs space-y-2">
                 <div class="flex justify-between text-dark-muted">
-                    <span>Order Total</span>
+                    <span>{{ __('Total') }}</span>
                     <span class="font-mono font-bold text-gold-400">₹{{ number_format($order->total, 2) }}</span>
                 </div>
                 <div class="flex justify-between text-dark-muted">
-                    <span>Items Count</span>
-                    <span>{{ $order->items->sum('quantity') }} items</span>
+                    <span>{{ __('Items') }}</span>
+                    <span>{{ $order->items->sum('quantity') }} {{ __('items') }}</span>
                 </div>
                 <div class="flex justify-between text-dark-muted">
-                    <span>Customer Contact</span>
+                    <span>{{ __('Phone Number') }}</span>
                     <span>{{ $order->customer_phone }}</span>
                 </div>
             </div>
@@ -41,19 +41,19 @@
                     <template x-if="!loading">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                            <span>Retry Payment (₹{{ number_format($order->total, 2) }})</span>
+                            <span>{{ __('Retry Payment') }} (₹{{ number_format($order->total, 2) }})</span>
                         </div>
                     </template>
                     <template x-if="loading">
                         <div class="flex items-center gap-2">
                             <svg class="animate-spin h-4 w-4 text-black" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                            <span>Connecting Payment Gateway...</span>
+                            <span>{{ __('Connecting Payment Gateway...') }}</span>
                         </div>
                     </template>
                 </button>
 
                 <a href="{{ route('site.cart.index') }}" class="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-semibold border border-gold-500/30 text-dark-muted hover:text-dark-text hover:bg-gold-500/10 transition">
-                    Return to Cart
+                    {{ __('View Bag') }}
                 </a>
             </div>
 
@@ -96,7 +96,11 @@ function retryApp() {
                     throw new Error(data.message || 'Error initializing retry.');
                 }
 
-                if (typeof Razorpay === 'undefined') {
+                const isMockMode = !data.key || 
+                                   data.key === 'rzp_test_placeholder' || 
+                                   (data.razorpay_order_id && (data.razorpay_order_id.startsWith('order_mock_') || data.razorpay_order_id.startsWith('order_test_') || data.razorpay_order_id.startsWith('order_retry_')));
+
+                if (isMockMode || typeof Razorpay === 'undefined') {
                     this.simulateSuccess();
                     return;
                 }

@@ -2,17 +2,20 @@
 
 namespace App\Models\Shared;
 
+use App\Shared\Concerns\HasTranslatedAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Page extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslatedAttributes;
 
     protected $fillable = [
         'title',
+        'title_ta',
         'slug',
         'content',
+        'content_ta',
         'meta_title',
         'meta_description',
         'is_active',

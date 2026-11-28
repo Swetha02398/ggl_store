@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Global / Shared routes (webhooks, uploads, locale)
-Route::middleware(['web', \App\Http\Middleware\ShareSettings::class])
+Route::middleware(['web', \App\Http\Middleware\SetLocale::class, \App\Http\Middleware\ShareSettings::class])
     ->group(base_path('routes/global.php'));
 
 // Storefront Site routes
-Route::middleware(['web', \App\Http\Middleware\ShareSettings::class])
+Route::middleware(['web', \App\Http\Middleware\SetLocale::class, \App\Http\Middleware\ShareSettings::class])
     ->name('site.')
     ->group(base_path('routes/site.php'));
 

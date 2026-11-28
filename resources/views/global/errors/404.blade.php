@@ -1,4 +1,4 @@
-@extends('global.layouts.base', ['title' => '404 - Page Not Found'])
+@extends('global.layouts.base', ['title' => '404 - ' . __('Page Not Found')])
 
 @section('assets')
     @vite(['resources/css/global.css', 'resources/css/site.css', 'resources/js/global.js'])
@@ -12,13 +12,13 @@
 
     <div class="relative glass-card max-w-lg p-10 rounded-2xl border border-gold-500/30">
         <h1 class="font-heading text-7xl font-extrabold gold-gradient-text tracking-widest">404</h1>
-        <h2 class="font-heading text-xl font-semibold text-white mt-4">Page Not Found</h2>
+        <h2 class="font-heading text-xl font-semibold text-white mt-4">{{ __('Page Not Found') }}</h2>
         <p class="text-dark-muted text-sm mt-3 leading-relaxed">
-            The page you are looking for does not exist, has been removed, or is momentarily unavailable.
+            {{ __('The page you are looking for does not exist or has been moved.') }}
         </p>
         <div class="mt-8 flex justify-center gap-4">
             <x-global.components.button href="{{ route('site.home') }}" variant="gold" size="md">
-                Return to Store
+                {{ __('Back to Home') }}
             </x-global.components.button>
         </div>
     </div>

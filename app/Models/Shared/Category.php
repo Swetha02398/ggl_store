@@ -2,6 +2,7 @@
 
 namespace App\Models\Shared;
 
+use App\Shared\Concerns\HasTranslatedAttributes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,17 +12,21 @@ use Illuminate\Support\Str;
 
 class Category extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslatedAttributes;
 
     protected $fillable = [
         'parent_id',
         'name',
+        'name_ta',
         'slug',
         'description',
+        'description_ta',
         'image',
         'sort_order',
         'is_active',
     ];
+
+    protected array $translatableAttributes = ['name'];
 
     protected $casts = [
         'is_active' => 'boolean',
@@ -40,11 +45,13 @@ class Category extends Model
         static::saved(function () {
             Cache::forget('ggl_categories_tree');
             Cache::forget('ggl_categories_active');
+            Cache::forget('storefront_categories_showcase');
         });
 
         static::deleted(function () {
             Cache::forget('ggl_categories_tree');
             Cache::forget('ggl_categories_active');
+            Cache::forget('storefront_categories_showcase');
         });
     }
 
@@ -68,6 +75,18 @@ class Category extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function getTotalProductsCountAttribute(): int
+    {
+        if ($this->relationLoaded('children') && $this->children->isNotEmpty()) {
+            $childIds = $this->children->pluck('id')->toArray();
+            return Product::whereIn('category_id', array_merge([$this->id], $childIds))->where('status', 'active')->count();
+        } elseif ($this->children()->exists()) {
+            $childIds = $this->children()->pluck('id')->toArray();
+            return Product::whereIn('category_id', array_merge([$this->id], $childIds))->where('status', 'active')->count();
+        }
+        return $this->products()->where('status', 'active')->count();
     }
 
     public function scopeActive($query)

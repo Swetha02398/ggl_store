@@ -7,7 +7,8 @@ use App\Http\Controllers\Shared\UploadController;
 use Illuminate\Support\Facades\Route;
 
 // Shared routes
-Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('global.locale.switch');
+Route::get('/language/{locale}', [LocaleController::class, 'switch'])->name('global.locale.switch');
+Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('global.locale.legacy_switch');
 
 // SEO Feeds
 Route::get('/sitemap.xml', [SeoFeedController::class, 'sitemap'])->name('global.seo.sitemap');

@@ -22,6 +22,8 @@ class Phase2Test extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        app()->setLocale('en');
+        session()->put('locale', 'en');
         $this->seed(AdminSeeder::class);
         $this->seed(CategorySeeder::class);
         $this->seed(ProductSeeder::class);
