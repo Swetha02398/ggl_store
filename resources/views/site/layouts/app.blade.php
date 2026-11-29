@@ -7,8 +7,8 @@
 @section('body')
 <div x-data="{ mobileMenu: false, searchOpen: false, cartDrawer: false }" class="flex flex-col min-h-screen">
 
-    <!-- Fixed Glass Header -->
-    <header class="fixed top-0 inset-x-0 z-40 w-full glass-header transition-all duration-300 shadow-md">
+    <!-- Sticky Glass Header (Fixed on scroll without content clipping) -->
+    <header class="sticky top-0 z-50 w-full glass-header transition-all duration-300 shadow-md">
         <!-- Top bar notice / contact marquee -->
         <div class="bg-black/90 border-b border-gold-500/10 text-xs py-1.5 px-3 sm:px-6 lg:px-8 text-center">
             <div class="w-full flex items-center justify-between text-dark-muted gap-2">
@@ -159,9 +159,6 @@
             </div>
         </div>
     </header>
-
-    <!-- Header Spacer to prevent content overlapping fixed header -->
-    <div class="h-[92px] sm:h-[110px] w-full shrink-0" aria-hidden="true"></div>
 
     <!-- Mobile Slide-in Menu Drawer (Root level overlay, z-[100]) -->
     <div x-show="mobileMenu" 

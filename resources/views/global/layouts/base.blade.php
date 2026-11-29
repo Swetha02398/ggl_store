@@ -58,7 +58,7 @@
 
     @stack('styles')
 </head>
-<body class="bg-black text-dark-text antialiased selection:bg-gold-500 selection:text-black min-h-screen flex flex-col overflow-x-hidden w-full max-w-full">
+<body class="bg-black text-dark-text antialiased selection:bg-gold-500 selection:text-black min-h-screen flex flex-col overflow-x-clip w-full max-w-full">
     <!-- Branded Loading Screen -->
     @include('global.partials.loading-screen')
 

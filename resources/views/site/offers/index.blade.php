@@ -53,17 +53,17 @@
             <form method="GET" action="{{ route('site.offers') }}" class="flex flex-col md:flex-row items-center justify-between gap-4">
                 
                 <!-- Filter Pills: All, Percentage, Fixed -->
-                <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+                <div class="flex items-center gap-2 overflow-x-auto scrollbar-none w-full md:w-auto pb-2 md:pb-0">
                     <a href="{{ route('site.offers', array_merge(request()->except('type', 'page'))) }}" 
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer {{ !request('type') ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
+                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ !request('type') ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
                         {{ __('All Deals') }} ({{ $totalOffersCount }})
                     </a>
                     <a href="{{ route('site.offers', array_merge(request()->except('page'), ['type' => 'percentage'])) }}" 
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer {{ request('type') === 'percentage' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
+                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ request('type') === 'percentage' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
                         {{ __('Percentage Discounts (%)') }}
                     </a>
                     <a href="{{ route('site.offers', array_merge(request()->except('page'), ['type' => 'fixed'])) }}" 
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer {{ request('type') === 'fixed' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
+                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ request('type') === 'fixed' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
                         {{ __('Flat Price Cuts (₹)') }}
                     </a>
                 </div>

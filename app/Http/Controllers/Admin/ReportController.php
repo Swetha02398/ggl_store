@@ -24,7 +24,7 @@ class ReportController extends Controller
             $query->where('status', $request->status);
         }
 
-        $orders = $query->paginate(20)->withQueryString();
+        $orders = $query->paginate(10)->withQueryString();
 
         // Summary Statistics for the filtered scope
         $statsQuery = Order::query();

@@ -40,7 +40,7 @@ class StockController extends Controller
             $query->where('stock', '<=', 0);
         }
 
-        $variants = $query->orderBy('stock', 'asc')->paginate(20)->withQueryString();
+        $variants = $query->orderBy('stock', 'asc')->paginate(10)->withQueryString();
 
         // Metrics for dashboard tabs
         $totalVariants = ProductVariant::count();

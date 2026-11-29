@@ -37,9 +37,9 @@ class CategoryController extends Controller
             });
         }
 
-        $perPage = (int) $request->input('per_page', 50);
+        $perPage = (int) $request->input('per_page', 10);
         if ($perPage <= 0 || $perPage > 200) {
-            $perPage = 50;
+            $perPage = 10;
         }
 
         $categories = $query->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, sort_order ASC, name ASC')

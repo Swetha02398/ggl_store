@@ -18,7 +18,7 @@
 
     <!-- Filters Strip -->
     <div class="glass-card p-4 rounded-xl border border-gold-500/20">
-        <form method="GET" action="{{ route('admin.products.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <form method="GET" action="{{ route('admin.products.index') }}" class="admin-filter-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             
             <!-- Search -->
             <div class="lg:col-span-2 relative">
@@ -62,7 +62,7 @@
                     Filter
                 </button>
                 @if(request()->anyFilled(['search', 'category', 'stock_status', 'missing_tamil', 'sort']))
-                    <a href="{{ route('admin.products.index') }}" class="px-3 py-2 rounded-lg bg-dark-surface text-dark-muted hover:text-white text-xs">
+                    <a href="{{ route('admin.products.index') }}" class="admin-filter-reset px-3 py-2 rounded-lg bg-dark-surface text-dark-muted hover:text-white border border-gold-500/20 text-xs transition">
                         Reset
                     </a>
                 @endif
@@ -71,12 +71,13 @@
         </form>
     </div>
 
-    <!-- Products Table -->
-    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+    <!-- Products Table Container -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden" id="admin-table-container">
         <div class="overflow-x-auto">
             <table class="admin-table">
                 <thead>
                     <tr>
+                        <th class="w-16 text-center">S.No</th>
                         <th>Product</th>
                         <th>Category</th>
                         <th>SKU</th>
@@ -90,6 +91,9 @@
                 <tbody>
                     @forelse($products as $product)
                         <tr>
+                            <td class="text-center font-mono text-xs text-gold-400/80">
+                                {{ ($products->currentPage() - 1) * $products->perPage() + $loop->iteration }}
+                            </td>
                             <td>
                                 <div class="flex items-center gap-3">
                                     <div class="w-12 h-12 rounded-lg bg-dark-surface border border-gold-500/20 overflow-hidden shrink-0 flex items-center justify-center">
@@ -98,7 +102,7 @@
                                              class="w-full h-full object-cover">
                                     </div>
                                     <div>
-                                        <a href="{{ route('admin.products.edit', $product->id) }}" class="font-semibold text-white hover:text-gold-300 text-sm transition">
+                                        <a href="{{ route('admin.products.show', $product->id) }}" class="font-semibold text-white hover:text-gold-300 text-sm transition" title="View Product Details">
                                             {{ $product->name }}
                                         </a>
                                         <div class="flex items-center gap-2 mt-0.5">
@@ -176,14 +180,6 @@
                             </td>
                             <td class="text-right">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('admin.products.show', $product->id) }}" class="p-1.5 rounded text-dark-muted hover:text-gold-300 hover:bg-gold-500/10 transition" title="View Product Details">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                    </a>
-
-                                    <a href="{{ route('site.product.show', $product->slug) }}" target="_blank" class="p-1.5 rounded text-dark-muted hover:text-leaf-300 hover:bg-leaf-500/10 transition" title="Preview on Store">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                                    </a>
-
                                     <a href="{{ route('admin.products.edit', $product->id) }}" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </a>
@@ -200,7 +196,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-8 text-dark-muted text-xs">
+                            <td colspan="9" class="text-center py-8 text-dark-muted text-xs">
                                 No products found matching your filter criteria.
                             </td>
                         </tr>
@@ -211,7 +207,7 @@
 
         @if($products->hasPages())
             <div class="p-4 border-t border-gold-500/15">
-                {{ $products->links('global.components.pagination') }}
+                {{ $products->links() }}
             </div>
         @endif
     </div>

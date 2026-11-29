@@ -32,7 +32,7 @@ class CouponController extends Controller
             }
         }
 
-        $coupons = $query->latest()->paginate(15)->withQueryString();
+        $coupons = $query->latest()->paginate(10)->withQueryString();
 
         return view('admin.coupons.index', compact('coupons'));
     }

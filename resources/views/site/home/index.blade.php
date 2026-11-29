@@ -371,13 +371,13 @@
     <!-- 4c. Seasonal Special Offers (Products Grid - Option A) with 3D Tilt Cards -->
     @if(isset($offerProducts) && $offerProducts->count() > 0 && (!$offersSection || $offersSection->is_active))
     <section class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-gold-500/15 pb-4 scroll-3d-left">
-            <div class="min-w-0">
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-gold-500/15 pb-4 scroll-3d-left">
+            <div class="min-w-0 flex-1">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-mono uppercase tracking-widest font-bold mb-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping shrink-0"></span>
                     <span>{{ __('Special Harvest Deals') }}</span>
                 </div>
-                <h2 class="text-xl sm:text-3xl font-heading font-bold gold-gradient-text break-words leading-tight">
+                <h2 class="text-lg sm:text-2xl md:text-3xl font-heading font-bold gold-gradient-text break-words leading-tight">
                     {{ $offersSection?->display_title ?? __('Seasonal Special Offers') }}
                 </h2>
                 <p class="text-xs sm:text-sm text-dark-muted mt-1">

@@ -23,24 +23,25 @@
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         <!-- Main Header: Section Title & Top-Right View All Products Link -->
-        <div class="flex items-center justify-between gap-4 mb-6 sm:mb-8 pb-4 border-b border-[#D6A832]/15">
-            <div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8 pb-4 border-b border-[#D6A832]/15">
+            <div class="min-w-0">
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="w-2 h-2 rounded-full bg-[#D6A832] animate-pulse"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#D6A832] animate-pulse shrink-0"></span>
                     <span class="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[#D6A832] font-semibold">
                         {{ __('Curated Selection') }}
                     </span>
                 </div>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-heading font-extrabold gold-gradient-text tracking-wide uppercase">
+                <h2 class="text-xl sm:text-3xl md:text-4xl font-heading font-extrabold gold-gradient-text tracking-wide uppercase break-words leading-tight">
                     {{ __('OUR COLLECTIONS') }}
                 </h2>
             </div>
 
             <!-- Top-right View All Products Link -->
             <a href="{{ $allProductsUrl }}"
-               class="text-xs sm:text-sm text-[#D6A832] hover:text-[#F2C94C] font-semibold inline-flex items-center gap-1.5 transition-all group shrink-0 py-1.5 px-3 rounded-lg border border-[#D6A832]/30 hover:border-[#D6A832]/60 hover:bg-[#D6A832]/10"
+               class="text-xs sm:text-sm text-[#D6A832] hover:text-[#F2C94C] font-semibold inline-flex items-center gap-1.5 transition-all group shrink-0 py-1.5 px-2.5 sm:px-3 rounded-lg border border-[#D6A832]/30 hover:border-[#D6A832]/60 hover:bg-[#D6A832]/10"
                title="{{ __('View All Products') }}">
-                <span>{{ __('View All Products') }}</span>
+                <span class="hidden sm:inline">{{ __('View All Products') }}</span>
+                <span class="sm:hidden">{{ __('View All') }}</span>
                 <span class="transition-transform duration-200 group-hover:translate-x-1 font-bold">&rarr;</span>
             </a>
         </div>
@@ -227,22 +228,22 @@
             <!-- Mobile Navigation Bar: Quick Switch Pills & Prev/Next Arrows -->
             <div class="flex items-center justify-between gap-2 mb-3.5">
                 <!-- Collection Switch Tabs -->
-                <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1">
+                <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1 min-w-0">
                     <button type="button"
                             @click="goTo(0)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0"
                             :class="activeCol === 0 ? 'bg-[#D6A832] text-[#080906] font-bold shadow-sm' : 'bg-[#191810] text-dark-muted border border-[#D6A832]/20 hover:text-white'">
                         {{ __('Best Sellers') }}
                     </button>
                     <button type="button"
                             @click="goTo(1)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0"
                             :class="activeCol === 1 ? 'bg-leaf-500 text-white font-bold shadow-sm' : 'bg-[#191810] text-dark-muted border border-[#D6A832]/20 hover:text-white'">
                         {{ __('New Arrivals') }}
                     </button>
                     <button type="button"
                             @click="goTo(2)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0"
                             :class="activeCol === 2 ? 'bg-[#F2C94C] text-[#080906] font-bold shadow-sm' : 'bg-[#191810] text-dark-muted border border-[#D6A832]/20 hover:text-white'">
                         {{ __('Trending') }}
                     </button>
@@ -275,9 +276,9 @@
 
                     <!-- Mobile Panel 1: Best Sellers -->
                     <div class="w-full flex-shrink-0 bg-[#12120D] border border-[#D6A832]/20 rounded-2xl p-3.5 sm:p-4">
-                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#D6A832]/15">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[#D6A832]/15 border border-[#D6A832]/30 flex items-center justify-center text-[#D6A832]">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#D6A832]/15 gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-[#D6A832]/15 border border-[#D6A832]/30 flex items-center justify-center text-[#D6A832] shrink-0">
                                     <svg class="w-4 h-4 text-[#D6A832]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
                                         <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
@@ -286,17 +287,21 @@
                                         <path d="M18 4H6v7a6 6 0 0 0 12 0V4z"></path>
                                     </svg>
                                 </div>
-                                <div>
-                                    <h3 class="font-heading font-bold text-sm text-white uppercase tracking-wider">
+                                <div class="min-w-0">
+                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-white uppercase tracking-wider truncate">
                                         {{ __('BEST SELLERS') }}
                                     </h3>
-                                    <p class="text-[11px] text-[#D6A832]/90">
+                                    <p class="text-[10px] sm:text-[11px] text-[#D6A832]/90 truncate">
                                         {{ __("Customer's Top Choice") }}
                                     </p>
                                 </div>
                             </div>
 
-                            <a href="{{ $bestSellersUrl }}" class="text-xs text-[#D6A832] hover:text-[#F2C94C] font-semibold flex items-center gap-1">
+                            <a href="{{ $bestSellersUrl }}" class="text-xs text-[#D6A832] hover:text-[#F2C94C] font-semibold flex items-center gap-1 shrink-0">
+                                <span>{{ __('View All') }}</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
                                 <span>{{ __('View All') }}</span>
                                 <span>&rarr;</span>
                             </a>
@@ -316,25 +321,29 @@
 
                     <!-- Mobile Panel 2: New Arrivals -->
                     <div class="w-full flex-shrink-0 bg-[#12120D] border border-[#D6A832]/20 rounded-2xl p-3.5 sm:p-4">
-                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#D6A832]/15">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-[#174D30]/30 border border-leaf-500/40 flex items-center justify-center text-leaf-400">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#D6A832]/15 gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-[#174D30]/30 border border-leaf-500/40 flex items-center justify-center text-leaf-400 shrink-0">
                                     <svg class="w-4 h-4 text-leaf-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
                                         <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
                                     </svg>
                                 </div>
-                                <div>
-                                    <h3 class="font-heading font-bold text-sm text-white uppercase tracking-wider">
+                                <div class="min-w-0">
+                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-white uppercase tracking-wider truncate">
                                         {{ __('NEW ARRIVALS') }}
                                     </h3>
-                                    <p class="text-[11px] text-leaf-400">
+                                    <p class="text-[10px] sm:text-[11px] text-leaf-400 truncate">
                                         {{ __('Freshly Added') }}
                                     </p>
                                 </div>
                             </div>
 
-                            <a href="{{ $newArrivalsUrl }}" class="text-xs text-[#D6A832] hover:text-[#F2C94C] font-semibold flex items-center gap-1">
+                            <a href="{{ $newArrivalsUrl }}" class="text-xs text-[#D6A832] hover:text-[#F2C94C] font-semibold flex items-center gap-1 shrink-0">
+                                <span>{{ __('View All') }}</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
                                 <span>{{ __('View All') }}</span>
                                 <span>&rarr;</span>
                             </a>
@@ -354,24 +363,28 @@
 
                     <!-- Mobile Panel 3: Trending Products -->
                     <div class="w-full flex-shrink-0 bg-[#12120D] border border-[#D6A832]/20 rounded-2xl p-3.5 sm:p-4">
-                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#D6A832]/15">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#F2C94C]">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#D6A832]/15 gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#F2C94C] shrink-0">
                                     <svg class="w-4 h-4 text-[#F2C94C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
                                     </svg>
                                 </div>
-                                <div>
-                                    <h3 class="font-heading font-bold text-sm text-white uppercase tracking-wider">
+                                <div class="min-w-0">
+                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-white uppercase tracking-wider truncate">
                                         {{ __('TRENDING PRODUCTS') }}
                                     </h3>
-                                    <p class="text-[11px] text-[#F2C94C]/90">
+                                    <p class="text-[10px] sm:text-[11px] text-[#F2C94C]/90 truncate">
                                         {{ __('Most Loved') }}
                                     </p>
                                 </div>
                             </div>
 
-                            <a href="{{ $trendingUrl }}" class="text-xs text-[#D6A832] hover:text-[#F2C94C] font-semibold flex items-center gap-1">
+                            <a href="{{ $trendingUrl }}" class="text-xs text-[#D6A832] hover:text-[#F2C94C] font-semibold flex items-center gap-1 shrink-0">
+                                <span>{{ __('View All') }}</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
                                 <span>{{ __('View All') }}</span>
                                 <span>&rarr;</span>
                             </a>

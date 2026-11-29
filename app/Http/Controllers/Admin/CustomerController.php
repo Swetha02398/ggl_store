@@ -23,7 +23,7 @@ class CustomerController extends Controller
             });
         }
 
-        $customers = $query->latest()->paginate(15)->withQueryString();
+        $customers = $query->latest()->paginate(10)->withQueryString();
 
         return view('admin.customers.index', compact('customers'));
     }

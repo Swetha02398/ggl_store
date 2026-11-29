@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Shared\ProductVariant;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Paginator::defaultView('global.components.pagination');
+
         Blade::anonymousComponentPath(resource_path('views/global/components'), 'global.components');
         Blade::anonymousComponentPath(resource_path('views/global/components'), 'global');
         Blade::anonymousComponentPath(resource_path('views/global/components'));

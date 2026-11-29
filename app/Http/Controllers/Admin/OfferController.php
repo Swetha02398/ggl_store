@@ -41,7 +41,7 @@ class OfferController extends Controller
             }
         }
 
-        $offers = $query->latest()->paginate(15)->withQueryString();
+        $offers = $query->latest()->paginate(10)->withQueryString();
 
         // Products with their primary variants and prices for create/edit modal
         $products = Product::active()

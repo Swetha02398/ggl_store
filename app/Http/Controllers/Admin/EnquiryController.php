@@ -32,7 +32,7 @@ class EnquiryController extends Controller
             }
         }
 
-        $enquiries = $query->paginate(15)->withQueryString();
+        $enquiries = $query->paginate(10)->withQueryString();
         $unreadCount = Enquiry::where('is_read', false)->count();
 
         return view('admin.enquiries.index', compact('enquiries', 'unreadCount'));

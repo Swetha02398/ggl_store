@@ -66,7 +66,7 @@ class ProductController extends Controller
             $query->latest();
         }
 
-        $products = $query->paginate(15)->withQueryString();
+        $products = $query->paginate(10)->withQueryString();
         $categories = Category::orderBy('name')->get();
 
         return view('admin.products.index', compact('products', 'categories'));

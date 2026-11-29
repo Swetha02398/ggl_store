@@ -91,7 +91,7 @@ class CollectionShowcaseTest extends TestCase
         $response->assertSee('பிரபலமானவை'); // TRENDING PRODUCTS
         $response->assertSee('அனைவராலும் விரும்பப்படுபவை'); // Most Loved
         $response->assertSee('அனைத்தும் காண்க'); // View All
-        $response->assertSee('கூடையில் சேர்க்க'); // Add Cart
+        $response->assertSee('கார்ட்டில் சேர்'); // Add Cart
     }
 
     public function test_compact_card_elements_and_row_behavior(): void
