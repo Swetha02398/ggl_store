@@ -682,50 +682,6 @@
     </section>
     @endif
 
-    <!-- 5. Promotional Video Section (Lazy loaded embed, Gold frame) -->
-    @if($promoVideo['enabled'] ?? true)
-    <section class="container mx-auto px-4 sm:px-6 lg:px-8 scroll-3d">
-        <div class="glass-card rounded-3xl border border-gold-500/30 p-8 sm:p-12 shadow-gold text-center relative overflow-hidden">
-            <div class="max-w-2xl mx-auto space-y-3 mb-8">
-                <span class="text-xs uppercase font-mono tracking-widest text-gold-400">{{ app()->getLocale() === 'ta' ? ($promoVideo['badge_ta'] ?? $promoVideo['badge']) : $promoVideo['badge'] }}</span>
-                <h2 class="text-2xl sm:text-4xl font-heading font-bold gold-gradient-text">{{ app()->getLocale() === 'ta' ? ($promoVideo['title_ta'] ?? $promoVideo['title']) : $promoVideo['title'] }}</h2>
-                <p class="text-xs sm:text-sm text-dark-muted">{{ app()->getLocale() === 'ta' ? ($promoVideo['subtitle_ta'] ?? $promoVideo['subtitle']) : $promoVideo['subtitle'] }}</p>
-            </div>
-
-            <!-- Video Responsive Container -->
-            <div class="relative max-w-4xl mx-auto rounded-2xl overflow-hidden border-2 border-gold-500/40 shadow-gold bg-black aspect-video">
-                @if($promoVideo['is_video_tag'])
-                    <video class="w-full h-full object-cover" 
-                           @if($promoVideo['autoplay']) autoplay @endif
-                           @if($promoVideo['loop']) loop @endif
-                           @if($promoVideo['muted']) muted @endif
-                           @if($promoVideo['controls']) controls @endif
-                           playsinline
-                           @if($promoVideo['poster']) poster="{{ $promoVideo['poster'] }}" @endif>
-                        <source src="{{ $promoVideo['video_src'] }}" type="video/mp4">
-                        {{ __('Your browser does not support the video tag.') }}
-                    </video>
-                @else
-                    <iframe class="w-full h-full border-0" 
-                            src="{{ $promoVideo['video_src'] }}" 
-                            title="{{ $promoVideo['title'] }}" 
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                            allowfullscreen></iframe>
-                @endif
-            </div>
-
-            @if(!empty($promoVideo['link']))
-                <div class="mt-8">
-                    <a href="{{ $promoVideo['link'] }}" class="btn-gold px-8 py-3.5 rounded-xl font-bold text-sm shadow-gold inline-flex items-center gap-2">
-                        <span>{{ app()->getLocale() === 'ta' ? ($promoVideo['button_text_ta'] ?? $promoVideo['button_text']) : $promoVideo['button_text'] }}</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                    </a>
-                </div>
-            @endif
-        </div>
-    </section>
-    @endif
-
     <!-- 6. Brand Story Strip with Leaf Motif & Gold Dividers -->
     <section class="container mx-auto px-4 sm:px-6 lg:px-8">
         <div class="glass-card rounded-3xl border border-gold-500/30 p-5 sm:p-12 relative overflow-hidden">

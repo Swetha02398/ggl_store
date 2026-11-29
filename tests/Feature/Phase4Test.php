@@ -51,7 +51,6 @@ class Phase4Test extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Pure Nilgiri Harvests & Aroma Teas');
         $response->assertSee('Explore by Category');
-        $response->assertSee('Behind the Harvest');
         $response->assertSee('The Sree Karkuvel Heritage');
     }
 
