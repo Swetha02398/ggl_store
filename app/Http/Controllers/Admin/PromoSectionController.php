@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Shared\PromoSection;
 use App\Models\Shared\Setting;
+use App\Services\Shared\SortOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -89,6 +90,11 @@ class PromoSectionController extends Controller
             $counter++;
         }
 
+        $sortOrder = SortOrderService::resolveStoreOrder(
+            PromoSection::class,
+            isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : null
+        );
+
         $section = PromoSection::create([
             'title' => $validated['title'],
             'title_ta' => $validated['title_ta'] ?? null,
@@ -96,7 +102,7 @@ class PromoSectionController extends Controller
             'subtitle_ta' => $validated['subtitle_ta'] ?? null,
             'type' => $validated['type'] ?: 'featured',
             'slug' => $slug,
-            'sort_order' => $validated['sort_order'] ?? ((PromoSection::max('sort_order') ?? 0) + 1),
+            'sort_order' => $sortOrder,
             'is_active' => $request->boolean('is_active', true),
         ]);
 
@@ -125,10 +131,15 @@ class PromoSectionController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $sortOrder = SortOrderService::resolveUpdateOrder(
+            $section,
+            isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : null
+        );
+
         $updateData = [
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
-            'sort_order' => $validated['sort_order'] ?? $section->sort_order,
+            'sort_order' => $sortOrder,
             'is_active' => $request->boolean('is_active', false),
         ];
 

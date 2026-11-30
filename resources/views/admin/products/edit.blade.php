@@ -10,6 +10,7 @@
             label: '{{ addslashes($variant->label) }}',
             label_ta: '{{ addslashes($variant->label_ta ?? '') }}',
             sku: '{{ addslashes($variant->sku) }}',
+            compare_price: '{{ $variant->compare_price ?? '' }}',
             price: '{{ $variant->price }}',
             stock: {{ $variant->stock }},
             is_default: {{ $variant->is_default ? 'true' : 'false' }}
@@ -17,7 +18,7 @@
         @endforeach
     ],
     addVariant() {
-        this.variants.push({ id: '', label: '', label_ta: '', sku: '', price: '{{ $product->mrp }}', stock: 10, is_default: false });
+        this.variants.push({ id: '', label: '', label_ta: '', sku: '', compare_price: '{{ $product->mrp }}', price: '{{ $product->selling_price ?? $product->mrp }}', stock: 10, is_default: false });
     },
     removeVariant(index) {
         if (this.variants.length > 1) {
@@ -40,22 +41,22 @@
     </div>
 
     <!-- Active Gallery Management -->
-    <div class="glass-card p-6 rounded-2xl border border-gold-500/20 space-y-4">
-        <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-gold-400">Current Gallery Images</h3>
+    <div class="glass-card p-6 rounded-2xl border border-[#E5D5A5] space-y-4 bg-white">
+        <h3 class="font-heading text-sm font-bold uppercase tracking-wider text-[#174D35]">Current Gallery Images</h3>
         
         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
             @forelse($product->images as $img)
-                <div class="relative group rounded-xl overflow-hidden border {{ $img->is_primary ? 'border-gold-400 ring-2 ring-gold-400/40' : 'border-white/10' }} bg-dark-surface p-1">
+                <div class="relative group rounded-xl overflow-hidden border {{ $img->is_primary ? 'border-[#174D35] ring-2 ring-[#174D35]/30' : 'border-[#E5D5A5]' }} bg-[#F8F7F1] p-1 shadow-sm">
                     <img src="{{ $img->url }}" alt="{{ $img->alt_text }}" class="w-full h-24 object-cover rounded-lg">
                     
                     @if($img->is_primary)
-                        <span class="absolute top-2 left-2 bg-gold-gradient text-black font-bold text-[9px] px-1.5 py-0.5 rounded shadow">
+                        <span class="absolute top-2 left-2 bg-[#174D35] text-white font-bold text-[9px] px-2 py-0.5 rounded shadow">
                             Primary
                         </span>
                     @else
                         <form method="POST" action="{{ route('admin.products.images.primary', [$product->id, $img->id]) }}" class="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition">
                             @csrf
-                            <button type="submit" class="bg-black/80 hover:bg-gold-500 text-white hover:text-black text-[9px] px-1.5 py-0.5 rounded font-semibold border border-gold-500/40">
+                            <button type="submit" class="bg-white/95 hover:bg-[#174D35] text-[#174D35] hover:text-white text-[9px] px-2 py-0.5 rounded font-semibold border border-[#E5D5A5] shadow transition">
                                 Set Primary
                             </button>
                         </form>
@@ -65,14 +66,14 @@
                     <form method="POST" action="{{ route('admin.products.images.delete', [$product->id, $img->id]) }}" onsubmit="return confirm('Remove this image?');" class="absolute top-2 right-2 transition">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" title="Remove Image" class="bg-red-600 hover:bg-red-500 text-white w-6 h-6 flex items-center justify-center rounded-full text-sm font-bold shadow-md transition">
+                        <button type="submit" title="Remove Image" class="bg-red-600 hover:bg-red-700 text-white w-6 h-6 flex items-center justify-center rounded-full text-sm font-bold shadow-md transition">
                             &times;
                         </button>
                     </form>
                 </div>
             @empty
-                <div class="col-span-full py-4 text-center border border-dashed border-white/10 rounded-xl">
-                    <p class="text-xs text-dark-muted">No images currently assigned. Upload an image below.</p>
+                <div class="col-span-full py-4 text-center border border-dashed border-[#E5D5A5] rounded-xl bg-[#F8F7F1]">
+                    <p class="text-xs text-[#5C6658]">No images currently assigned. Upload an image below.</p>
                 </div>
             @endforelse
         </div>
@@ -83,25 +84,25 @@
         @method('PUT')
 
         <!-- General Info Card -->
-        <div class="glass-card p-6 rounded-2xl border border-gold-500/20 space-y-4">
-            <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-gold-400">1. Basic Information</h3>
+        <div class="glass-card p-6 rounded-2xl border border-[#E5D5A5] space-y-4 bg-white">
+            <div class="flex items-center justify-between border-b border-[#E5D5A5] pb-3">
+                <h3 class="font-heading text-sm font-bold uppercase tracking-wider text-[#174D35]">1. Basic Information</h3>
 
                 <!-- Language Switcher Tabs -->
-                <div class="flex items-center gap-1.5 bg-dark-surface p-1 rounded-lg border border-gold-500/20">
+                <div class="flex items-center gap-1.5 bg-[#EEF3ED] p-1 rounded-lg border border-[#E5D5A5]">
                     <button type="button" @click="activeTab = 'en'" 
                             class="px-3 py-1 rounded text-xs font-semibold transition"
-                            :class="activeTab === 'en' ? 'bg-gold-gradient text-black font-bold shadow-sm' : 'text-dark-muted hover:text-white'">
+                            :class="activeTab === 'en' ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'text-[#5C6658] hover:text-[#174D35]'">
                         English
                     </button>
                     <button type="button" @click="activeTab = 'ta'" 
                             class="px-3 py-1 rounded text-xs font-semibold transition flex items-center gap-1"
-                            :class="activeTab === 'ta' ? 'bg-gold-gradient text-black font-bold shadow-sm' : 'text-dark-muted hover:text-white'">
+                            :class="activeTab === 'ta' ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'text-[#5C6658] hover:text-[#174D35]'">
                         <span>தமிழ் (Tamil)</span>
                         @if($product->isMissingTamil(['name']))
-                            <span class="text-[9px] px-1 rounded bg-amber-500/20 text-amber-300">Missing</span>
+                            <span class="text-[9px] px-1 rounded bg-amber-100 text-amber-800 font-bold border border-amber-300">Missing</span>
                         @else
-                            <span class="text-[9px] px-1 rounded bg-leaf-500/20 text-leaf-300">✓</span>
+                            <span class="text-[9px] px-1 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">✓</span>
                         @endif
                     </button>
                 </div>
@@ -113,17 +114,17 @@
                     <x-global.components.input label="Product Name (English)" name="name" :value="$product->name" required :error="$errors->first('name')" />
 
                     <div>
-                        <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">
-                            Category <span class="text-red-400">*</span>
+                        <label class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
+                            Category <span class="text-red-500">*</span>
                         </label>
-                        <select name="category_id" required class="w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white text-sm focus:outline-none focus:border-gold-400">
+                        <select name="category_id" required class="w-full px-4 py-2.5 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-sm focus:outline-none focus:border-[#174D35]">
                             @foreach($categories as $cat)
                                 <option value="{{ $cat->id }}" {{ old('category_id', $product->category_id) == $cat->id ? 'selected' : '' }}>
-                                    {{ $cat->parent ? $cat->parent->name . ' &rarr; ' . $cat->name : $cat->name }}
+                                    {{ $cat->parent ? $cat->parent->name . ' → ' . $cat->name : $cat->name }}
                                 </option>
                             @endforeach
                         </select>
-                        @error('category_id') <p class="text-xs text-red-400 mt-1">{{ $message }}</p> @enderror
+                        @error('category_id') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -133,21 +134,21 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Short Summary / Highlights (English)</label>
-                    <textarea name="short_description" rows="2" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400">{{ old('short_description', $product->short_description) }}</textarea>
+                    <label class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">Short Summary / Highlights (English)</label>
+                    <textarea name="short_description" rows="2" class="w-full px-4 py-2 text-sm rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">{{ old('short_description', $product->short_description) }}</textarea>
                 </div>
 
                 <div>
-                    <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Detailed Description (English)</label>
-                    <textarea name="description" rows="5" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400">{{ old('description', $product->description) }}</textarea>
+                    <label class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">Detailed Description (English)</label>
+                    <textarea name="description" rows="5" class="w-full px-4 py-2 text-sm rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">{{ old('description', $product->description) }}</textarea>
                 </div>
             </div>
 
             <!-- Tamil Fields -->
             <div x-show="activeTab === 'ta'" class="space-y-4" style="display: none;">
-                <div class="p-3 rounded-lg bg-leaf-500/10 border border-leaf-500/30 text-xs text-leaf-300 flex items-center justify-between">
+                <div class="p-3 rounded-lg bg-[#EEF3ED] border border-[#A4D678] text-xs text-[#174D35] flex items-center justify-between font-semibold">
                     <span>Tamil content is automatically served to customers browsing in தமிழ் language.</span>
-                    <span class="font-mono text-[10px] text-leaf-400">Fallback: English</span>
+                    <span class="font-mono text-[10px] text-[#5C6658]">Fallback: English</span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -156,80 +157,147 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">சுருக்கமான விளக்கம் (Short Summary in Tamil)</label>
-                    <textarea name="short_description_ta" rows="2" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400" placeholder="தயாரிப்பின் சுருக்கமான சிறப்பம்சங்கள்...">{{ old('short_description_ta', $product->short_description_ta) }}</textarea>
+                    <label class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">சுருக்கமான விளக்கம் (Short Summary in Tamil)</label>
+                    <textarea name="short_description_ta" rows="2" class="w-full px-4 py-2 text-sm rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]" placeholder="தயாரிப்பின் சுருக்கமான சிறப்பம்சங்கள்...">{{ old('short_description_ta', $product->short_description_ta) }}</textarea>
                 </div>
 
                 <div>
-                    <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">முழு விவரம் (Detailed Description in Tamil)</label>
-                    <textarea name="description_ta" rows="5" class="w-full px-4 py-2 text-sm rounded-lg bg-dark-surface/80 border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400" placeholder="பாரம்பரிய செய்முறை, நன்மைகள், பயன்பாட்டு முறைகள்...">{{ old('description_ta', $product->description_ta) }}</textarea>
+                    <label class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">முழு விவரம் (Detailed Description in Tamil)</label>
+                    <textarea name="description_ta" rows="5" class="w-full px-4 py-2 text-sm rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]" placeholder="பாரம்பரிய செய்முறை, நன்மைகள், பயன்பாட்டு முறைகள்...">{{ old('description_ta', $product->description_ta) }}</textarea>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-gold-500/15">
-                <x-global.components.input label="Display Base MRP (&#8377;)" name="mrp" type="number" step="0.01" :value="$product->mrp" required :error="$errors->first('mrp')" />
-                <x-global.components.input label="Product SKU" name="sku" :value="$product->sku" required :error="$errors->first('sku')" />
-                <x-global.components.input label="HSN Code" name="hsn_code" :value="$product->hsn_code" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#E5D5A5]">
+                <div>
+                    <label for="mrp" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
+                        MRP Price (₹) <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#174D35] font-bold text-sm pointer-events-none select-none">₹</span>
+                        <input type="number" step="0.01" min="0" name="mrp" id="mrp" required placeholder="0.00" value="{{ old('mrp', $product->mrp) }}" data-label="MRP Price"
+                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('mrp') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
+                    </div>
+                    @error('mrp')
+                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="selling_price" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading font-bold">
+                            Sell Price (₹)
+                        </label>
+                        <span class="text-[10px] text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-300 font-mono font-bold">(Offer Deal)</span>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#174D35] font-bold text-sm pointer-events-none select-none">₹</span>
+                        <input type="number" step="0.01" min="0" name="selling_price" id="selling_price" placeholder="e.g. 210.00" value="{{ old('selling_price', $product->selling_price) }}" data-label="Selling Price"
+                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('selling_price') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
+                    </div>
+                    @error('selling_price')
+                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="sku" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
+                        Product SKU <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" name="sku" id="sku" placeholder="e.g. GGL-WPO-01" value="{{ old('sku', $product->sku) }}" required data-label="Product SKU"
+                           class="w-full px-4 py-2.5 rounded-lg bg-white border {{ $errors->has('sku') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35] uppercase">
+                    @error('sku')
+                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="hsn_code" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
+                        HSN Code
+                    </label>
+                    <input type="text" name="hsn_code" id="hsn_code" placeholder="e.g. 15155091" value="{{ old('hsn_code', $product->hsn_code) }}" data-label="HSN Code"
+                           class="w-full px-4 py-2.5 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
+                    @error('hsn_code')
+                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
         </div>
 
         <!-- Variants Management Card -->
-        <div class="glass-card p-6 rounded-2xl border border-gold-500/20 space-y-4">
+        <div class="glass-card p-6 rounded-2xl border border-[#E5D5A5] space-y-4 bg-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-gold-400">2. Product Sizes &amp; Variants</h3>
-                    <p class="text-xs text-dark-muted">Modify existing variant pricing and stock quantities or add new size packs</p>
+                    <h3 class="font-heading text-sm font-bold uppercase tracking-wider text-[#174D35]">2. Product Sizes &amp; Variants</h3>
+                    <p class="text-xs text-[#5C6658]">Modify existing variant pricing and stock quantities or add new size packs</p>
                 </div>
-                <button type="button" @click="addVariant()" class="px-3 py-1.5 rounded-lg bg-gold-500/10 text-gold-300 hover:bg-gold-500/20 text-xs font-semibold uppercase tracking-wider border border-gold-500/30">
-                    + Add Variant
+                <button type="button" @click="addVariant()" class="btn-gold px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Add Variant</span>
                 </button>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+            <div class="overflow-x-auto rounded-xl border border-[#E5D5A5] bg-white">
+                <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="text-gold-400 uppercase font-heading border-b border-gold-500/20">
-                            <th class="py-2 px-3">Size / Weight (EN)</th>
-                            <th class="py-2 px-3">அளவு (தமிழ்)</th>
-                            <th class="py-2 px-3">Variant SKU</th>
-                            <th class="py-2 px-3">Variant MRP (&#8377;)</th>
-                            <th class="py-2 px-3">Stock Units</th>
-                            <th class="py-2 px-3 text-center">Default?</th>
-                            <th class="py-2 px-3 text-right">Remove</th>
+                        <tr class="text-[#174D35] uppercase font-heading bg-[#EEF3ED] border-b border-[#E5D5A5] text-[11px] tracking-wider whitespace-nowrap font-bold">
+                            <th class="py-3 px-3">Size / Weight (EN) <span class="text-red-500">*</span></th>
+                            <th class="py-3 px-3">அளவு (தமிழ்)</th>
+                            <th class="py-3 px-3">Variant SKU</th>
+                            <th class="py-3 px-3">MRP Price (₹)</th>
+                            <th class="py-3 px-3">Sell Price (₹) <span class="text-red-500">*</span></th>
+                            <th class="py-3 px-3">Stock Units <span class="text-red-500">*</span></th>
+                            <th class="py-3 px-3 text-center">Default?</th>
+                            <th class="py-3 px-3 text-center">Remove</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-[#EEF3ED] bg-white">
                         <template x-for="(variant, idx) in variants" :key="idx">
-                            <tr class="border-b border-white/5">
-                                <td class="py-2.5 px-3">
+                            <tr class="hover:bg-[#F8F7F1] transition">
+                                <td class="py-2.5 px-3 align-middle">
                                     <input type="hidden" :name="'variants[' + idx + '][id]'" :value="variant.id">
-                                    <input type="text" :name="'variants[' + idx + '][label]'" x-model="variant.label" required
-                                           class="w-full px-3 py-1.5 rounded bg-dark-surface border border-gold-500/30 text-white text-xs focus:outline-none focus:border-gold-400">
+                                    <input type="text" :name="'variants[' + idx + '][label]'" x-model="variant.label" required placeholder="e.g. 500 ml" data-label="Variant Size / Weight"
+                                           class="w-full px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs focus:outline-none focus:border-[#174D35] transition">
                                 </td>
-                                <td class="py-2.5 px-3">
-                                    <input type="text" :name="'variants[' + idx + '][label_ta]'" x-model="variant.label_ta" placeholder="எ.கா. 500 மி.லி"
-                                           class="w-full px-3 py-1.5 rounded bg-dark-surface border border-gold-500/30 text-white text-xs focus:outline-none focus:border-gold-400">
+                                <td class="py-2.5 px-3 align-middle">
+                                    <input type="text" :name="'variants[' + idx + '][label_ta]'" x-model="variant.label_ta" placeholder="எ.கா. 500 மி.லி" data-label="அளவு (தமிழ்)"
+                                           class="w-full px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs focus:outline-none focus:border-[#174D35] transition font-tamil">
                                 </td>
-                                <td class="py-2.5 px-3">
-                                    <input type="text" :name="'variants[' + idx + '][sku]'" x-model="variant.sku"
-                                           class="w-full px-3 py-1.5 rounded bg-dark-surface border border-gold-500/30 text-white text-xs font-mono">
+                                <td class="py-2.5 px-3 align-middle">
+                                    <input type="text" :name="'variants[' + idx + '][sku]'" x-model="variant.sku" placeholder="Auto-generated" data-label="Variant SKU"
+                                           class="w-full px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs font-mono focus:outline-none focus:border-[#174D35] transition uppercase">
                                 </td>
-                                <td class="py-2.5 px-3">
-                                    <input type="number" step="0.01" :name="'variants[' + idx + '][price]'" x-model="variant.price" required
-                                           class="w-full px-3 py-1.5 rounded bg-dark-surface border border-gold-500/30 text-white text-xs font-bold focus:outline-none focus:border-gold-400">
+                                <td class="py-2.5 px-3 align-middle">
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[#5C6658] font-bold text-xs pointer-events-none select-none">₹</span>
+                                        <input type="number" step="0.01" min="0" :name="'variants[' + idx + '][compare_price]'" x-model="variant.compare_price" placeholder="e.g. 250.00" data-label="Variant MRP"
+                                               class="w-full pl-6 pr-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#5C6658] font-mono text-xs focus:text-[#292D27] focus:outline-none focus:border-[#174D35] transition">
+                                    </div>
                                 </td>
-                                <td class="py-2.5 px-3">
-                                    <input type="number" :name="'variants[' + idx + '][stock]'" x-model="variant.stock" required min="0"
-                                           class="w-24 px-3 py-1.5 rounded bg-dark-surface border border-gold-500/30 text-white text-xs font-mono">
+                                <td class="py-2.5 px-3 align-middle">
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[#174D35] font-bold text-xs pointer-events-none select-none">₹</span>
+                                        <input type="number" step="0.01" min="0" :name="'variants[' + idx + '][price]'" x-model="variant.price" required placeholder="e.g. 210.00" data-label="Selling Price"
+                                               class="w-full pl-6 pr-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#174D35] text-xs font-mono font-bold focus:outline-none focus:border-[#174D35] transition">
+                                    </div>
                                 </td>
-                                <td class="py-2.5 px-3 text-center">
-                                    <input type="radio" name="default_variant_radio" :value="idx" :checked="variant.is_default"
-                                           @change="variants.forEach((v, i) => v.is_default = (i === idx))"
-                                           class="text-gold-500 bg-dark-surface border-gold-500/40">
+                                <td class="py-2.5 px-3 align-middle">
+                                    <input type="number" min="0" :name="'variants[' + idx + '][stock]'" x-model="variant.stock" required placeholder="0" data-label="Stock Units"
+                                           class="w-20 px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs font-mono font-bold focus:outline-none focus:border-[#174D35] transition">
+                                </td>
+                                <td class="py-2.5 px-3 text-center align-middle">
+                                    <label class="inline-flex items-center justify-center cursor-pointer p-1">
+                                        <input type="radio" name="default_variant_radio" :value="idx" :checked="variant.is_default"
+                                               @change="variants.forEach((v, i) => v.is_default = (i === idx))"
+                                               class="text-[#174D35] bg-white border-[#E5D5A5] focus:ring-0 cursor-pointer w-4 h-4">
+                                    </label>
                                     <input type="hidden" :name="'variants[' + idx + '][is_default]'" :value="variant.is_default ? 1 : 0">
                                 </td>
-                                <td class="py-2.5 px-3 text-right">
-                                    <button type="button" @click="removeVariant(idx)" class="text-red-400 hover:text-red-300 font-bold text-base">&times;</button>
+                                <td class="py-2.5 px-3 text-center align-middle">
+                                    <button type="button" @click="removeVariant(idx)" 
+                                            class="w-7 h-7 rounded-lg inline-flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition cursor-pointer"
+                                            title="Remove this variant">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
                                 </td>
                             </tr>
                         </template>
@@ -239,21 +307,28 @@
         </div>
 
         <!-- Add More Gallery Images -->
-        <div class="glass-card p-6 rounded-2xl border border-gold-500/20 space-y-4">
-            <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-gold-400">3. Upload Additional Images</h3>
-            <div class="border-2 border-dashed border-gold-500/30 rounded-xl p-6 text-center bg-dark-surface/50">
-                <input type="file" name="images[]" multiple accept="image/*" class="w-full text-xs text-dark-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500/20 file:text-gold-300 hover:file:bg-gold-500/30 cursor-pointer">
+        <div class="glass-card p-6 rounded-2xl border border-[#E5D5A5] space-y-4 bg-white">
+            <h3 class="font-heading text-sm font-bold uppercase tracking-wider text-[#174D35]">3. Upload Additional Images</h3>
+            <p class="text-xs text-[#5C6658]">Select additional product images (JPEG, PNG, WebP) to append to the gallery.</p>
+            <div class="border-2 border-dashed border-[#E5D5A5] hover:border-[#174D35] rounded-2xl p-6 text-center bg-[#F8F7F1] hover:bg-[#EEF3ED] transition">
+                <div class="flex flex-col items-center justify-center gap-2">
+                    <div class="w-10 h-10 rounded-full bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#174D35]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <span class="text-xs font-semibold text-[#174D35]">Choose image files to add to gallery</span>
+                    <input type="file" name="images[]" multiple accept="image/*" class="w-full max-w-md text-xs text-[#5C6658] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#174D35] file:text-white hover:file:bg-[#376B48] cursor-pointer">
+                </div>
             </div>
         </div>
 
         <!-- Merchandising Flags & SEO -->
-        <div class="glass-card p-6 rounded-2xl border border-gold-500/20 space-y-4">
-            <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-gold-400">4. Status &amp; Search Engine Optimization</h3>
+        <div class="glass-card p-6 rounded-2xl border border-[#E5D5A5] space-y-4 bg-white">
+            <h3 class="font-heading text-sm font-bold uppercase tracking-wider text-[#174D35]">4. Status &amp; Search Engine Optimization</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
                 <div>
-                    <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Publish Status</label>
-                    <select name="status" class="w-full px-3 py-2 rounded-lg bg-dark-surface border border-gold-500/30 text-white text-xs">
+                    <label class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">Publish Status</label>
+                    <select name="status" class="w-full px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs focus:border-[#174D35]">
                         <option value="active" {{ old('status', $product->status) === 'active' ? 'selected' : '' }}>Active (Visible)</option>
                         <option value="draft" {{ old('status', $product->status) === 'draft' ? 'selected' : '' }}>Draft</option>
                         <option value="inactive" {{ old('status', $product->status) === 'inactive' ? 'selected' : '' }}>Inactive</option>
@@ -261,23 +336,23 @@
                 </div>
 
                 <div class="flex items-center gap-2 pt-6">
-                    <input type="checkbox" name="is_featured" value="1" id="is_featured" {{ old('is_featured', $product->is_featured) ? 'checked' : '' }} class="rounded bg-dark-surface border-gold-500/40 text-gold-500 focus:ring-0">
-                    <label for="is_featured" class="text-xs text-white cursor-pointer font-medium">Featured Product</label>
+                    <input type="checkbox" name="is_featured" value="1" id="is_featured" {{ old('is_featured', $product->is_featured) ? 'checked' : '' }} class="rounded border-[#E5D5A5] text-[#174D35] bg-white focus:ring-0">
+                    <label for="is_featured" class="text-xs text-[#292D27] cursor-pointer font-semibold">Featured Product</label>
                 </div>
 
                 <div class="flex items-center gap-2 pt-6">
-                    <input type="checkbox" name="is_best_seller" value="1" id="is_best_seller" {{ old('is_best_seller', $product->is_best_seller) ? 'checked' : '' }} class="rounded bg-dark-surface border-gold-500/40 text-gold-500 focus:ring-0">
-                    <label for="is_best_seller" class="text-xs text-white cursor-pointer font-medium">Best Seller Badge</label>
+                    <input type="checkbox" name="is_best_seller" value="1" id="is_best_seller" {{ old('is_best_seller', $product->is_best_seller) ? 'checked' : '' }} class="rounded border-[#E5D5A5] text-[#174D35] bg-white focus:ring-0">
+                    <label for="is_best_seller" class="text-xs text-[#292D27] cursor-pointer font-semibold">Best Seller Badge</label>
                 </div>
 
                 <div class="flex items-center gap-2 pt-6">
-                    <input type="checkbox" name="is_new" value="1" id="is_new" {{ old('is_new', $product->is_new) ? 'checked' : '' }} class="rounded bg-dark-surface border-gold-500/40 text-gold-500 focus:ring-0">
-                    <label for="is_new" class="text-xs text-white cursor-pointer font-medium">New Arrival</label>
+                    <input type="checkbox" name="is_new" value="1" id="is_new" {{ old('is_new', $product->is_new) ? 'checked' : '' }} class="rounded border-[#E5D5A5] text-[#174D35] bg-white focus:ring-0">
+                    <label for="is_new" class="text-xs text-[#292D27] cursor-pointer font-semibold">New Arrival</label>
                 </div>
 
                 <div class="flex items-center gap-2 pt-6">
-                    <input type="checkbox" name="is_offer" value="1" id="is_offer" {{ old('is_offer', $product->is_offer) ? 'checked' : '' }} class="rounded bg-dark-surface border-gold-500/40 text-amber-500 focus:ring-0">
-                    <label for="is_offer" class="text-xs text-amber-300 cursor-pointer font-medium">Special Offer Deal</label>
+                    <input type="checkbox" name="is_offer" value="1" id="is_offer" {{ old('is_offer', $product->is_offer) ? 'checked' : '' }} class="rounded border-[#E5D5A5] text-[#174D35] bg-white focus:ring-0">
+                    <label for="is_offer" class="text-xs text-[#174D35] cursor-pointer font-semibold">Special Offer Deal</label>
                 </div>
             </div>
 

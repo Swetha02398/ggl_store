@@ -44,7 +44,7 @@
                 <span class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/30">Storefront</span>
                 <h1 class="text-xl font-heading font-bold gold-gradient-text">Hero Banners & Slider</h1>
             </div>
-            <p class="text-xs text-dark-muted mt-1">Manage luxury home page hero slider slides, headlines, buttons, and display sequence.</p>
+            <p class="text-xs text-[#5C6658] mt-1">Manage luxury home page hero slider slides, headlines, buttons, and display sequence.</p>
         </div>
         <div>
             <button @click="createModal = true" class="btn-gold px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 shadow-gold-sm">
@@ -54,28 +54,54 @@
         </div>
     </div>
 
-    <!-- Banners Table -->
-    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+    <!-- Filters Bar -->
+    <div class="glass-card p-4 rounded-xl border border-gold-500/20">
+        <form method="GET" action="{{ route('admin.banners.index') }}" class="admin-filter-form flex flex-col sm:flex-row items-center gap-3">
+            <div class="relative flex-1 w-full">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by banner title, subtitle, badge..." 
+                       class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">
+                <svg class="w-4 h-4 absolute left-3 top-2.5 text-[#8F998A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <div class="w-full sm:w-auto">
+                <select name="status" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
+                    <option value="">All Statuses</option>
+                    <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
+                </select>
+            </div>
+            <div class="admin-filter-actions flex items-center gap-2 w-full sm:w-44 shrink-0">
+                <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">Filter</button>
+                <a href="{{ route('admin.banners.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Banners Table Container -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden" id="admin-table-container">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-surface-elevated/80 border-b border-gold-500/20 text-dark-muted uppercase font-mono text-[10px] tracking-wider">
+            <table class="admin-table">
+                <thead>
                     <tr>
-                        <th class="p-3.5 w-16 text-center">Order</th>
-                        <th class="p-3.5 w-24">Banner</th>
-                        <th class="p-3.5">Headline & Badge</th>
-                        <th class="p-3.5">Subtext</th>
-                        <th class="p-3.5">Action Button</th>
-                        <th class="p-3.5 text-center">Status</th>
-                        <th class="p-3.5 text-right">Actions</th>
+                        <th class="w-16 text-center">S.No</th>
+                        <th class="w-16 text-center">Order</th>
+                        <th class="w-24">Banner</th>
+                        <th>Headline &amp; Badge</th>
+                        <th>Subtext</th>
+                        <th>Action Button</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gold-500/10">
+                <tbody>
                     @forelse($banners as $banner)
-                        <tr class="hover:bg-surface-elevated/40 transition">
-                            <td class="p-3.5 text-center font-mono font-bold text-gold-400">
+                        <tr>
+                            <td class="text-center font-mono text-xs text-gold-400/80">
+                                {{ $loop->iteration }}
+                            </td>
+                            <td class="text-center font-mono font-bold text-gold-400 text-xs">
                                 #{{ $banner->sort_order }}
                             </td>
-                            <td class="p-3.5">
+                            <td>
                                 @if($banner->image_url)
                                     @if($banner->is_video)
                                         <div class="relative w-20 h-10 rounded-lg overflow-hidden border border-gold-500/30 bg-surface shadow-sm group">
@@ -89,37 +115,38 @@
                                     <div class="w-20 h-10 rounded-lg bg-surface border border-gold-500/20 flex items-center justify-center text-[9px] text-dark-muted font-mono">No Media</div>
                                 @endif
                             </td>
-                            <td class="p-3.5">
+                            <td>
                                 @if($banner->badge_text)
                                     <span class="inline-block px-2 py-0.5 rounded text-[9px] uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/20 mb-1 font-mono">{{ $banner->badge_text }}</span>
                                 @endif
-                                <h3 class="font-bold text-dark-text text-xs">{{ $banner->title }}</h3>
+                                <h3 class="font-bold text-[#174D35] text-xs">{{ $banner->title }}</h3>
                             </td>
-                            <td class="p-3.5 text-dark-muted max-w-xs truncate">
+                            <td class="text-[#5C6658] text-xs max-w-xs truncate">
                                 {{ $banner->subtitle ?? 'N/A' }}
                             </td>
-                            <td class="p-3.5">
-                                <span class="px-2 py-1 rounded bg-surface-elevated text-gold-400 border border-gold-500/20 text-[11px] font-mono">
+                            <td>
+                                <span class="px-2 py-1 rounded bg-[#EEF3ED] text-[#174D35] border border-[#E5D5A5] text-[11px] font-mono">
                                     {{ $banner->button_text }} &rarr; {{ $banner->button_link }}
                                 </span>
                             </td>
-                            <td class="p-3.5 text-center">
-                                @if($banner->is_active)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-500/10 text-green-400 border border-green-500/30">Active</span>
-                                @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-red-400 border border-red-500/30">Inactive</span>
-                                @endif
+                            <td class="text-center">
+                                <button type="button" 
+                                        data-toggle-status="{{ route('admin.banners.toggle-status', $banner->id) }}"
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition {{ $banner->is_active ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25' : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' }}"
+                                        title="Click to toggle status">
+                                    {{ $banner->is_active ? 'Active' : 'Inactive' }}
+                                </button>
                             </td>
-                            <td class="p-3.5 text-right">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button @click="openEdit({{ json_encode($banner) }})" class="p-1.5 rounded-lg border border-gold-500/20 text-gold-400 hover:bg-gold-500/10 transition" title="Edit Slide">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            <td class="text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button @click="openEdit({{ json_encode($banner) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit Slide">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
                                     <form action="{{ route('admin.banners.destroy', $banner->id) }}" method="POST" onsubmit="return confirm('Delete this banner slide?');" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 transition" title="Delete">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        <button type="submit" class="p-1.5 rounded text-red-400 hover:text-red-300 hover:bg-red-500/10 transition" title="Delete">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
                                     </form>
                                 </div>
@@ -127,7 +154,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-8 text-center text-dark-muted">
+                            <td colspan="8" class="p-8 text-center text-dark-muted text-xs">
                                 No hero banners configured. Click "Add New Slide" to create one.
                             </td>
                         </tr>
@@ -135,6 +162,7 @@
                 </tbody>
             </table>
         </div>
+    </div>
     </div>
 
     <!-- Create Modal -->

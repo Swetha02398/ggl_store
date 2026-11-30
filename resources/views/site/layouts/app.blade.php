@@ -4,83 +4,141 @@
     @vite(['resources/css/global.css', 'resources/css/site.css', 'resources/js/global.js', 'resources/js/site.js'])
 @endsection
 
+@php
+    $initialCartItems = isset($miniCart) && $miniCart->items ? $miniCart->items->map(function($mItem) {
+        return [
+            'id' => $mItem->id,
+            'name' => $mItem->product?->name ?? '',
+            'variant' => $mItem->variant?->label ?? '',
+            'price' => number_format($mItem->variant?->price ?? 0, 2),
+            'quantity' => $mItem->quantity,
+            'subtotal' => number_format($mItem->subtotal, 2),
+            'thumbnail' => $mItem->product?->primaryImage?->url ?? asset('images/products/placeholder.svg'),
+        ];
+    })->values() : [];
+@endphp
+
 @section('body')
-<div x-data="{ mobileMenu: false, searchOpen: false, cartDrawer: false }" class="flex flex-col min-h-screen">
+<div x-data="{ 
+    mobileMenu: false, 
+    searchOpen: false, 
+    cartDrawer: false,
+    cartCount: {{ $cartCount ?? 0 }},
+    cartSubtotal: '{{ isset($miniCart) ? number_format($miniCart->subtotal, 2) : '0.00' }}',
+    cartDiscount: '{{ isset($miniCart) ? number_format($miniCart->discount, 2) : '0.00' }}',
+    cartTotal: '{{ isset($miniCart) ? number_format($miniCart->total, 2) : '0.00' }}',
+    cartItems: {{ Js::from($initialCartItems) }},
+    async fetchCartData() {
+        try {
+            const res = await fetch(window.GGL_ROUTES?.cartData || '/cart/data', {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json();
+            if (data) {
+                this.cartCount = data.count || 0;
+                this.cartSubtotal = data.subtotal || '0.00';
+                this.cartDiscount = data.discount || '0.00';
+                this.cartTotal = data.total || '0.00';
+                this.cartItems = data.items || [];
+            }
+        } catch (e) {
+            console.error('Failed to fetch cart data:', e);
+        }
+    },
+    async removeCartItem(itemId) {
+        try {
+            const token = document.querySelector('meta[name=\'csrf-token\']')?.getAttribute('content');
+            const res = await fetch('{{ route('site.cart.remove') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': token || ''
+                },
+                body: JSON.stringify({ item_id: itemId })
+            });
+            const data = await res.json();
+            if (data && data.success) {
+                await this.fetchCartData();
+                window.showToast(data.message || 'Item removed from cart.', 'info');
+                document.querySelectorAll('.cart-count-badge, #global-cart-count').forEach(b => {
+                    b.textContent = this.cartCount;
+                    b.style.display = this.cartCount > 0 ? 'flex' : 'none';
+                });
+            }
+        } catch (e) {
+            console.error('Failed to remove cart item:', e);
+        }
+    }
+}" 
+@cart-updated.window="fetchCartData()"
+class="flex flex-col min-h-screen">
 
     <!-- Sticky Glass Header (Fixed on scroll without content clipping) -->
-    <header class="sticky top-0 z-50 w-full glass-header transition-all duration-300 shadow-md">
-        <!-- Top bar notice / contact marquee -->
-        <div class="bg-black/90 border-b border-gold-500/10 text-xs py-1.5 px-3 sm:px-6 lg:px-8 text-center">
-            <div class="w-full flex items-center justify-between text-dark-muted gap-2">
+    <header class="sticky top-0 z-50 w-full bg-white border-b border-[#E5D5A5] transition-all duration-300 shadow-sm">
+        <!-- Top bar notice / contact marquee (Deep Forest Green #174D35) -->
+        <div class="bg-[#174D35] border-b border-[#E5D5A5]/20 text-xs py-1.5 px-3 sm:px-6 lg:px-8 text-center text-white">
+            <div class="w-full flex items-center justify-between text-white/90 gap-2">
                 <div class="flex items-center gap-2 sm:gap-4 text-[10px] sm:text-[11px] tracking-wider uppercase font-heading truncate">
-                    <span class="flex items-center gap-1.5 text-gold-400 whitespace-nowrap">
-                        <span class="w-1.5 h-1.5 rounded-full bg-leaf-500 animate-ping"></span>
+                    <span class="flex items-center gap-1.5 text-[#E5D5A5] whitespace-nowrap">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#A4C639] animate-ping"></span>
                         {{ __('Pure Nature & Tradition') }}
                     </span>
-                    <span class="hidden md:inline text-gold-500/30">|</span>
+                    <span class="hidden md:inline text-[#E5D5A5]/40">|</span>
                     <span class="hidden md:inline">{{ __('Pudukkottai, Tamil Nadu') }}</span>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-3 text-[11px] shrink-0">
-                    <span class="hidden sm:inline">{{ __('Support:') }} <a href="tel:{{ config('brand.phones.primary') }}" class="text-gold-300 hover:underline">{{ config('brand.phones.primary') }}</a></span>
-                    <!-- Theme Color Palette Switcher (Desktop only - Mobile has full theme grid in menu drawer) -->
-                    <div class="hidden sm:inline-block">
-                        @include('site.components.theme-switcher')
-                    </div>
+                <div class="flex items-center gap-2 sm:gap-4 text-[11px] shrink-0">
+                    <span class="hidden sm:inline">{{ __('Support:') }} <a href="tel:{{ config('brand.phones.primary') }}" class="text-[#E5D5A5] hover:underline font-semibold">{{ config('brand.phones.primary') }}</a></span>
 
                     <!-- Language Switcher (Visible across mobile & desktop) -->
                     <div>
                         @include('site.components.language-switcher')
                     </div>
-                    <!-- Theme Toggle Button -->
-                    <button @click="toggle()" class="flex items-center gap-1 text-gold-400 hover:text-gold-300 transition px-1.5 sm:px-2 py-0.5 rounded border border-gold-500/20 text-[10px] uppercase tracking-wider" title="Toggle Light/Dark">
-                        <span x-show="darkMode">☀ <span class="hidden xs:inline">Light</span></span>
-                        <span x-show="!darkMode">🌙 <span class="hidden xs:inline">Dark</span></span>
-                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Main Navigation Bar -->
-        <div class="w-full px-3 sm:px-6 lg:px-8">
+        <div class="w-full px-3 sm:px-6 lg:px-8 bg-white">
             <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
                 
-                <!-- Brand Logo (Compact height on mobile, preserved aspect ratio 748x1280) -->
+                <!-- Brand Logo (Uploaded Official Logo on White Background) -->
                 <a href="{{ route('site.home') }}" class="flex items-center gap-2 sm:gap-3 group py-1 min-w-0">
-                    <img src="{{ asset($brandLogoDark ?? config('brand.logo_dark')) }}" 
+                    <img src="{{ asset('assets/logo/ggl-logo-white-gold.jpg') }}" 
                          alt="{{ config('brand.name') }}" 
                          class="h-10 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105 shrink-0"
-                         style="aspect-ratio: 748 / 1280;">
+                         style="aspect-ratio: 598 / 1024;">
                     <div class="flex flex-col min-w-0">
-                        <span class="font-heading text-sm sm:text-lg md:text-xl font-bold tracking-wider gold-gradient-text uppercase truncate">
+                        <span class="font-heading text-sm sm:text-lg md:text-xl font-bold tracking-wider text-[#174D35] uppercase truncate">
                             {{ config('brand.name') }}
                         </span>
-                        <span class="text-[8px] sm:text-[9px] tracking-widest text-leaf-400 uppercase -mt-0.5 sm:-mt-1 font-semibold truncate">
+                        <span class="text-[8px] sm:text-[9px] tracking-widest text-[#376B48] uppercase -mt-0.5 sm:-mt-1 font-semibold truncate">
                             {{ __('Natural • Heritage • Purity') }}
                         </span>
                     </div>
                 </a>
 
-                <!-- Desktop Navigation Links -->
+                <!-- Desktop Navigation Links (Forest Green #174D35, Hover Champagne Gold #C5A04A) -->
                 <nav class="hidden lg:flex items-center gap-8 text-sm font-medium">
-                    <a href="{{ route('site.home') }}" class="transition hover:text-gold-400 {{ request()->routeIs('site.home') ? 'text-gold-400 font-semibold' : 'text-dark-text' }}">
+                    <a href="{{ route('site.home') }}" class="transition hover:text-[#C5A04A] {{ request()->routeIs('site.home') ? 'text-[#174D35] font-bold border-b-2 border-[#174D35] pb-0.5' : 'text-[#174D35]' }}">
                         {{ __('Home') }}
                     </a>
-                    <a href="{{ route('site.pages.about') }}" class="transition hover:text-gold-400 {{ request()->routeIs('site.pages.about') ? 'text-gold-400 font-semibold' : 'text-dark-text' }}">
+                    <a href="{{ route('site.pages.about') }}" class="transition hover:text-[#C5A04A] {{ request()->routeIs('site.pages.about') ? 'text-[#174D35] font-bold border-b-2 border-[#174D35] pb-0.5' : 'text-[#174D35]' }}">
                         {{ __('About') }}
                     </a>
-                    <a href="{{ route('site.categories.index') }}" class="transition hover:text-gold-400 {{ request()->routeIs('site.categories.*') ? 'text-gold-400 font-semibold' : 'text-dark-text' }}">
+                    <a href="{{ route('site.categories.index') }}" class="transition hover:text-[#C5A04A] {{ request()->routeIs('site.categories.*') ? 'text-[#174D35] font-bold border-b-2 border-[#174D35] pb-0.5' : 'text-[#174D35]' }}">
                         {{ __('Categories') }}
                     </a>
-                    <a href="{{ route('site.products.index') }}" class="transition hover:text-gold-400 {{ request()->routeIs('site.products.*') ? 'text-gold-400 font-semibold' : 'text-dark-text' }}">
+                    <a href="{{ route('site.products.index') }}" class="transition hover:text-[#C5A04A] {{ request()->routeIs('site.products.*') ? 'text-[#174D35] font-bold border-b-2 border-[#174D35] pb-0.5' : 'text-[#174D35]' }}">
                         {{ __('Shop') }}
                     </a>
-                    <a href="{{ route('site.offers') }}" class="relative transition hover:text-amber-300 {{ request()->routeIs('site.offers') ? 'text-amber-400 font-bold' : 'text-dark-text' }}">
+                    <a href="{{ route('site.offers') }}" class="relative transition hover:text-[#C5A04A] {{ request()->routeIs('site.offers') ? 'text-[#174D35] font-bold' : 'text-[#174D35]' }}">
                         <span class="flex items-center gap-1.5">
                             <span>{{ __('Offers') }}</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-xs animate-pulse">Hot</span>
+                            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#D5A52B] text-white shadow-xs">Hot</span>
                         </span>
                     </a>
-                    <a href="{{ route('site.contact') }}" class="transition hover:text-gold-400 {{ request()->routeIs('site.contact') ? 'text-gold-400 font-semibold' : 'text-dark-text' }}">
+                    <a href="{{ route('site.contact') }}" class="transition hover:text-[#C5A04A] {{ request()->routeIs('site.contact') ? 'text-[#174D35] font-bold border-b-2 border-[#174D35] pb-0.5' : 'text-[#174D35]' }}">
                         {{ __('Contact') }}
                     </a>
                 </nav>
@@ -89,15 +147,15 @@
                 <div class="flex items-center gap-1 sm:gap-3 shrink-0">
                     
                     <!-- Search Icon -->
-                    <a href="{{ route('site.search') }}" class="p-1.5 sm:p-2 text-dark-muted hover:text-gold-400 transition" title="{{ __('Search catalog') }}">
+                    <a href="{{ route('site.search') }}" class="p-1.5 sm:p-2 text-[#174D35] hover:text-[#C5A04A] transition" title="{{ __('Search catalog') }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                     </a>
 
                     <!-- Wishlist Icon with Live Badge Counter -->
-                    <a href="{{ route('site.wishlist.index') }}" class="relative p-1.5 sm:p-2 text-dark-muted hover:text-red-400 transition" title="{{ __('My Wishlist') }}">
-                        <svg class="w-5 h-5 {{ ($wishlistCount ?? 0) > 0 ? 'text-red-400' : '' }}" fill="{{ ($wishlistCount ?? 0) > 0 ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="{{ route('site.wishlist.index') }}" class="relative p-1.5 sm:p-2 text-[#174D35] hover:text-red-500 transition" title="{{ __('My Wishlist') }}">
+                        <svg class="w-5 h-5 {{ ($wishlistCount ?? 0) > 0 ? 'text-red-500' : '' }}" fill="{{ ($wishlistCount ?? 0) > 0 ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                         </svg>
                         <span id="global-wishlist-count" class="absolute top-0 right-0 sm:top-0.5 sm:right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm transition-all"
@@ -107,11 +165,15 @@
                     </a>
 
                     <!-- Cart with Animated Badge & Mini-Cart Drawer Trigger -->
-                    <button type="button" @click="cartDrawer = true" class="relative p-1.5 sm:p-2 text-dark-muted hover:text-gold-400 transition cursor-pointer" title="{{ __('Open Shopping Bag') }}">
+                    <button type="button" @click="cartDrawer = true; fetchCartData()" class="relative p-1.5 sm:p-2 text-[#174D35] hover:text-[#C5A04A] transition cursor-pointer" title="{{ __('Open Shopping Bag') }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                         </svg>
-                        <span class="absolute top-0 right-0 sm:top-0.5 sm:right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-leaf-500 text-[10px] font-bold text-white shadow-green-glow">
+                        <span id="global-cart-count" 
+                              class="cart-count-badge absolute top-0 right-0 sm:top-0.5 sm:right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#174D35] text-[10px] font-bold text-white shadow-sm transition-all"
+                              :style="cartCount > 0 ? '' : 'display: none;'"
+                              style="{{ ($cartCount ?? 0) > 0 ? '' : 'display: none;' }}"
+                              x-text="cartCount">
                             {{ $cartCount ?? 0 }}
                         </span>
                     </button>
@@ -119,8 +181,8 @@
                     <!-- Customer Account Dropdown / Auth Link -->
                     @auth('web')
                         <div x-data="{ userMenu: false }" class="relative">
-                            <button @click="userMenu = !userMenu" class="flex items-center gap-1.5 p-1 sm:p-1.5 rounded-lg border border-gold-500/30 text-xs font-medium text-gold-300 hover:border-gold-400 transition">
-                                <span class="w-6 h-6 rounded-full bg-gold-gradient text-black flex items-center justify-center font-bold text-[11px]">
+                            <button @click="userMenu = !userMenu" class="flex items-center gap-1.5 p-1 sm:p-1.5 rounded-lg border border-[#E5D5A5] text-xs font-medium text-[#174D35] hover:border-[#174D35] transition">
+                                <span class="w-6 h-6 rounded-full bg-[#174D35] text-white flex items-center justify-center font-bold text-[11px]">
                                     {{ substr(auth('web')->user()->name, 0, 1) }}
                                 </span>
                                 <span class="hidden md:inline">{{ auth('web')->user()->name }}</span>
@@ -128,29 +190,29 @@
 
                             <!-- Dropdown -->
                             <div x-show="userMenu" @click.outside="userMenu = false" x-cloak
-                                 class="absolute right-0 mt-2 w-48 rounded-xl glass-card border border-gold-500/30 p-2 shadow-2xl z-50">
-                                <a href="{{ route('site.account.profile') }}" class="block px-3 py-2 text-xs rounded-lg hover:bg-gold-500/10 text-dark-text transition">{{ __('My Profile') }}</a>
-                                <a href="{{ route('site.wishlist.index') }}" class="flex items-center justify-between px-3 py-2 text-xs rounded-lg hover:bg-gold-500/10 text-dark-text transition">
+                                 class="absolute right-0 mt-2 w-48 rounded-xl bg-white border border-[#E5D5A5] p-2 shadow-2xl z-50">
+                                <a href="{{ route('site.account.profile') }}" class="block px-3 py-2 text-xs rounded-lg hover:bg-[#EEF3ED] text-[#292D27] transition">{{ __('My Profile') }}</a>
+                                <a href="{{ route('site.wishlist.index') }}" class="flex items-center justify-between px-3 py-2 text-xs rounded-lg hover:bg-[#EEF3ED] text-[#292D27] transition">
                                     <span>{{ __('My Wishlist') }}</span>
-                                    <span class="px-1.5 py-0.2 rounded-full bg-red-500/20 text-red-400 text-[10px] font-bold">{{ $wishlistCount ?? 0 }}</span>
+                                    <span class="px-1.5 py-0.2 rounded-full bg-red-500/20 text-red-500 text-[10px] font-bold">{{ $wishlistCount ?? 0 }}</span>
                                 </a>
-                                <a href="{{ route('site.orders.history') }}" class="block px-3 py-2 text-xs rounded-lg hover:bg-gold-500/10 text-dark-text transition">{{ __('Order History') }}</a>
-                                <form method="POST" action="{{ route('site.logout') }}" class="mt-1 pt-1 border-t border-gold-500/10">
+                                <a href="{{ route('site.orders.history') }}" class="block px-3 py-2 text-xs rounded-lg hover:bg-[#EEF3ED] text-[#292D27] transition">{{ __('Order History') }}</a>
+                                <form method="POST" action="{{ route('site.logout') }}" class="mt-1 pt-1 border-t border-[#E5D5A5]">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-red-500/10 text-red-400 transition">
+                                    <button type="submit" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-red-50 text-red-600 transition">
                                         {{ __('Sign Out') }}
                                     </button>
                                 </form>
                             </div>
                         </div>
                     @else
-                        <a href="{{ route('site.login') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg border border-gold-500/40 text-gold-400 hover:text-black hover:bg-gold-gradient text-xs uppercase tracking-wider font-semibold transition duration-200">
+                        <a href="{{ route('site.login') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg border border-[#174D35] text-[#174D35] hover:text-white hover:bg-[#174D35] text-xs uppercase tracking-wider font-semibold transition duration-200">
                             {{ __('Sign In') }}
                         </a>
                     @endauth
 
                     <!-- Mobile Menu Hamburger Button -->
-                    <button @click="mobileMenu = true" class="lg:hidden p-1.5 sm:p-2 text-dark-muted hover:text-gold-400 transition cursor-pointer" aria-label="Open navigation menu">
+                    <button @click="mobileMenu = true" class="lg:hidden p-1.5 sm:p-2 text-[#174D35] hover:text-[#C5A04A] transition cursor-pointer" aria-label="Open navigation menu">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
                         </svg>
@@ -184,94 +246,48 @@
              x-transition:leave="transition ease-in duration-200 transform"
              x-transition:leave-start="translate-x-0"
              x-transition:leave-end="translate-x-full"
-             class="fixed inset-y-0 right-0 w-full max-w-xs bg-[#0c0c0c] border-l border-gold-500/30 p-6 shadow-2xl flex flex-col justify-between overflow-y-auto text-white z-10">
+             class="fixed inset-y-0 right-0 w-full max-w-xs bg-white border-l border-[#E5D5A5] p-6 shadow-2xl flex flex-col justify-between overflow-y-auto text-[#292D27] z-10">
             <div>
-                <div class="flex items-center justify-between pb-4 border-b border-gold-500/20">
+                <div class="flex items-center justify-between pb-4 border-b border-[#E5D5A5]">
                     <div class="flex items-center gap-2">
-                        <img :src="darkMode ? '{{ asset(config('brand.logo_dark')) }}' : '{{ asset(config('brand.logo_light')) }}'" 
-                             src="{{ asset(config('brand.logo_dark')) }}" 
-                             alt="Logo" class="h-10 w-auto" style="aspect-ratio: 748/1280;">
-                        <span class="font-heading text-sm font-bold gold-gradient-text uppercase">GGL™</span>
+                        <img src="{{ asset('assets/logo/ggl-logo-white-gold.jpg') }}" 
+                             alt="Logo" class="h-10 w-auto" style="aspect-ratio: 598/1024;">
+                        <span class="font-heading text-sm font-bold text-[#174D35] uppercase">GGL™</span>
                     </div>
                     <div class="flex items-center gap-3">
                         @include('site.components.language-switcher')
-                        <button @click="mobileMenu = false" class="text-dark-muted hover:text-white text-2xl leading-none">&times;</button>
-                    </div>
-                </div>
-
-                <!-- Theme & Appearance Controls for Mobile -->
-                <div class="mt-4 p-3 rounded-xl bg-dark-surface/60 border border-gold-500/20 flex flex-col gap-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-semibold text-dark-muted uppercase tracking-wider">{{ __('Brand Theme') }}</span>
-                        <span class="text-[10px] text-gold-400 font-bold uppercase" x-text="currentThemeName"></span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 pt-1">
-                        <button type="button" 
-                                @click="setThemeColor('gold')" 
-                                :class="themeColor === 'gold' ? 'border-amber-400 bg-amber-500/20 font-bold text-white shadow-sm' : 'border-white/10 hover:border-gold-500/30 text-dark-muted'"
-                                class="flex items-center gap-2 p-2 rounded-lg border text-left text-[11px] transition">
-                            <span class="w-3 h-3 rounded-full bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-600 shrink-0"></span>
-                            <span class="truncate">Royal Gold</span>
-                        </button>
-                        <button type="button" 
-                                @click="setThemeColor('green')" 
-                                :class="themeColor === 'green' ? 'border-emerald-400 bg-emerald-500/20 font-bold text-white shadow-sm' : 'border-white/10 hover:border-leaf-500/30 text-dark-muted'"
-                                class="flex items-center gap-2 p-2 rounded-lg border text-left text-[11px] transition">
-                            <span class="w-3 h-3 rounded-full bg-gradient-to-br from-lime-300 via-emerald-400 to-green-600 shrink-0"></span>
-                            <span class="truncate">Golden Green</span>
-                        </button>
-                        <button type="button" 
-                                @click="setThemeColor('ivory')" 
-                                :class="themeColor === 'ivory' ? 'border-lime-400 bg-lime-500/20 font-bold text-white shadow-sm' : 'border-white/10 hover:border-lime-500/30 text-dark-muted'"
-                                class="flex items-center gap-2 p-2 rounded-lg border text-left text-[11px] transition">
-                            <span class="w-3 h-3 rounded-full bg-gradient-to-br from-amber-200 via-lime-600 to-emerald-800 shrink-0"></span>
-                            <span class="truncate">Warm Ivory</span>
-                        </button>
-                        <button type="button" 
-                                @click="setThemeColor('navy')" 
-                                :class="themeColor === 'navy' ? 'border-blue-400 bg-blue-500/20 font-bold text-white shadow-sm' : 'border-white/10 hover:border-blue-500/30 text-dark-muted'"
-                                class="flex items-center gap-2 p-2 rounded-lg border text-left text-[11px] transition">
-                            <span class="w-3 h-3 rounded-full bg-gradient-to-br from-amber-300 via-blue-500 to-indigo-900 shrink-0"></span>
-                            <span class="truncate">Midnight Navy</span>
-                        </button>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-gold-500/10">
-                        <span class="text-[11px] font-semibold text-dark-muted uppercase tracking-wider">{{ __('Appearance') }}</span>
-                        <button @click="toggle()" class="flex items-center gap-1.5 text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-full border border-gold-500/20 text-[10px] uppercase tracking-wider">
-                            <span x-show="darkMode">☀ Light Mode</span>
-                            <span x-show="!darkMode">🌙 Dark Mode</span>
-                        </button>
+                        <button @click="mobileMenu = false" class="text-[#292D27] hover:text-[#174D35] text-2xl leading-none">&times;</button>
                     </div>
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="flex flex-col gap-4 mt-8 text-sm">
-                    <a @click="mobileMenu = false" href="{{ route('site.home') }}" class="px-3 py-2 rounded-lg text-dark-text hover:text-gold-400 hover:bg-gold-500/10 font-medium">{{ __('Home') }}</a>
-                    <a @click="mobileMenu = false" href="{{ route('site.pages.about') }}" class="px-3 py-2 rounded-lg text-dark-text hover:text-gold-400 hover:bg-gold-500/10 font-medium">{{ __('About') }}</a>
-                    <a @click="mobileMenu = false" href="{{ route('site.categories.index') }}" class="px-3 py-2 rounded-lg text-dark-text hover:text-gold-400 hover:bg-gold-500/10 font-medium">{{ __('Categories') }}</a>
-                    <a @click="mobileMenu = false" href="{{ route('site.products.index') }}" class="px-3 py-2 rounded-lg text-dark-text hover:text-gold-400 hover:bg-gold-500/10 font-medium">{{ __('Shop') }}</a>
-                    <a @click="mobileMenu = false" href="{{ route('site.offers') }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-amber-300 hover:bg-amber-500/10 font-medium">
+                <nav class="flex flex-col gap-2 mt-6 text-sm">
+                    <a @click="mobileMenu = false" href="{{ route('site.home') }}" class="px-3 py-2 rounded-lg text-[#174D35] hover:text-[#C5A04A] hover:bg-[#EEF3ED] font-semibold">{{ __('Home') }}</a>
+                    <a @click="mobileMenu = false" href="{{ route('site.pages.about') }}" class="px-3 py-2 rounded-lg text-[#174D35] hover:text-[#C5A04A] hover:bg-[#EEF3ED] font-semibold">{{ __('About') }}</a>
+                    <a @click="mobileMenu = false" href="{{ route('site.categories.index') }}" class="px-3 py-2 rounded-lg text-[#174D35] hover:text-[#C5A04A] hover:bg-[#EEF3ED] font-semibold">{{ __('Categories') }}</a>
+                    <a @click="mobileMenu = false" href="{{ route('site.products.index') }}" class="px-3 py-2 rounded-lg text-[#174D35] hover:text-[#C5A04A] hover:bg-[#EEF3ED] font-semibold">{{ __('Shop') }}</a>
+                    <a @click="mobileMenu = false" href="{{ route('site.offers') }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-[#174D35] hover:bg-[#EEF3ED] font-semibold">
                         <span class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <svg class="w-4 h-4 text-[#D5A52B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             <span>{{ __('Offers & Deals') }}</span>
                         </span>
-                        <span class="px-1.5 py-0.5 rounded text-[10px] bg-gradient-to-r from-amber-500 to-amber-600 text-black font-bold uppercase">Hot</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] bg-[#D5A52B] text-white font-bold uppercase">Hot</span>
                     </a>
-                    <a @click="mobileMenu = false" href="{{ route('site.contact') }}" class="px-3 py-2 rounded-lg text-dark-text hover:text-gold-400 hover:bg-gold-500/10 font-medium">{{ __('Contact') }}</a>
-                    <a @click="mobileMenu = false" href="{{ route('site.wishlist.index') }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-dark-text hover:text-red-400 hover:bg-red-500/10 font-medium">
+                    <a @click="mobileMenu = false" href="{{ route('site.contact') }}" class="px-3 py-2 rounded-lg text-[#174D35] hover:text-[#C5A04A] hover:bg-[#EEF3ED] font-semibold">{{ __('Contact') }}</a>
+                    <a @click="mobileMenu = false" href="{{ route('site.wishlist.index') }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-[#174D35] hover:text-red-500 hover:bg-[#EEF3ED] font-semibold">
                         <span>{{ __('My Wishlist') }}</span>
-                        <span class="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs font-bold">{{ $wishlistCount ?? 0 }}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-600 text-xs font-bold">{{ $wishlistCount ?? 0 }}</span>
                     </a>
                 </nav>
             </div>
 
             <!-- Drawer Footer Actions -->
-            <div class="pt-6 border-t border-gold-500/20 flex flex-col gap-3">
+            <div class="pt-6 border-t border-[#E5D5A5] flex flex-col gap-3">
                 @auth('web')
-                    <a href="{{ route('site.account.profile') }}" class="w-full py-2.5 text-center rounded-lg border border-gold-500/30 text-xs text-gold-300 font-semibold">{{ __('Account Profile') }}</a>
+                    <a href="{{ route('site.account.profile') }}" class="w-full py-2.5 text-center rounded-lg border border-[#174D35] text-xs text-[#174D35] font-semibold">{{ __('Account Profile') }}</a>
                     <form method="POST" action="{{ route('site.logout') }}">
                         @csrf
-                        <button type="submit" class="w-full py-2.5 text-center rounded-lg bg-red-900/40 text-red-300 text-xs font-semibold">{{ __('Sign Out') }}</button>
+                        <button type="submit" class="w-full py-2.5 text-center rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-semibold">{{ __('Sign Out') }}</button>
                     </form>
                 @else
                     <a href="{{ route('site.login') }}" class="w-full py-2.5 text-center btn-gold rounded-lg text-xs font-semibold uppercase tracking-wider">{{ __('Sign In') }}</a>
@@ -294,7 +310,7 @@
              x-transition:leave="transition-opacity ease-in duration-200"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 bg-black/85 backdrop-blur-md" 
+             class="fixed inset-0 bg-black/60 backdrop-blur-sm" 
              @click="cartDrawer = false"></div>
 
         <!-- Drawer Container -->
@@ -306,175 +322,172 @@
                  x-transition:leave="transition ease-in duration-200 transform"
                  x-transition:leave-start="translate-x-0"
                  x-transition:leave-end="translate-x-full"
-                 class="w-[calc(100vw-2rem)] sm:w-96 max-w-md bg-[#0c0c0c] border-l border-gold-500/30 p-5 sm:p-6 shadow-2xl flex flex-col justify-between text-white"
+                 class="w-[calc(100vw-2rem)] sm:w-96 max-w-md bg-white border-l border-[#E5D5A5] p-5 sm:p-6 shadow-2xl flex flex-col justify-between text-[#292D27]"
                  @click.outside="cartDrawer = false">
                 
                 <!-- Drawer Header -->
                 <div>
-                    <div class="flex items-center justify-between pb-4 border-b border-gold-500/20">
+                    <div class="flex items-center justify-between pb-4 border-b border-[#E5D5A5]">
                         <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-                            <h3 class="font-heading text-sm font-bold gold-gradient-text uppercase">{{ __('Your Shopping Bag') }}</h3>
+                            <svg class="w-5 h-5 text-[#174D35]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                            <h3 class="font-heading text-sm font-bold text-[#174D35] uppercase">{{ __('Your Shopping Bag') }}</h3>
                         </div>
-                        <button @click="cartDrawer = false" class="text-dark-muted hover:text-white text-2xl leading-none">&times;</button>
+                        <button @click="cartDrawer = false" class="text-[#292D27] hover:text-[#174D35] text-2xl leading-none">&times;</button>
                     </div>
 
                     <!-- Items List -->
-                    <div class="mt-4 overflow-y-auto max-h-[60vh] divide-y divide-white/5 space-y-3">
-                        @if(isset($miniCart) && $miniCart->items->isNotEmpty())
-                            @foreach($miniCart->items as $mItem)
+                    <template x-if="cartItems && cartItems.length > 0">
+                        <div class="mt-4 overflow-y-auto max-h-[60vh] divide-y divide-[#E5D5A5]/40 space-y-3">
+                            <template x-for="item in cartItems" :key="item.id">
                                 <div class="pt-3 flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-12 h-12 rounded-lg bg-dark-surface border border-gold-500/20 overflow-hidden shrink-0 flex items-center justify-center p-1">
-                                            <img src="{{ $mItem->product?->primaryImage?->url ?? asset('images/products/placeholder.svg') }}" 
-                                                 alt="{{ $mItem->product?->name }}" 
+                                        <div class="w-12 h-12 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] overflow-hidden shrink-0 flex items-center justify-center p-1">
+                                            <img :src="item.thumbnail" 
+                                                 :alt="item.name" 
                                                  class="w-full h-full object-contain">
                                         </div>
                                         <div>
-                                            <div class="text-xs font-semibold text-white line-clamp-1">{{ $mItem->product?->name }}</div>
-                                            <div class="text-[10px] text-gold-400 font-mono">{{ $mItem->variant?->label }} &bull; {{ $mItem->quantity }}x &#8377;{{ number_format($mItem->variant?->price ?? 0, 2) }}</div>
+                                            <div class="text-xs font-semibold text-[#292D27] line-clamp-1" x-text="item.name"></div>
+                                            <div class="text-[10px] text-[#B28A36] font-mono font-semibold" x-text="`${item.variant} • ${item.quantity}x ₹${item.price}`"></div>
                                         </div>
                                     </div>
                                     <div class="text-right shrink-0">
-                                        <span class="text-xs font-bold text-white block">&#8377;{{ number_format($mItem->subtotal, 2) }}</span>
-                                        <form method="POST" action="{{ route('site.cart.remove') }}" class="inline">
-                                            @csrf
-                                            <input type="hidden" name="item_id" value="{{ $mItem->id }}">
-                                            <button type="submit" class="text-[10px] text-red-400/80 hover:text-red-400 underline">{{ __('Remove') }}</button>
-                                        </form>
+                                        <span class="text-xs font-bold text-[#174D35] block" x-text="'₹' + item.subtotal"></span>
+                                        <button type="button" @click="removeCartItem(item.id)" class="text-[10px] text-red-500 hover:text-red-700 underline cursor-pointer">{{ __('Remove') }}</button>
                                     </div>
                                 </div>
-                            @endforeach
-                        @else
-                            <div class="py-12 text-center text-xs text-dark-muted space-y-2">
-                                <p>{{ __('Your shopping bag is currently empty.') }}</p>
-                                <a href="{{ route('site.products.index') }}" @click="cartDrawer = false" class="text-gold-400 hover:underline font-semibold block">{!! __('Explore our products &rarr;') !!}</a>
-                            </div>
-                        @endif
-                    </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template x-if="!cartItems || cartItems.length === 0">
+                        <div class="py-12 text-center text-xs text-[#5C6658] space-y-2">
+                            <p>{{ __('Your shopping bag is currently empty.') }}</p>
+                            <a href="{{ route('site.products.index') }}" @click="cartDrawer = false" class="text-[#174D35] hover:underline font-bold block">{!! __('Explore our products &rarr;') !!}</a>
+                        </div>
+                    </template>
                 </div>
 
                 <!-- Drawer Footer -->
-                @if(isset($miniCart) && $miniCart->items->isNotEmpty())
-                    <div class="pt-5 border-t border-gold-500/20 space-y-3">
+                <template x-if="cartItems && cartItems.length > 0">
+                    <div class="pt-5 border-t border-[#E5D5A5] space-y-3">
                         <div class="flex justify-between text-xs">
-                            <span class="text-dark-muted">{{ __('Subtotal:') }}</span>
-                            <span class="font-mono text-white font-bold">&#8377;{{ number_format($miniCart->subtotal, 2) }}</span>
+                            <span class="text-[#5C6658]">{{ __('Subtotal:') }}</span>
+                            <span class="font-mono text-[#292D27] font-bold" x-text="'₹' + cartSubtotal"></span>
                         </div>
-                        @if($miniCart->discount > 0)
-                            <div class="flex justify-between text-xs text-leaf-400">
+                        <template x-if="parseFloat(cartDiscount) > 0">
+                            <div class="flex justify-between text-xs text-[#376B48]">
                                 <span>{{ __('Discount:') }}</span>
-                                <span class="font-mono font-bold">-&#8377;{{ number_format($miniCart->discount, 2) }}</span>
+                                <span class="font-mono font-bold" x-text="'-₹' + cartDiscount"></span>
                             </div>
-                        @endif
-                        <div class="flex justify-between text-sm font-bold border-t border-white/5 pt-2">
-                            <span class="font-heading text-white uppercase">{{ __('Total:') }}</span>
-                            <span class="gold-gradient-text text-lg">&#8377;{{ number_format($miniCart->total, 2) }}</span>
+                        </template>
+                        <div class="flex justify-between text-sm font-bold border-t border-[#E5D5A5] pt-2">
+                            <span class="font-heading text-[#174D35] uppercase">{{ __('Total:') }}</span>
+                            <span class="text-[#B28A36] text-lg font-bold" x-text="'₹' + cartTotal"></span>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 pt-2">
-                            <a href="{{ route('site.cart.index') }}" @click="cartDrawer = false" class="py-2.5 text-center rounded-lg border border-gold-500/40 text-gold-300 text-xs font-semibold uppercase tracking-wider hover:bg-gold-500/10">
+                            <a href="{{ route('site.cart.index') }}" @click="cartDrawer = false" class="py-2.5 text-center rounded-lg border border-[#174D35] text-[#174D35] hover:bg-[#EEF3ED] text-xs font-semibold uppercase tracking-wider">
                                 {{ __('View Bag') }}
                             </a>
-                            <a href="{{ route('site.checkout.index') }}" class="py-2.5 text-center btn-gold rounded-lg text-xs font-semibold uppercase tracking-wider">
+                            <a href="{{ route('site.checkout.index') }}" class="py-2.5 text-center btn-gold rounded-lg text-xs font-semibold uppercase tracking-wider text-white">
                                 {{ __('Checkout') }}
                             </a>
                         </div>
                     </div>
-                @endif
+                </template>
 
             </div>
         </div>
     </div>
 
     <!-- Main Storefront Body Content -->
-    <main class="flex-grow pb-16 lg:pb-0">
+    <main class="flex-grow pb-16 lg:pb-12 bg-white">
         @yield('content')
     </main>
 
-    <!-- Storefront Luxury Footer -->
-    <footer class="bg-black border-t border-gold-500/20 text-dark-muted pt-16 pb-20 lg:pb-8 relative overflow-hidden">
-        <div class="absolute bottom-0 right-0 w-96 h-96 bg-gold-500/5 rounded-full blur-3xl pointer-events-none"></div>
-
+    <!-- Storefront Luxury Footer (Deep Forest Green #174D35) -->
+    <footer class="bg-[#174D35] border-t border-[#E5D5A5]/30 text-white pt-16 pb-20 lg:pb-0 relative overflow-hidden">
         <div class="w-full px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-gold-500/15">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#E5D5A5]/25">
                 
                 <!-- Col 1: Brand Info & Larger Logo -->
                 <div class="lg:col-span-2 space-y-4">
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset($brandLogoDark ?? config('brand.logo_dark')) }}" 
+                        <img src="{{ asset('assets/logo/ggl-logo-white-gold.jpg') }}" 
                              alt="{{ config('brand.name') }}" 
-                             class="h-20 w-auto object-contain"
-                             style="aspect-ratio: 748 / 1280;">
+                             class="h-20 w-auto object-contain rounded-lg p-1 bg-white"
+                             style="aspect-ratio: 598 / 1024;">
                         <div>
-                            <span class="font-heading text-xl font-bold gold-gradient-text tracking-wider uppercase block">
+                            <span class="font-heading text-xl font-bold text-white tracking-wider uppercase block">
                                 {{ config('brand.name') }}
                             </span>
-                            <span class="text-xs text-gold-300/80 font-medium">{{ __('By :company', ['company' => config('brand.company')]) }}</span>
+                            <span class="text-xs text-[#E5D5A5] font-medium">{{ __('By :company', ['company' => config('brand.company')]) }}</span>
                         </div>
                     </div>
                     
-                    <p class="text-xs leading-relaxed max-w-sm text-dark-muted/80">
+                    <p class="text-xs leading-relaxed max-w-sm text-white/85">
                         {{ __('Pure and authentic traditional goodness directly from Tamil Nadu. Premium wood-pressed oils, rich mountain teas, filter coffees, natural forest honey, and wholesome grains.') }}
                     </p>
 
                     <!-- Statutory Compliance -->
-                    <div class="pt-2 text-[11px] space-y-1 text-gold-400/90 font-mono">
-                        <div>{{ __('GSTIN:') }} <span class="text-dark-text font-semibold">{{ \App\Models\Shared\Setting::get('gstin', config('brand.gstin')) }}</span></div>
-                        <div>{{ __('FSSAI Lic No:') }} <span class="text-dark-text font-semibold">{{ \App\Models\Shared\Setting::get('fssai_licence', config('brand.fssai')) }}</span></div>
-                        <div>{{ __('Trademark:') }} <span class="text-dark-text font-semibold">{{ config('brand.trademark') }}</span></div>
+                    <div class="pt-2 text-[11px] space-y-1 text-[#E5D5A5] font-mono">
+                        <div>{{ __('GSTIN:') }} <span class="text-white font-semibold">{{ \App\Models\Shared\Setting::get('gstin', config('brand.gstin')) }}</span></div>
+                        <div>{{ __('FSSAI Lic No:') }} <span class="text-white font-semibold">{{ \App\Models\Shared\Setting::get('fssai_licence', config('brand.fssai')) }}</span></div>
+                        <div>{{ __('Trademark:') }} <span class="text-white font-semibold">{{ config('brand.trademark') }}</span></div>
                     </div>
                 </div>
 
                 <!-- Col 2: Quick Links -->
                 <div>
-                    <h4 class="font-heading text-xs uppercase tracking-widest text-gold-400 font-semibold mb-4">{{ __('Quick Links') }}</h4>
-                    <ul class="space-y-2.5 text-xs">
-                        <li><a href="{{ route('site.home') }}" class="hover:text-gold-300 transition">{{ __('Home') }}</a></li>
-                        <li><a href="{{ route('site.pages.about') }}" class="hover:text-gold-300 transition">{{ __('About') }}</a></li>
-                        <li><a href="{{ route('site.categories.index') }}" class="hover:text-gold-300 transition">{{ __('Categories') }}</a></li>
-                        <li><a href="{{ route('site.products.index') }}" class="hover:text-gold-300 transition">{{ __('Shop') }}</a></li>
-                        <li><a href="{{ route('site.contact') }}" class="hover:text-gold-300 transition">{{ __('Contact') }}</a></li>
+                    <h4 class="font-heading text-xs uppercase tracking-widest text-[#E5D5A5] font-semibold mb-4">{{ __('Quick Links') }}</h4>
+                    <ul class="space-y-2.5 text-xs text-white/85">
+                        <li><a href="{{ route('site.home') }}" class="hover:text-[#E5D5A5] transition">{{ __('Home') }}</a></li>
+                        <li><a href="{{ route('site.pages.about') }}" class="hover:text-[#E5D5A5] transition">{{ __('About') }}</a></li>
+                        <li><a href="{{ route('site.categories.index') }}" class="hover:text-[#E5D5A5] transition">{{ __('Categories') }}</a></li>
+                        <li><a href="{{ route('site.products.index') }}" class="hover:text-[#E5D5A5] transition">{{ __('Shop') }}</a></li>
+                        <li><a href="{{ route('site.contact') }}" class="hover:text-[#E5D5A5] transition">{{ __('Contact') }}</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 3: Customer Care & Policies -->
                 <div>
-                    <h4 class="font-heading text-xs uppercase tracking-widest text-gold-400 font-semibold mb-4">{{ __('Policies & Care') }}</h4>
-                    <ul class="space-y-2.5 text-xs">
-                        <li><a href="{{ route('site.pages.privacy') }}" class="hover:text-gold-300 transition">{{ __('Privacy Policy') }}</a></li>
-                        <li><a href="{{ route('site.pages.terms') }}" class="hover:text-gold-300 transition">{{ __('Terms and Conditions') }}</a></li>
-                        <li><a href="{{ route('site.pages.refund') }}" class="hover:text-gold-300 transition">{{ __('Refund') }}</a></li>
-                        <li><a href="{{ route('site.orders.track') }}" class="hover:text-gold-300 transition">{{ __('Order Track') }}</a></li>
-                        <li><a href="{{ route('site.pages.shipping') }}" class="hover:text-gold-300 transition">{{ __('Shipping') }}</a></li>
+                    <h4 class="font-heading text-xs uppercase tracking-widest text-[#E5D5A5] font-semibold mb-4">{{ __('Policies & Care') }}</h4>
+                    <ul class="space-y-2.5 text-xs text-white/85">
+                        <li><a href="{{ route('site.pages.privacy') }}" class="hover:text-[#E5D5A5] transition">{{ __('Privacy Policy') }}</a></li>
+                        <li><a href="{{ route('site.pages.terms') }}" class="hover:text-[#E5D5A5] transition">{{ __('Terms and Conditions') }}</a></li>
+                        <li><a href="{{ route('site.pages.refund') }}" class="hover:text-[#E5D5A5] transition">{{ __('Refund') }}</a></li>
+                        <li><a href="{{ route('site.orders.track') }}" class="hover:text-[#E5D5A5] transition">{{ __('Order Track') }}</a></li>
+                        <li><a href="{{ route('site.pages.shipping') }}" class="hover:text-[#E5D5A5] transition">{{ __('Shipping') }}</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 4: Contact Information -->
                 <div>
-                    <h4 class="font-heading text-xs uppercase tracking-widest text-gold-400 font-semibold mb-4">{{ __('Get In Touch') }}</h4>
-                    <div class="space-y-3 text-xs leading-relaxed">
-                        <p class="text-dark-muted/90">{{ app()->getLocale() === 'ta' ? (config('brand.address_ta') ?? __(config('brand.address'))) : config('brand.address') }}</p>
+                    <h4 class="font-heading text-xs uppercase tracking-widest text-[#E5D5A5] font-semibold mb-4">{{ __('Get In Touch') }}</h4>
+                    <div class="space-y-3 text-xs leading-relaxed text-white/85">
+                        <p>{{ app()->getLocale() === 'ta' ? (config('brand.address_ta') ?? __(config('brand.address'))) : config('brand.address') }}</p>
                         <p>
-                            <span class="text-gold-400 block font-medium">{{ __('Orders & Helpline:') }}</span>
-                            <a href="tel:{{ config('brand.phones.primary') }}" class="hover:text-gold-300 block">{{ config('brand.phones.primary') }}</a>
-                            <a href="tel:{{ config('brand.phones.secondary') }}" class="hover:text-gold-300 block">{{ config('brand.phones.secondary') }}</a>
+                            <span class="text-[#E5D5A5] block font-medium">{{ __('Orders & Helpline:') }}</span>
+                            <a href="tel:{{ config('brand.phones.primary') }}" class="hover:text-[#E5D5A5] block">{{ config('brand.phones.primary') }}</a>
+                            <a href="tel:{{ config('brand.phones.secondary') }}" class="hover:text-[#E5D5A5] block">{{ config('brand.phones.secondary') }}</a>
                         </p>
                         <p>
-                            <span class="text-gold-400 block font-medium">{{ __('Email:') }}</span>
-                            <a href="mailto:{{ config('brand.emails.support') }}" class="hover:text-gold-300 block">{{ config('brand.emails.support') }}</a>
+                            <span class="text-[#E5D5A5] block font-medium">{{ __('Email:') }}</span>
+                            <a href="mailto:{{ config('brand.emails.support') }}" class="hover:text-[#E5D5A5] block">{{ config('brand.emails.support') }}</a>
                         </p>
                     </div>
                 </div>
 
             </div>
+        </div>
 
-            <!-- Footer Bottom: Copyright & Notice -->
-            <div class="mt-8 flex flex-col md:flex-row items-center justify-between text-xs text-dark-muted gap-4">
-                <p>&copy; {{ date('Y') }} {{ config('brand.name') }} ({{ config('brand.trademark') }}). {{ __('All rights reserved.') }} Sree Karkuvel Agencies.</p>
+        <!-- Footer Bottom: Dark Green #103B29, Text Pure White #FFFFFF -->
+        <div class="bg-[#103B29] py-4 border-t border-white/10 mt-6">
+            <div class="w-full px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-white gap-4">
+                <p class="text-white">&copy; {{ date('Y') }} {{ config('brand.name') }} ({{ config('brand.trademark') }}). {{ __('All rights reserved.') }} Sree Karkuvel Agencies.</p>
                 <div class="flex items-center gap-4">
                     @include('site.components.language-switcher')
-                    <p class="text-[11px] text-dark-muted/60">{{ __('Crafted with precision & purity • MRP Only Storefront') }}</p>
+                    <p class="text-[11px] text-[#E5D5A5]">{{ __('Crafted with precision & purity • MRP Only Storefront') }}</p>
                 </div>
             </div>
         </div>
@@ -494,7 +507,7 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 translate-y-6 scale-75"
         @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-        class="fixed bottom-20 right-4 sm:bottom-8 sm:right-8 z-40 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/85 dark:bg-black/85 light:bg-white/90 border border-gold-500/40 hover:border-gold-300 text-gold-400 light:text-gold-700 hover:text-black dark:hover:text-black hover:bg-gold-gradient shadow-[0_4px_20px_rgba(0,0,0,0.5)] hover:shadow-[0_0_24px_rgba(200,168,88,0.45)] backdrop-blur-md transition-all duration-300 group cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold-400"
+        class="fixed bottom-20 right-4 sm:bottom-8 sm:right-8 z-40 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-[#174D35] hover:bg-[#376B48] border border-[#E5D5A5] text-white shadow-lg backdrop-blur-md transition-all duration-300 group cursor-pointer focus:outline-none"
         aria-label="{{ __('Scroll to top') }}"
         title="{{ __('Scroll to top') }}"
         style="display: none;"
@@ -504,12 +517,12 @@
         </svg>
     </button>
 
-    <!-- Mobile Fixed Bottom Navigation Bar (Native App Style) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-black/95 dark:bg-black/95 light:bg-white/95 border-t border-gold-500/25 backdrop-blur-xl px-1 sm:px-2 py-1.5 shadow-[0_-4px_24px_rgba(0,0,0,0.5)]">
+    <!-- Mobile Fixed Bottom Navigation Bar (Native App Style: White with Forest Green Icons) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5D5A5] backdrop-blur-xl px-1 sm:px-2 py-1.5 shadow-[0_-4px_24px_rgba(23,77,53,0.08)]">
         <div class="grid grid-cols-5 items-center justify-around text-center">
             
             <!-- 1. Home -->
-            <a href="{{ route('site.home') }}" class="flex flex-col items-center justify-center py-1 transition min-w-0 {{ request()->routeIs('site.home') ? 'text-gold-400 font-bold' : 'text-dark-muted hover:text-gold-300' }}">
+            <a href="{{ route('site.home') }}" class="flex flex-col items-center justify-center py-1 transition min-w-0 {{ request()->routeIs('site.home') ? 'text-[#174D35] font-bold' : 'text-[#5C6658] hover:text-[#174D35]' }}">
                 <svg class="w-5 h-5 shrink-0" fill="{{ request()->routeIs('site.home') ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                 </svg>
@@ -517,7 +530,7 @@
             </a>
 
             <!-- 2. Categories -->
-            <a href="{{ route('site.categories.index') }}" class="flex flex-col items-center justify-center py-1 transition min-w-0 {{ request()->routeIs('site.categories.*') ? 'text-gold-400 font-bold' : 'text-dark-muted hover:text-gold-300' }}">
+            <a href="{{ route('site.categories.index') }}" class="flex flex-col items-center justify-center py-1 transition min-w-0 {{ request()->routeIs('site.categories.*') ? 'text-[#174D35] font-bold' : 'text-[#5C6658] hover:text-[#174D35]' }}">
                 <svg class="w-5 h-5 shrink-0" fill="{{ request()->routeIs('site.categories.*') ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                 </svg>
@@ -525,7 +538,7 @@
             </a>
 
             <!-- 3. Shop / Catalog -->
-            <a href="{{ route('site.products.index') }}" class="flex flex-col items-center justify-center py-1 transition min-w-0 {{ request()->routeIs('site.products.*') ? 'text-gold-400 font-bold' : 'text-dark-muted hover:text-gold-300' }}">
+            <a href="{{ route('site.products.index') }}" class="flex flex-col items-center justify-center py-1 transition min-w-0 {{ request()->routeIs('site.products.*') ? 'text-[#174D35] font-bold' : 'text-[#5C6658] hover:text-[#174D35]' }}">
                 <svg class="w-5 h-5 shrink-0" fill="{{ request()->routeIs('site.products.*') ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                 </svg>
@@ -533,9 +546,9 @@
             </a>
 
             <!-- 4. Wishlist with Live Counter -->
-            <a href="{{ route('site.wishlist.index') }}" class="flex flex-col items-center justify-center py-1 transition relative min-w-0 {{ request()->routeIs('site.wishlist.*') ? 'text-red-400 font-bold' : 'text-dark-muted hover:text-red-400' }}">
+            <a href="{{ route('site.wishlist.index') }}" class="flex flex-col items-center justify-center py-1 transition relative min-w-0 {{ request()->routeIs('site.wishlist.*') ? 'text-red-600 font-bold' : 'text-[#5C6658] hover:text-red-600' }}">
                 <div class="relative inline-block shrink-0">
-                    <svg class="w-5 h-5 {{ ($wishlistCount ?? 0) > 0 ? 'text-red-400' : '' }}" fill="{{ ($wishlistCount ?? 0) > 0 || request()->routeIs('site.wishlist.*') ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 {{ ($wishlistCount ?? 0) > 0 ? 'text-red-500' : '' }}" fill="{{ ($wishlistCount ?? 0) > 0 || request()->routeIs('site.wishlist.*') ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                     </svg>
                     @if(($wishlistCount ?? 0) > 0)
@@ -548,12 +561,15 @@
             </a>
 
             <!-- 5. Cart / Bag Drawer Trigger -->
-            <button type="button" @click="cartDrawer = true" class="flex flex-col items-center justify-center py-1 transition text-dark-muted hover:text-gold-400 cursor-pointer min-w-0">
+            <button type="button" @click="cartDrawer = true; fetchCartData()" class="flex flex-col items-center justify-center py-1 transition text-[#5C6658] hover:text-[#174D35] cursor-pointer min-w-0">
                 <div class="relative inline-block shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
-                    <span class="absolute -top-1 -right-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-leaf-500 text-[9px] font-bold text-white shadow-green-glow">
+                    <span class="cart-count-badge absolute -top-1 -right-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#174D35] text-[9px] font-bold text-white transition-all"
+                          :style="cartCount > 0 ? '' : 'display: none;'"
+                          style="{{ ($cartCount ?? 0) > 0 ? '' : 'display: none;' }}"
+                          x-text="cartCount">
                         {{ $cartCount ?? 0 }}
                     </span>
                 </div>

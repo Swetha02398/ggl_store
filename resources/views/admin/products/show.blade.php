@@ -47,13 +47,16 @@
 
     <!-- Quick Stats Cards (4 Columns) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <!-- Base MRP -->
+        <!-- Base Pricing -->
         <div class="glass-card p-4 rounded-xl border border-gold-500/20">
-            <span class="text-[10px] uppercase font-mono text-dark-muted tracking-wider block">Base MRP</span>
-            <div class="mt-1 flex items-baseline gap-1">
-                <span class="text-xl font-bold font-mono gold-gradient-text">₹{{ number_format($product->mrp, 2) }}</span>
+            <span class="text-[10px] uppercase font-mono text-dark-muted tracking-wider block">Base Pricing</span>
+            <div class="mt-1 flex items-baseline gap-2">
+                <span class="text-xl font-bold font-mono gold-gradient-text">₹{{ number_format($product->display_price, 2) }}</span>
+                @if($product->effective_compare_price && $product->effective_compare_price > $product->display_price)
+                    <span class="text-xs text-red-400 line-through font-mono">₹{{ number_format($product->effective_compare_price, 2) }}</span>
+                @endif
             </div>
-            <span class="text-[10px] text-dark-muted block mt-1">Starting catalog price</span>
+            <span class="text-[10px] text-dark-muted block mt-1">Base MRP: ₹{{ number_format($product->mrp, 2) }}</span>
         </div>
 
         <!-- Total Stock -->
@@ -75,13 +78,13 @@
         </div>
 
         <!-- Variants -->
-        <div class="glass-card p-4 rounded-xl border border-gold-500/20">
-            <span class="text-[10px] uppercase font-mono text-dark-muted tracking-wider block">Variants</span>
+        <div class="glass-card p-4 rounded-xl border border-[#E5D5A5] bg-white">
+            <span class="text-[10px] uppercase font-mono text-[#5C6658] font-semibold tracking-wider block">Variants</span>
             <div class="mt-1">
-                <span class="text-xl font-bold font-mono text-white">{{ $product->variants->count() }}</span>
-                <span class="text-xs text-dark-muted ml-1">SKU pack{{ $product->variants->count() !== 1 ? 's' : '' }}</span>
+                <span class="text-xl font-bold font-mono text-[#174D35]">{{ $product->variants->count() }}</span>
+                <span class="text-xs text-[#5C6658] ml-1">SKU pack{{ $product->variants->count() !== 1 ? 's' : '' }}</span>
             </div>
-            <span class="text-[10px] text-dark-muted block mt-1">Default: {{ $product->defaultVariant?->label ?? 'Standard' }}</span>
+            <span class="text-[10px] text-[#5C6658] block mt-1">Default: {{ $product->defaultVariant?->label ?? 'Standard' }}</span>
         </div>
 
         <!-- Status & Visibility -->
@@ -135,7 +138,7 @@
                         <div class="font-semibold text-dark-text">
                             @if($product->category)
                                 @if($product->category->parent)
-                                    <span class="text-dark-muted">{{ $product->category->parent->name }} &rarr;</span>
+                                    <span class="text-dark-muted">{{ $product->category->parent->name }} →</span>
                                 @endif
                                 <span class="text-gold-400">{{ $product->category->name }}</span>
                                 @if($product->category->name_ta)
@@ -283,7 +286,8 @@
                                 <th class="p-3.5">Variant Label</th>
                                 <th class="p-3.5">Tamil Label</th>
                                 <th class="p-3.5">SKU</th>
-                                <th class="p-3.5">Price</th>
+                                <th class="p-3.5">Selling Price</th>
+                                <th class="p-3.5">MRP Price</th>
                                 <th class="p-3.5">Current Stock</th>
                                 <th class="p-3.5 text-center">Default</th>
                             </tr>
@@ -302,6 +306,13 @@
                                     </td>
                                     <td class="p-3.5 font-mono font-bold text-white">
                                         ₹{{ number_format($variant->price, 2) }}
+                                    </td>
+                                    <td class="p-3.5 font-mono text-dark-muted">
+                                        @if($variant->compare_price && $variant->compare_price > $variant->price)
+                                            <span class="text-red-400 line-through">₹{{ number_format($variant->compare_price, 2) }}</span>
+                                        @else
+                                            <span>₹{{ number_format($variant->compare_price ?: $product->mrp, 2) }}</span>
+                                        @endif
                                     </td>
                                     <td class="p-3.5 font-mono">
                                         @if($variant->stock <= 0)

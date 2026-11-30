@@ -36,6 +36,31 @@ class Coupon extends Model
         'is_active' => 'boolean',
     ];
 
+    protected $appends = [
+        'min_order_amount',
+        'max_discount_amount',
+    ];
+
+    public function getMinOrderAmountAttribute()
+    {
+        return $this->min_order_value;
+    }
+
+    public function setMinOrderAmountAttribute($value): void
+    {
+        $this->attributes['min_order_value'] = $value;
+    }
+
+    public function getMaxDiscountAmountAttribute()
+    {
+        return $this->max_discount;
+    }
+
+    public function setMaxDiscountAmountAttribute($value): void
+    {
+        $this->attributes['max_discount'] = $value;
+    }
+
     public function isValidFor(float $subtotal): array
     {
         if (!$this->is_active) {

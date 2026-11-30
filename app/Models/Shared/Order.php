@@ -24,6 +24,11 @@ class Order extends Model
         'shipping_city',
         'shipping_state',
         'shipping_pincode',
+        'billing_address_line1',
+        'billing_address_line2',
+        'billing_city',
+        'billing_state',
+        'billing_pincode',
         'subtotal',
         'discount',
         'shipping_fee',
@@ -31,6 +36,7 @@ class Order extends Model
         'coupon_code',
         'coupon_discount',
         'status', // Confirmed, Packed, Shipped, Delivered, Cancelled
+        'payment_method', // razorpay, cash
         'courier_name',
         'tracking_number',
         'tracking_url',

@@ -26,6 +26,19 @@
             padding-bottom: 20px;
             margin-bottom: 24px;
         }
+        .brand-logo-wrap {
+            display: inline-block;
+            background: #111827;
+            border-radius: 8px;
+            padding: 6px 12px;
+            margin-bottom: 8px;
+        }
+        .brand-logo {
+            height: 56px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
         .brand-title {
             font-size: 20px;
             font-weight: 800;
@@ -151,7 +164,9 @@
 
     <div class="header">
         <div>
-            <div class="brand-title">Golden Green Leaf &trade;</div>
+            <div class="brand-logo-wrap">
+                <img src="{{ asset('assets/logo/ggl-logo-dark.jpeg') }}" alt="Golden Green Leaf" class="brand-logo">
+            </div>
             <div class="brand-sub">Sree Karkuvel Agencies (Proprietor: Subha)</div>
             <div class="brand-sub">63/31, Kamarajapuram 8th Street, Pudukkottai, Tamil Nadu – 622001</div>
             <div class="brand-sub">Phone: 8089881225, 8189828844 | GSTIN: 33FWSPS1961M1ZN</div>
@@ -181,7 +196,7 @@
             <div><strong>Status:</strong> {{ $order->status }}</div>
             <div><strong>Courier:</strong> {{ $order->courier_name ?? 'Pending Assignment' }}</div>
             <div><strong>AWB / Tracking:</strong> <span class="font-mono">{{ $order->tracking_number ?? 'N/A' }}</span></div>
-            <div style="margin-top: 6px;"><strong>Payment Gateway:</strong> Razorpay (Paid Online)</div>
+            <div style="margin-top: 6px;"><strong>Payment Method:</strong> {{ ($order->payment_method === 'cash' || $order->payments()->latest()->first()?->payment_gateway === 'cash') ? 'Cash on Delivery (COD)' : 'Razorpay (Paid Online)' }}</div>
             @if($order->notes)
                 <div style="margin-top: 6px; font-style: italic; color: #4b5563;">Instructions: "{{ $order->notes }}"</div>
             @endif

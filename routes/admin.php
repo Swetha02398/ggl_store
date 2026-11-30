@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\OfferController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\PromoSectionController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SeoController;
@@ -43,11 +44,19 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
+    // Admin Profile & System Utilities
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('/clear-cache', [ProfileController::class, 'clearCache'])->name('cache.clear');
+
     // Categories CRUD
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+    Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categories.show');
     Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::post('/categories/{id}/toggle-status', [CategoryController::class, 'toggleStatus'])->name('categories.toggle-status');
 
     // Products CRUD
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
@@ -57,6 +66,7 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');
     Route::delete('/products/{productId}/images/{imageId}', [ProductController::class, 'deleteImage'])->name('products.images.delete');
     Route::post('/products/{productId}/images/{imageId}/primary', [ProductController::class, 'setPrimaryImage'])->name('products.images.primary');
 
@@ -80,10 +90,13 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     // Customers & Marketing
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('/customers/{id}', [CustomerController::class, 'show'])->name('customers.show');
+    Route::post('/customers/{id}/toggle-status', [CustomerController::class, 'toggleStatus'])->name('customers.toggle-status');
+    Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
     Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
     Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
     Route::put('/coupons/{coupon}', [CouponController::class, 'update'])->name('coupons.update');
     Route::delete('/coupons/{coupon}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+    Route::post('/coupons/{id}/toggle-status', [CouponController::class, 'toggleStatus'])->name('coupons.toggle-status');
 
     // Offers & Product Discounts CRUD
     Route::get('/offers', [OfferController::class, 'index'])->name('offers.index');
@@ -99,6 +112,7 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
     Route::post('/banners', [BannerController::class, 'store'])->name('banners.store');
     Route::put('/banners/{id}', [BannerController::class, 'update'])->name('banners.update');
     Route::delete('/banners/{id}', [BannerController::class, 'destroy'])->name('banners.destroy');
+    Route::post('/banners/{id}/toggle-status', [BannerController::class, 'toggleStatus'])->name('banners.toggle-status');
 
     // Video & GIF Ads CRUD
     Route::get('/video-ads', [VideoAdController::class, 'index'])->name('video-ads.index');
@@ -126,6 +140,8 @@ Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
 
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::post('/settings/test-sms', [SettingController::class, 'testSms'])->name('settings.test-sms');
+    Route::post('/settings/test-email', [SettingController::class, 'testEmail'])->name('settings.test-email');
 
     Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
     Route::put('/enquiries/{id}/read', [EnquiryController::class, 'markRead'])->name('enquiries.read');

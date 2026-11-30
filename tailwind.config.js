@@ -19,19 +19,48 @@ export default {
     },
     extend: {
       colors: {
+        forest: {
+          DEFAULT: '#174D35',
+          dark: '#103B29',
+          deep: '#174D35',
+          natural: '#315C36',
+          hover: '#376B48',
+          leaf: '#376B48',
+        },
+        sage: {
+          DEFAULT: '#EEF3ED',
+          light: '#EEF3ED',
+          card: '#EEF3ED',
+        },
+        ivory: {
+          DEFAULT: '#F8F7F1',
+          soft: '#F8F7F1',
+          bg: '#F8F7F1',
+        },
+        charcoal: {
+          DEFAULT: '#292D27',
+          title: '#292D27',
+          text: '#292D27',
+        },
         gold: {
+          DEFAULT: '#C5A04A',
           300: 'rgb(var(--color-gold-300-rgb) / <alpha-value>)',
           400: 'rgb(var(--color-gold-400-rgb) / <alpha-value>)',
           500: 'rgb(var(--color-gold-500-rgb) / <alpha-value>)',
           700: 'rgb(var(--color-gold-700-rgb) / <alpha-value>)',
           900: 'rgb(var(--color-gold-900-rgb) / <alpha-value>)',
+          border: '#E5D5A5',
+          card: '#E5D5A5',
+          accent: '#C5A04A',
+          badge: '#D5A52B',
+          price: '#B28A36',
         },
         leaf: {
           300: '#A4C639',
           400: '#8AB45B',
-          500: '#639C38',
-          600: '#3C861E',
-          800: '#1F5E2E',
+          500: '#376B48',
+          600: '#315C36',
+          800: '#174D35',
         },
         'surface-elevated': '#0B0B0B',
         surface: {

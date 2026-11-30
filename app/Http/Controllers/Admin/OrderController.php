@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Shared\Order;
 use App\Models\Shared\OrderStatusHistory;
+use App\Services\Shared\SmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -99,6 +100,18 @@ class OrderController extends Controller
             'status' => $validated['status'],
             'comment' => $validated['comment'] ?? "Status updated from {$oldStatus} to {$validated['status']} by admin.",
         ]);
+
+        // Send Order Status SMS (S.No 21)
+        try {
+            $smsService = app(SmsService::class);
+            if ($validated['status'] === 'Shipped') {
+                $smsService->sendOrderShipped($order, $order->tracking_number, $order->courier_name);
+            } elseif ($validated['status'] === 'Delivered') {
+                $smsService->sendOrderDelivered($order);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning("Status update SMS failed for order {$order->order_number}: " . $e->getMessage());
+        }
 
         return back()->with('success', "Order #{$order->order_number} status updated to {$validated['status']}.");
     }

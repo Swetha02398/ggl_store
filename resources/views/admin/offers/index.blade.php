@@ -105,65 +105,71 @@
     </div>
 
     <!-- Filter Bar -->
-    <div class="glass-card p-4 rounded-xl border border-gold-500/10">
-        <form method="GET" action="{{ route('admin.offers.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search offer title, product name or SKU..." class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text placeholder-dark-muted/60 focus:border-gold-400 focus:outline-none">
+    <div class="glass-card p-4 rounded-xl border border-gold-500/20">
+        <form method="GET" action="{{ route('admin.offers.index') }}" class="admin-filter-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="sm:col-span-2 lg:col-span-3 relative">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search offer title, product name or SKU..." 
+                       class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">
+                <svg class="w-4 h-4 absolute left-3 top-2.5 text-[#8F998A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
             <div>
-                <select name="type" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                <select name="type" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Discount Types</option>
                     <option value="percentage" {{ request('type') == 'percentage' ? 'selected' : '' }}>Percentage (%)</option>
                     <option value="fixed" {{ request('type') == 'fixed' ? 'selected' : '' }}>Flat Amount (₹)</option>
                 </select>
             </div>
             <div>
-                <select name="status" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                <select name="status" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Statuses</option>
                     <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active Only</option>
                     <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive / Paused</option>
                 </select>
             </div>
-            <div class="flex items-center gap-2">
-                <button type="submit" class="w-full btn-gold px-3 py-1.5 text-xs font-semibold rounded-lg text-center cursor-pointer">Filter</button>
-                @if(request()->hasAny(['search', 'type', 'status']))
-                    <a href="{{ route('admin.offers.index') }}" class="px-3 py-1.5 text-xs text-dark-muted hover:text-dark-text border border-gold-500/20 rounded-lg text-center">Clear</a>
-                @endif
+            <div class="admin-filter-actions flex items-center gap-2">
+                <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition cursor-pointer">Filter</button>
+                <a href="{{ route('admin.offers.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
             </div>
         </form>
     </div>
 
-    <!-- Offers Table -->
-    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+    <!-- Offers Table Container -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden" id="admin-table-container">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-surface-elevated/80 border-b border-gold-500/20 text-dark-muted uppercase font-mono text-[10px] tracking-wider">
+            <table class="admin-table">
+                <thead>
                     <tr>
-                        <th class="p-3.5">Product</th>
-                        <th class="p-3.5">Offer Title & Badge</th>
-                        <th class="p-3.5">Discount Type</th>
-                        <th class="p-3.5">Original → Offer Price</th>
-                        <th class="p-3.5">Validity</th>
-                        <th class="p-3.5 text-center">Status</th>
-                        <th class="p-3.5 text-right">Actions</th>
+                        <th class="w-16 text-center">S.No</th>
+                        <th>Product</th>
+                        <th>Offer Title &amp; Badge</th>
+                        <th>Discount Type</th>
+                        <th>Original → Offer Price</th>
+                        <th>Validity</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gold-500/10">
+                <tbody>
                     @forelse($offers as $offer)
                         @php
                             $prod = $offer->product;
                             $calc = $offer->computeDiscount((float) ($offer->original_price ?? $prod?->display_price ?? 0));
                         @endphp
-                        <tr class="hover:bg-surface-elevated/40 transition">
+                        <tr>
+                            <td class="text-center font-mono text-xs text-[#9A6B15] font-bold">
+                                {{ ($offers->currentPage() - 1) * $offers->perPage() + $loop->iteration }}
+                            </td>
                             <!-- Product -->
-                            <td class="p-3.5">
+                            <td>
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $prod?->image_url ?? asset('images/products/placeholder.svg') }}" 
                                          alt="{{ $prod?->name }}" 
-                                         class="w-12 h-12 rounded-lg object-cover border border-gold-500/20 bg-dark-bg/60 shrink-0">
+                                         class="w-12 h-12 rounded-lg object-cover border border-[#E5D5A5] bg-white shrink-0 shadow-sm">
                                     <div>
-                                        <div class="font-bold text-dark-text hover:text-gold-300 transition">{{ $prod?->name ?? 'Deleted Product' }}</div>
-                                        <div class="text-[11px] text-dark-muted font-mono flex items-center gap-2 mt-0.5">
+                                        <a href="{{ route('admin.products.show', $offer->product_id) }}" class="font-bold text-[#174D35] hover:text-[#376B48] transition text-sm" title="View Product Details">
+                                            {{ $prod?->name ?? 'Deleted Product' }}
+                                        </a>
+                                        <div class="text-[11px] text-[#5C6658] font-mono flex items-center gap-2 mt-0.5">
                                             <span>SKU: {{ $prod?->sku ?? 'N/A' }}</span>
                                             <span>•</span>
                                             <span>{{ $prod?->category?->name ?? 'General' }}</span>
@@ -175,14 +181,14 @@
                             <!-- Title & Badge -->
                             <td class="p-3.5">
                                 <div>
-                                    <div class="font-semibold text-gold-300 flex items-center gap-2">
+                                    <div class="font-semibold text-[#174D35] flex items-center gap-2 text-sm">
                                         <span>{{ $offer->title }}</span>
                                     </div>
                                     @if($offer->title_ta)
-                                        <div class="text-[11px] text-dark-muted font-tamil">{{ $offer->title_ta }}</div>
+                                        <div class="text-[11px] text-[#5C6658] font-tamil">{{ $offer->title_ta }}</div>
                                     @endif
                                     @if($offer->badge_text)
-                                        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider">
+                                        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#FAF4E5] text-[#8A641A] border border-[#E5D5A5] text-[10px] font-bold uppercase tracking-wider">
                                             {{ $offer->badge_text }}
                                         </span>
                                     @endif
@@ -193,15 +199,15 @@
                             <td class="p-3.5">
                                 <div class="space-y-1">
                                     @if($offer->type === 'percentage')
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-green-500/15 text-green-400 border border-green-500/30">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#EEF3ED] text-[#174D35] border border-[#A4D678]">
                                             <span>{{ (int) round($offer->discount_value) }}% OFF</span>
                                         </span>
-                                        <div class="text-[10px] text-dark-muted">Percentage cut</div>
+                                        <div class="text-[10px] text-[#5C6658]">Percentage cut</div>
                                     @else
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE]">
                                             <span>₹{{ number_format($offer->discount_value, 2) }} FLAT OFF</span>
                                         </span>
-                                        <div class="text-[10px] text-dark-muted">Fixed amount cut</div>
+                                        <div class="text-[10px] text-[#5C6658]">Fixed amount cut</div>
                                     @endif
                                 </div>
                             </td>
@@ -209,11 +215,11 @@
                             <!-- Price Calculation -->
                             <td class="p-3.5">
                                 <div>
-                                    <div class="flex items-baseline gap-2">
-                                        <span class="line-through text-dark-muted text-xs">₹{{ number_format($offer->original_price, 2) }}</span>
-                                        <span class="font-bold text-sm text-gold-300">₹{{ number_format($offer->offer_price, 2) }}</span>
+                                    <div class="flex items-baseline gap-2 font-mono">
+                                        <span class="line-through text-[#5C6658] text-xs">₹{{ number_format($offer->original_price, 2) }}</span>
+                                        <span class="font-bold text-sm text-[#174D35]">₹{{ number_format($offer->offer_price, 2) }}</span>
                                     </div>
-                                    <div class="text-[11px] text-emerald-400 font-medium mt-0.5">
+                                    <div class="text-[11px] text-[#174D35] font-semibold mt-0.5">
                                         Save ₹{{ number_format($offer->calculated_discount, 2) }} ({{ $calc['discount_percent'] }}% saved)
                                     </div>
                                 </div>
@@ -221,29 +227,29 @@
 
                             <!-- Validity -->
                             <td class="p-3.5">
-                                <div class="text-[11px] space-y-0.5 text-dark-muted font-mono">
+                                <div class="text-[11px] space-y-0.5 text-[#5C6658] font-mono">
                                     @if($offer->starts_at)
-                                        <div>From: <span class="text-dark-text">{{ $offer->starts_at->format('d M Y') }}</span></div>
+                                        <div>From: <span class="text-[#292D27] font-semibold">{{ $offer->starts_at->format('d M Y') }}</span></div>
                                     @endif
                                     @if($offer->expires_at)
-                                        <div>Till: <span class="{{ $offer->expires_at->isPast() ? 'text-red-400 font-bold' : 'text-dark-text' }}">{{ $offer->expires_at->format('d M Y') }}</span></div>
+                                        <div>Till: <span class="{{ $offer->expires_at->isPast() ? 'text-red-600 font-bold' : 'text-[#292D27] font-semibold' }}">{{ $offer->expires_at->format('d M Y') }}</span></div>
                                         @if($offer->expires_at->isPast())
-                                            <span class="inline-block px-1.5 py-0.2 rounded text-[9px] bg-red-500/20 text-red-400">Expired</span>
+                                            <span class="inline-block px-1.5 py-0.2 rounded text-[9px] bg-red-100 text-red-700 border border-red-300">Expired</span>
                                         @endif
                                     @else
-                                        <span class="text-green-400 text-[10px]">No Expiration</span>
+                                        <span class="text-[#174D35] font-semibold text-[10px]">No Expiration</span>
                                     @endif
                                 </div>
                             </td>
 
                             <!-- Status -->
                             <td class="p-3.5 text-center">
-                                <form method="POST" action="{{ route('admin.offers.toggle-status', $offer->id) }}">
-                                    @csrf
-                                    <button type="submit" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider cursor-pointer transition {{ $offer->is_active ? 'bg-green-500/15 text-green-400 border border-green-500/30 hover:bg-green-500/25' : 'bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25' }}">
-                                        {{ $offer->is_active ? 'Active' : 'Paused' }}
-                                    </button>
-                                </form>
+                                <button type="button" 
+                                        data-toggle-status="{{ route('admin.offers.toggle-status', $offer->id) }}"
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition {{ $offer->is_active ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25' : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' }}"
+                                        title="Click to toggle status">
+                                    {{ $offer->is_active ? 'Active' : 'Inactive' }}
+                                </button>
                             </td>
 
                             <!-- Actions -->
@@ -264,7 +270,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="p-8 text-center text-dark-muted">
+                            <td colspan="8" class="p-8 text-center text-dark-muted">
                                 <div class="w-12 h-12 mx-auto rounded-full bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-400 mb-3">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </div>
@@ -376,21 +382,21 @@
                     </div>
                     <template x-if="newOffer.product_id && newOffer.discount_value > 0">
                         <div x-data="{ calc: calcDiscount(newOffer.product_id, newOffer.type, newOffer.discount_value) }" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
-                                <div class="text-[10px] text-dark-muted uppercase">Original Price</div>
-                                <div class="text-sm font-bold text-white line-through" x-text="`₹${calc.original}`"></div>
+                            <div class="p-2 rounded-lg bg-[#F8F7F1] border border-[#E5D5A5]">
+                                <div class="text-[10px] text-[#5C6658] uppercase font-semibold">Original Price</div>
+                                <div class="text-sm font-bold text-[#5C6658] line-through font-mono" x-text="`₹${calc.original}`"></div>
                             </div>
-                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
-                                <div class="text-[10px] text-dark-muted uppercase">Discount Cut</div>
-                                <div class="text-sm font-bold text-red-400" x-text="`- ₹${calc.discount}`"></div>
+                            <div class="p-2 rounded-lg bg-red-50 border border-red-200">
+                                <div class="text-[10px] text-red-700 uppercase font-semibold">Discount Cut</div>
+                                <div class="text-sm font-bold text-red-600 font-mono" x-text="`- ₹${calc.discount}`"></div>
                             </div>
-                            <div class="p-2 rounded-lg bg-amber-500/20 border border-amber-500/40">
-                                <div class="text-[10px] text-amber-300 font-bold uppercase">Customer Pays</div>
-                                <div class="text-base font-extrabold text-amber-300" x-text="`₹${calc.offer}`"></div>
+                            <div class="p-2 rounded-lg bg-[#FAF4E5] border border-[#E5D5A5]">
+                                <div class="text-[10px] text-[#8A641A] font-bold uppercase">Customer Pays</div>
+                                <div class="text-base font-extrabold text-[#174D35] font-mono" x-text="`₹${calc.offer}`"></div>
                             </div>
-                            <div class="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30">
-                                <div class="text-[10px] text-emerald-300 font-bold uppercase">Customer Saves</div>
-                                <div class="text-sm font-bold text-emerald-400" x-text="`${calc.percent}% OFF`"></div>
+                            <div class="p-2 rounded-lg bg-[#EEF3ED] border border-[#A4D678]">
+                                <div class="text-[10px] text-[#174D35] font-bold uppercase">Customer Saves</div>
+                                <div class="text-sm font-bold text-[#174D35] font-mono" x-text="`${calc.percent}% OFF`"></div>
                             </div>
                         </div>
                     </template>
@@ -539,21 +545,21 @@
                     </div>
                     <template x-if="activeOffer.product_id && activeOffer.discount_value > 0">
                         <div x-data="{ calc: calcDiscount(activeOffer.product_id, activeOffer.type, activeOffer.discount_value) }" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
-                                <div class="text-[10px] text-dark-muted uppercase">Original Price</div>
-                                <div class="text-sm font-bold text-white line-through" x-text="`₹${calc.original}`"></div>
+                            <div class="p-2 rounded-lg bg-[#F8F7F1] border border-[#E5D5A5]">
+                                <div class="text-[10px] text-[#5C6658] uppercase font-semibold">Original Price</div>
+                                <div class="text-sm font-bold text-[#5C6658] line-through font-mono" x-text="`₹${calc.original}`"></div>
                             </div>
-                            <div class="p-2 rounded-lg bg-black/40 border border-white/5">
-                                <div class="text-[10px] text-dark-muted uppercase">Discount Cut</div>
-                                <div class="text-sm font-bold text-red-400" x-text="`- ₹${calc.discount}`"></div>
+                            <div class="p-2 rounded-lg bg-red-50 border border-red-200">
+                                <div class="text-[10px] text-red-700 uppercase font-semibold">Discount Cut</div>
+                                <div class="text-sm font-bold text-red-600 font-mono" x-text="`- ₹${calc.discount}`"></div>
                             </div>
-                            <div class="p-2 rounded-lg bg-amber-500/20 border border-amber-500/40">
-                                <div class="text-[10px] text-amber-300 font-bold uppercase">Customer Pays</div>
-                                <div class="text-base font-extrabold text-amber-300" x-text="`₹${calc.offer}`"></div>
+                            <div class="p-2 rounded-lg bg-[#FAF4E5] border border-[#E5D5A5]">
+                                <div class="text-[10px] text-[#8A641A] font-bold uppercase">Customer Pays</div>
+                                <div class="text-base font-extrabold text-[#174D35] font-mono" x-text="`₹${calc.offer}`"></div>
                             </div>
-                            <div class="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30">
-                                <div class="text-[10px] text-emerald-300 font-bold uppercase">Customer Saves</div>
-                                <div class="text-sm font-bold text-emerald-400" x-text="`${calc.percent}% OFF`"></div>
+                            <div class="p-2 rounded-lg bg-[#EEF3ED] border border-[#A4D678]">
+                                <div class="text-[10px] text-[#174D35] font-bold uppercase">Customer Saves</div>
+                                <div class="text-sm font-bold text-[#174D35] font-mono" x-text="`${calc.percent}% OFF`"></div>
                             </div>
                         </div>
                     </template>

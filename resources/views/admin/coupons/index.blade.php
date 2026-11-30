@@ -21,8 +21,8 @@
             code: coupon.code,
             type: coupon.type,
             value: coupon.value,
-            min_order_amount: coupon.min_order_amount || '',
-            max_discount_amount: coupon.max_discount_amount || '',
+            min_order_amount: (coupon.min_order_amount !== undefined && coupon.min_order_amount !== null && coupon.min_order_amount !== '') ? coupon.min_order_amount : (coupon.min_order_value || ''),
+            max_discount_amount: (coupon.max_discount_amount !== undefined && coupon.max_discount_amount !== null && coupon.max_discount_amount !== '') ? coupon.max_discount_amount : (coupon.max_discount || ''),
             usage_limit: coupon.usage_limit || '',
             expires_at: coupon.expires_at ? coupon.expires_at.split('T')[0] : '',
             is_active: coupon.is_active ? 1 : 0
@@ -49,105 +49,113 @@
     </div>
 
     <!-- Filter Bar -->
-    <div class="glass-card p-4 rounded-xl border border-gold-500/10">
-        <form method="GET" action="{{ route('admin.coupons.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search code (e.g. FESTIVE20)..." class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text placeholder-dark-muted/60 focus:border-gold-400 focus:outline-none">
+    <div class="glass-card p-4 rounded-xl border border-gold-500/20">
+        <form method="GET" action="{{ route('admin.coupons.index') }}" class="admin-filter-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="sm:col-span-2 lg:col-span-3 relative">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search code (e.g. FESTIVE20)..." 
+                       class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">
+                <svg class="w-4 h-4 absolute left-3 top-2.5 text-[#8F998A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
             <div>
-                <select name="type" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                <select name="type" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Types</option>
                     <option value="percentage" {{ request('type') == 'percentage' ? 'selected' : '' }}>Percentage (%)</option>
                     <option value="flat" {{ request('type') == 'flat' ? 'selected' : '' }}>Flat Amount (₹)</option>
                 </select>
             </div>
             <div>
-                <select name="status" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                <select name="status" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Statuses</option>
                     <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active Only</option>
                     <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive Only</option>
                 </select>
             </div>
-            <div class="flex items-center gap-2">
-                <button type="submit" class="w-full btn-gold px-3 py-1.5 text-xs font-semibold rounded-lg text-center">Filter</button>
-                @if(request()->hasAny(['search', 'type', 'status']))
-                    <a href="{{ route('admin.coupons.index') }}" class="px-3 py-1.5 text-xs text-dark-muted hover:text-dark-text border border-gold-500/20 rounded-lg text-center">Clear</a>
-                @endif
+            <div class="admin-filter-actions flex items-center gap-2">
+                <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">Filter</button>
+                <a href="{{ route('admin.coupons.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
             </div>
         </form>
     </div>
 
-    <!-- Coupons Table -->
-    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+    <!-- Coupons Table Container -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden" id="admin-table-container">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-surface-elevated/80 border-b border-gold-500/20 text-dark-muted uppercase font-mono text-[10px] tracking-wider">
+            <table class="admin-table">
+                <thead>
                     <tr>
-                        <th class="p-3.5">Code</th>
-                        <th class="p-3.5">Discount</th>
-                        <th class="p-3.5">Min Order</th>
-                        <th class="p-3.5">Usage / Limit</th>
-                        <th class="p-3.5">Expiry Date</th>
-                        <th class="p-3.5 text-center">Status</th>
-                        <th class="p-3.5 text-right">Actions</th>
+                        <th class="w-16 text-center">S.No</th>
+                        <th>Code</th>
+                        <th>Discount</th>
+                        <th>Min Order</th>
+                        <th>Usage / Limit</th>
+                        <th>Expiry Date</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gold-500/10">
+                <tbody>
                     @forelse($coupons as $coupon)
-                        <tr class="hover:bg-surface-elevated/40 transition">
-                            <td class="p-3.5">
+                        <tr>
+                            <td class="text-center font-mono text-xs text-[#9A6B15] font-bold">
+                                {{ ($coupons->currentPage() - 1) * $coupons->perPage() + $loop->iteration }}
+                            </td>
+                            <td>
                                 <div class="flex items-center gap-2">
-                                    <span class="font-mono font-bold text-gold-400 bg-gold-500/10 border border-gold-500/30 px-2 py-0.5 rounded text-xs tracking-wider">{{ $coupon->code }}</span>
+                                    <span class="font-mono font-bold text-[#174D35] bg-[#EEF3ED] border border-[#A4D678] px-2.5 py-0.5 rounded text-xs tracking-wider">{{ $coupon->code }}</span>
                                 </div>
                             </td>
-                            <td class="p-3.5">
-                                <span class="font-medium text-dark-text">
+                            <td>
+                                <span class="font-medium text-[#174D35] text-xs font-semibold">
                                     @if($coupon->type === 'percentage')
                                         {{ $coupon->value }}% Off
-                                        @if($coupon->max_discount_amount)
-                                            <span class="text-[10px] text-dark-muted block">(up to ₹{{ number_format($coupon->max_discount_amount, 2) }})</span>
+                                        @if($coupon->max_discount ?? $coupon->max_discount_amount)
+                                            <span class="text-[10px] text-[#5C6658] block">(up to ₹{{ number_format($coupon->max_discount ?? $coupon->max_discount_amount, 2) }})</span>
                                         @endif
                                     @else
                                         ₹{{ number_format($coupon->value, 2) }} Flat Off
                                     @endif
                                 </span>
                             </td>
-                            <td class="p-3.5 text-dark-muted">
-                                {{ $coupon->min_order_amount ? '₹' . number_format($coupon->min_order_amount, 2) : 'No minimum' }}
+                            <td>
+                                @php
+                                    $minOrderVal = $coupon->min_order_value ?? $coupon->min_order_amount;
+                                @endphp
+                                <span class="text-xs text-[#5C6658]">{{ ($minOrderVal > 0) ? '₹' . number_format($minOrderVal, 2) : 'No minimum' }}</span>
                             </td>
-                            <td class="p-3.5 text-dark-muted">
-                                <span class="font-semibold text-dark-text">{{ $coupon->used_count }}</span>
-                                <span class="text-[10px]">/ {{ $coupon->usage_limit ?? '∞' }}</span>
+                            <td>
+                                <span class="font-semibold text-[#174D35] text-xs">{{ $coupon->used_count }}</span>
+                                <span class="text-[10px] text-[#5C6658]">/ {{ $coupon->usage_limit ?? '∞' }}</span>
                             </td>
-                            <td class="p-3.5 text-dark-muted">
+                            <td>
                                 @if($coupon->expires_at)
-                                    <span class="{{ $coupon->expires_at->isPast() ? 'text-red-400 font-medium' : '' }}">
+                                    <span class="{{ $coupon->expires_at->isPast() ? 'text-red-400 font-medium' : 'text-xs text-dark-muted' }}">
                                         {{ $coupon->expires_at->format('d M Y') }}
                                         @if($coupon->expires_at->isPast())
                                             (Expired)
                                         @endif
                                     </span>
                                 @else
-                                    <span class="text-green-400">Never Expires</span>
+                                    <span class="text-green-400 text-xs">Never Expires</span>
                                 @endif
                             </td>
-                            <td class="p-3.5 text-center">
-                                @if($coupon->is_active && (!$coupon->expires_at || !$coupon->expires_at->isPast()))
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-500/10 text-green-400 border border-green-500/30">Active</span>
-                                @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-red-400 border border-red-500/30">Inactive</span>
-                                @endif
+                            <td class="text-center">
+                                <button type="button" 
+                                        data-toggle-status="{{ route('admin.coupons.toggle-status', $coupon->id) }}"
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition {{ $coupon->is_active ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25' : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' }}"
+                                        title="Click to toggle status">
+                                    {{ $coupon->is_active ? 'Active' : 'Inactive' }}
+                                </button>
                             </td>
-                            <td class="p-3.5 text-right">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button @click="openEdit({{ json_encode($coupon) }})" class="p-1.5 rounded-lg border border-gold-500/20 text-gold-400 hover:bg-gold-500/10 transition" title="Edit Coupon">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            <td class="text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <button @click="openEdit({{ json_encode($coupon) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit Coupon">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
                                     <form action="{{ route('admin.coupons.destroy', $coupon->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete coupon {{ $coupon->code }}?');" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 transition" title="Delete">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        <button type="submit" class="p-1.5 rounded text-red-400 hover:text-red-300 hover:bg-red-500/10 transition" title="Delete">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
                                     </form>
                                 </div>
@@ -155,7 +163,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="p-8 text-center text-dark-muted">
+                            <td colspan="8" class="p-8 text-center text-dark-muted text-xs">
                                 No coupons found. Click "Create New Coupon" to add one.
                             </td>
                         </tr>

@@ -23,9 +23,52 @@ class CustomerController extends Controller
             });
         }
 
+        if ($request->filled('status')) {
+            if ($request->status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($request->status === 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+
         $customers = $query->latest()->paginate(10)->withQueryString();
 
         return view('admin.customers.index', compact('customers'));
+    }
+
+    public function toggleStatus(int $id, Request $request)
+    {
+        $customer = User::findOrFail($id);
+        $customer->is_active = !$customer->is_active;
+        $customer->save();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'is_active' => $customer->is_active,
+                'status' => $customer->is_active ? 'active' : 'inactive',
+                'label' => $customer->is_active ? 'Active' : 'Inactive',
+                'message' => "Customer {$customer->name} status set to " . ($customer->is_active ? 'Active' : 'Inactive') . "."
+            ]);
+        }
+
+        return back()->with('success', "Customer {$customer->name} is now " . ($customer->is_active ? 'Active' : 'Inactive') . ".");
+    }
+
+    public function destroy(int $id, Request $request)
+    {
+        $customer = User::findOrFail($id);
+        $name = $customer->name;
+        $customer->delete();
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "Customer \"{$name}\" has been deleted successfully.",
+            ]);
+        }
+
+        return redirect()->route('admin.customers.index')->with('success', "Customer \"{$name}\" has been deleted successfully.");
     }
 
     public function show($id): View

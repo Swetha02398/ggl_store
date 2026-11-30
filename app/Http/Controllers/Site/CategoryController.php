@@ -13,19 +13,24 @@ class CategoryController extends Controller
     {
         $type = $request->input('type', 'all');
 
-        $query = Category::where('is_active', true)
-            ->with(['parent', 'children' => fn ($q) => $q->where('is_active', true)])
-            ->withCount(['products' => fn ($q) => $q->where('status', 'active')]);
+        $query = Category::select('categories.*')
+            ->where('categories.is_active', true)
+            ->with(['parent', 'children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order', 'asc')->orderBy('name', 'asc')])
+            ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
+            ->leftJoin('categories as p', 'categories.parent_id', '=', 'p.id');
 
         if ($type === 'main') {
-            $query->whereNull('parent_id');
+            $query->whereNull('categories.parent_id')
+                ->orderBy('categories.sort_order', 'asc')
+                ->orderBy('categories.name', 'asc');
         } elseif ($type === 'sub') {
-            $query->whereNotNull('parent_id');
+            $query->whereNotNull('categories.parent_id')
+                ->orderByRaw('COALESCE(p.sort_order, 0) ASC, categories.sort_order ASC, categories.name ASC');
+        } else {
+            $query->orderByRaw('COALESCE(p.sort_order, categories.sort_order) ASC, COALESCE(p.id, categories.id) ASC, categories.parent_id IS NOT NULL ASC, categories.sort_order ASC, categories.name ASC');
         }
 
-        $categories = $query->orderByRaw('parent_id IS NOT NULL ASC, sort_order ASC, name ASC')
-            ->paginate(12)
-            ->withQueryString();
+        $categories = $query->paginate(12)->withQueryString();
 
         $totalCount = Category::where('is_active', true)->count();
         $mainCount = Category::where('is_active', true)->whereNull('parent_id')->count();

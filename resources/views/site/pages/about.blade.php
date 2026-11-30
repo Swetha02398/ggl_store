@@ -7,13 +7,13 @@
     <div class="glass-card p-8 sm:p-12 rounded-3xl border border-gold-500/25 shadow-gold-sm space-y-6">
         
         <div class="flex items-center gap-2">
-            <span class="w-6 h-0.5 bg-gold-400"></span>
-            <span class="text-xs uppercase tracking-widest font-mono text-gold-400 font-bold">{{ __('Heritage & Purity') }}</span>
+            <span class="w-6 h-0.5 bg-[#174D35]"></span>
+            <span class="text-xs uppercase tracking-widest font-mono text-[#174D35] font-bold">{{ __('Heritage & Purity') }}</span>
         </div>
 
-        <h1 class="font-heading text-3xl sm:text-4xl font-bold gold-gradient-text">{{ $page->display_title ?? __('About Golden Green Leaf') }}</h1>
+        <h1 class="font-heading text-3xl sm:text-4xl font-bold text-[#174D35]">{{ $page->display_title ?? __('About Golden Green Leaf') }}</h1>
 
-        <div class="prose prose-invert max-w-none text-dark-text text-xs sm:text-sm leading-relaxed space-y-4">
+        <div class="prose max-w-none text-[#292D27] prose-headings:text-[#174D35] prose-headings:font-heading prose-headings:font-bold prose-p:text-[#292D27] prose-strong:text-[#174D35] prose-li:text-[#292D27] text-xs sm:text-sm leading-relaxed space-y-4">
             @if($page && ($page->display_content || $page->content))
                 {!! $page->display_content ?: $page->content !!}
             @else

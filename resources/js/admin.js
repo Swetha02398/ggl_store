@@ -19,7 +19,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Live Search and Filter Engine for Admin Panel
     initAdminLiveFilter();
+
+    // Inline Status Toggle for Admin Tables
+    initAdminStatusToggle();
 });
+
+function initAdminStatusToggle() {
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-toggle-status]');
+        if (!btn) return;
+
+        e.preventDefault();
+        const url = btn.getAttribute('data-toggle-status');
+        if (!url || btn.disabled) return;
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        btn.disabled = true;
+        const originalOpacity = btn.style.opacity;
+        btn.style.opacity = '0.5';
+
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken || ''
+                }
+            });
+
+            if (!res.ok) {
+                throw new Error('Failed to toggle status');
+            }
+
+            const data = await res.json();
+            const isActive = (data.status === 'active' || data.status === 'published' || data.is_active === true || data.is_active === 1 || data.is_active === '1');
+
+            // Update badge appearance
+            btn.className = `inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition ${
+                isActive
+                    ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25'
+                    : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25'
+            }`;
+            btn.textContent = isActive ? 'Active' : 'Inactive';
+
+            if (typeof window.showToast === 'function') {
+                window.showToast(data.message || 'Status updated successfully', 'success');
+            }
+        } catch (err) {
+            console.error('Status toggle failed:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Failed to update status', 'error');
+            }
+        } finally {
+            btn.disabled = false;
+            btn.style.opacity = originalOpacity || '1';
+        }
+    });
+}
 
 function initAdminLiveFilter() {
     let debounceTimer = null;

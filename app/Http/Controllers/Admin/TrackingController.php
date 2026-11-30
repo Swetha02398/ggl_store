@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Shared\Order;
 use App\Models\Shared\OrderStatusHistory;
+use App\Services\Shared\SmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,6 +45,15 @@ class TrackingController extends Controller
             'status' => $order->status,
             'comment' => $comment,
         ]);
+
+        // Send Shipped SMS if marked as shipped
+        if ($order->status === 'Shipped') {
+            try {
+                app(SmsService::class)->sendOrderShipped($order, $order->tracking_number, $order->courier_name);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning("Tracking update SMS failed: " . $e->getMessage());
+            }
+        }
 
         return back()->with('success', "Shipment details updated successfully for Order #{$order->order_number}.");
     }

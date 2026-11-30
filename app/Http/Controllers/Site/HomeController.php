@@ -33,9 +33,11 @@ class HomeController extends Controller
         $categories = Cache::remember('storefront_categories_showcase', 3600, function () {
             return Category::where('is_active', true)
                 ->whereNull('parent_id')
-                ->with(['children' => fn ($q) => $q->where('is_active', true)])
+                ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order', 'asc')->orderBy('name', 'asc')])
                 ->withCount('products')
                 ->orderBy('sort_order', 'asc')
+                ->orderBy('name', 'asc')
+                ->take(10)
                 ->get();
         });
 

@@ -90,7 +90,7 @@
                                     {{ $prod->category?->name ?? __('Natural') }}
                                 </span>
 
-                                <h3 class="font-heading text-sm font-bold text-white mt-1 group-hover:text-gold-300 transition line-clamp-2">
+                                <h3 class="font-heading text-sm font-bold text-[#174D35] mt-1 group-hover:text-[#9A6B15] transition line-clamp-2">
                                     <a href="{{ route('site.product.show', $prod->slug) }}">
                                         {{ $prod->name }}
                                     </a>

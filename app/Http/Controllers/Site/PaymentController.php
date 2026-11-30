@@ -67,6 +67,15 @@ class PaymentController extends Controller
             // Send Confirmation SMS safely
             $this->smsService->sendOrderConfirmation($order);
 
+            // Send Admin & Customer Email Notifications (S.No 22)
+            try {
+                $orderNotif = app(\App\Services\Shared\OrderNotificationService::class);
+                $orderNotif->sendAdminOrderAlert($order);
+                $orderNotif->sendCustomerOrderConfirmation($order);
+            } catch (\Throwable $e) {
+                Log::warning("Order email notifications failed for order {$orderNumber}: " . $e->getMessage());
+            }
+
             $thankYouUrl = route('site.checkout.thankyou', $order->order_number);
 
             if ($request->wantsJson() || $request->ajax()) {

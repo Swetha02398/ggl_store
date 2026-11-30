@@ -12,7 +12,7 @@
     $weightLabel = $defaultVariant ? ($defaultVariant->display_label ?? $defaultVariant->label) : null;
 @endphp
 
-<article class="compact-grid-card group relative flex flex-col justify-between p-2 sm:p-2.5 rounded-xl bg-[#191810] border border-[#D6A832]/15 hover:border-[#D6A832]/50 transition-all duration-200"
+<article class="compact-grid-card group relative flex flex-col justify-between p-2 sm:p-2.5 rounded-xl bg-white border border-[#E5D5A5] hover:border-[#C5A04A] transition-all duration-200 shadow-sm hover:shadow-md"
          x-data="{
              adding: false,
              async addToCart(id) {
@@ -42,7 +42,7 @@
 
     <!-- Top: Square Product Image -->
     <a href="{{ $productUrl }}"
-       class="relative w-full aspect-square rounded-lg overflow-hidden bg-black/50 border border-white/5 block mb-2"
+       class="relative w-full aspect-square rounded-lg overflow-hidden bg-[#EEF3ED] border border-[#E5D5A5]/60 block mb-2"
        title="{{ $product->display_name }}">
         <img src="{{ $imageUrl }}"
              alt="{{ $product->display_name }}"
@@ -60,7 +60,7 @@
 
     <!-- Middle: Product Name & Price -->
     <div class="flex-1 flex flex-col justify-between min-w-0 mb-2">
-        <h4 class="font-heading font-medium text-[11px] sm:text-xs text-[#F5F5F5] group-hover:text-[#F2C94C] transition-colors line-clamp-2 leading-tight min-h-[2rem]"
+        <h4 class="font-heading font-medium text-[11px] sm:text-xs text-[#292D27] group-hover:text-[#174D35] transition-colors line-clamp-2 leading-tight min-h-[2rem]"
             title="{{ $product->display_name }}">
             <a href="{{ $productUrl }}">
                 {{ $product->display_name }}
@@ -68,25 +68,25 @@
         </h4>
 
         <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
-            <span class="font-mono font-bold text-xs sm:text-sm text-[#D6A832]">
+            <span class="font-mono font-bold text-xs sm:text-sm text-[#B28A36]">
                 ₹{{ number_format($price, 2) }}
             </span>
 
             @if($hasDiscount)
-                <span class="font-mono text-[9px] sm:text-[10px] text-dark-muted line-through opacity-75">
+                <span class="font-mono text-[9px] sm:text-[10px] text-[#5C6658] line-through opacity-75">
                     ₹{{ number_format($mrp, 2) }}
                 </span>
             @endif
         </div>
     </div>
 
-    <!-- Bottom: Compact Gold Add Cart Button -->
+    <!-- Bottom: Compact Forest Green Add Cart Button -->
     <div class="mt-auto">
         @if($inStock)
             <button type="button"
                     @click.stop.prevent="addToCart({{ $variantId }})"
                     :disabled="adding"
-                    class="w-full py-1.5 px-2 rounded-lg bg-[#D6A832] hover:bg-[#F2C94C] text-[#080906] font-bold text-[10px] sm:text-[11px] transition-all duration-200 shadow-sm flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer">
+                    class="w-full py-1.5 px-2 rounded-lg bg-[#174D35] hover:bg-[#376B48] text-white font-bold text-[10px] sm:text-[11px] transition-all duration-200 shadow-sm flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer">
                 <template x-if="!adding">
                     <span class="flex items-center gap-1">
                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,7 +97,7 @@
                 </template>
                 <template x-if="adding">
                     <span class="flex items-center gap-1">
-                        <svg class="animate-spin w-3 h-3 text-[#080906]" fill="none" viewBox="0 0 24 24">
+                        <svg class="animate-spin w-3 h-3 text-white" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                         </svg>
@@ -107,7 +107,7 @@
         @else
             <button type="button"
                     disabled
-                    class="w-full py-1.5 px-1 rounded-lg bg-neutral-800 text-neutral-400 border border-neutral-700/60 font-semibold text-[9px] cursor-not-allowed uppercase tracking-wider text-center">
+                    class="w-full py-1.5 px-1 rounded-lg bg-neutral-100 text-neutral-400 border border-neutral-300 font-semibold text-[9px] cursor-not-allowed uppercase tracking-wider text-center">
                 {{ __('Sold Out') }}
             </button>
         @endif

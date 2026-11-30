@@ -358,3 +358,106 @@ html {
   }
 }
 
+/* ==========================================================================
+   DARK GOLD STOREFRONT PREMIUM ENHANCEMENTS
+   ========================================================================== */
+
+/* Product Card — deeper gold glow on hover */
+.card-compact:hover {
+  transform: translateY(-6px) !important;
+  box-shadow:
+    0 0 28px rgba(200, 168, 88, 0.38),
+    0 0 60px rgba(200, 168, 88, 0.12),
+    0 10px 30px rgba(0, 0, 0, 0.6) !important;
+  border-color: rgba(200, 168, 88, 0.5) !important;
+}
+
+/* Product image zoom deeper */
+.card-compact:hover .card-compact-img {
+  transform: scale(1.09) !important;
+}
+
+/* Variant chip dark gold enhanced */
+.variant-chip {
+  background: rgba(200, 168, 88, 0.04);
+  transition: all 0.2s ease;
+}
+
+.variant-chip.active,
+.variant-chip:hover {
+  border-color: rgba(200, 168, 88, 0.7) !important;
+  background: rgba(200, 168, 88, 0.12) !important;
+  color: var(--gold-300) !important;
+  box-shadow: 0 0 10px rgba(200, 168, 88, 0.2);
+}
+
+/* Gold shimmer on hero ambient blobs */
+@keyframes blobPulse {
+  0%, 100% { opacity: 0.10; transform: scale(1); }
+  50%       { opacity: 0.18; transform: scale(1.08); }
+}
+
+[data-parallax-speed] {
+  animation: blobPulse 8s ease-in-out infinite;
+}
+
+/* Discount badge — golden glow */
+.discount-badge {
+  box-shadow:
+    0 0 12px rgba(99, 156, 56, 0.5),
+    0 0 4px rgba(99, 156, 56, 0.3) !important;
+}
+
+/* Out-of-stock ribbon polish */
+.out-of-stock-ribbon {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5) !important;
+}
+
+/* Section tab indicators — gold underline glow */
+.collection-tab-indicator {
+  box-shadow: 0 2px 10px rgba(200, 168, 88, 0.5);
+}
+
+/* Marquee ticker — text glow */
+.animate-marquee span {
+  text-shadow: 0 0 12px rgba(200, 168, 88, 0.3);
+}
+
+/* 3D card tilt — enhanced gold glow */
+.card-3d-tilt:hover {
+  box-shadow:
+    0 20px 40px -12px rgba(200, 168, 88, 0.40),
+    0 0 30px rgba(200, 168, 88, 0.18) !important;
+}
+
+/* Premium hero section gold top-line */
+section:first-of-type {
+  position: relative;
+}
+
+/* Gold floating particles glow boost */
+.float-3d-slow,
+.float-3d-reverse {
+  filter: drop-shadow(0 4px 12px rgba(200, 168, 88, 0.25));
+}
+
+/* Input fields — dark gold focus */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(200, 168, 88, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(200, 168, 88, 0.12) !important;
+  outline: none !important;
+  transition: all 0.2s ease;
+}
+
+/* Scrollbar reveal animation */
+@keyframes scrollbarGlow {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+
+::-webkit-scrollbar-thumb {
+  animation: scrollbarGlow 3s ease-in-out infinite;
+}
+

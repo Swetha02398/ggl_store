@@ -10,7 +10,7 @@
     $price = $defaultVariant ? $defaultVariant->price : $product->display_price;
 @endphp
 
-<article class="card-compact group relative flex flex-col justify-between rounded-2xl bg-dark-surface/85 border border-gold-500/20 hover:border-gold-400/60 p-2.5 sm:p-3 transition-all duration-300"
+<article class="card-compact group relative flex flex-col justify-between rounded-2xl bg-white border border-[#E5D5A5] hover:border-[#C5A04A] p-2.5 sm:p-3 transition-all duration-300 shadow-sm hover:shadow-md"
          x-data="{
              adding: false,
              async addToCart() {
@@ -35,19 +35,19 @@
          }">
 
     <!-- Top: Image & Badges -->
-    <div class="relative w-full overflow-hidden rounded-xl bg-black/40 aspect-[4/5] mb-2.5 sm:mb-3">
+    <div class="relative w-full overflow-hidden rounded-xl bg-[#EEF3ED] border border-[#E5D5A5]/60 aspect-[4/5] mb-2.5 sm:mb-3">
         <!-- Single Badge Top-Left -->
         <div class="absolute top-2 left-2 z-10 pointer-events-none">
             @if($badgeType === 'best_sellers')
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-500 text-white shadow-sm">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider bg-[#174D35] text-white shadow-sm">
                     {{ app()->getLocale() === 'ta' ? __('Best Seller') : 'BEST SELLER' }}
                 </span>
             @elseif($badgeType === 'new')
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider bg-gradient-to-r from-gold-400 via-yellow-400 to-gold-300 text-black shadow-sm">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider bg-[#D5A52B] text-white shadow-sm">
                     {{ app()->getLocale() === 'ta' ? __('New') : 'NEW' }}
                 </span>
             @elseif($badgeType === 'featured')
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider border border-gold-400/90 text-gold-300 bg-gold-500/15 backdrop-blur-md shadow-sm">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider border border-[#174D35] text-[#174D35] bg-[#EEF3ED] shadow-sm">
                     {{ app()->getLocale() === 'ta' ? __('Featured') : 'FEATURED' }}
                 </span>
             @endif
@@ -56,7 +56,7 @@
         <!-- Muted Out-of-Stock Ribbon Top-Right -->
         @if(!$inStock)
             <div class="absolute top-2 right-2 z-10 pointer-events-none">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider bg-neutral-800/95 text-neutral-300 border border-neutral-600/50 shadow">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold font-mono uppercase tracking-wider bg-neutral-800 text-white shadow">
                     {{ __('Sold Out') }}
                 </span>
             </div>
@@ -77,12 +77,12 @@
     <div class="flex-1 flex flex-col justify-between">
         <div>
             <!-- Category Label -->
-            <span class="text-[10px] sm:text-[11px] text-gold-400/80 font-mono uppercase tracking-wider truncate block mb-1">
+            <span class="text-[10px] sm:text-[11px] text-[#174D35] font-mono uppercase tracking-wider truncate block mb-1 font-semibold">
                 {{ $product->category?->display_name ?? __('Pure Harvest') }}
             </span>
 
             <!-- Product Name -->
-            <h3 class="font-heading font-semibold text-xs sm:text-sm text-white group-hover:text-gold-300 transition-colors line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] leading-snug"
+            <h3 class="font-heading font-semibold text-xs sm:text-sm text-[#292D27] group-hover:text-[#174D35] transition-colors line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] leading-snug"
                 title="{{ $product->display_name }}">
                 <a href="{{ $productUrl }}">
                     {{ $product->display_name }}
@@ -92,7 +92,7 @@
             <!-- Weight/Size Chip -->
             <div class="mt-1 flex items-center gap-1.5 min-h-[1.25rem]">
                 @if($weightLabel)
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/5 border border-white/10 text-dark-muted">
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#EEF3ED] border border-[#E5D5A5] text-[#292D27]">
                         {{ $weightLabel }}
                     </span>
                 @endif
@@ -100,9 +100,9 @@
         </div>
 
         <!-- Price Section -->
-        <div class="mt-2.5 pt-2 border-t border-gold-500/15 flex items-baseline justify-between gap-2">
-            <span class="text-[10px] text-dark-muted font-mono uppercase tracking-wider">{{ __('MRP') }}</span>
-            <div class="text-xs sm:text-sm font-bold font-mono text-gold-300">
+        <div class="mt-2.5 pt-2 border-t border-[#E5D5A5] flex items-baseline justify-between gap-2">
+            <span class="text-[10px] text-[#5C6658] font-mono uppercase tracking-wider">{{ __('MRP') }}</span>
+            <div class="text-xs sm:text-sm font-bold font-mono text-[#B28A36]">
                 ₹{{ number_format($price, 2) }}
             </div>
         </div>
@@ -112,12 +112,12 @@
             @if(!$inStock)
                 <button type="button"
                         disabled
-                        class="w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider text-center bg-white/5 border border-white/10 text-neutral-400 cursor-not-allowed opacity-60">
+                        class="w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider text-center bg-gray-100 border border-gray-300 text-gray-400 cursor-not-allowed">
                     {{ __('Sold Out') }}
                 </button>
             @elseif($hasMultipleVariants)
                 <a href="{{ $productUrl }}"
-                   class="btn-gold-outline w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-1 transition">
+                   class="w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-1 transition border border-[#174D35] text-[#174D35] hover:bg-[#EEF3ED]">
                     <span>{{ __('Select Options') }}</span>
                     <svg class="w-3 h-3 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -127,7 +127,7 @@
                 <button type="button"
                         @click.stop.prevent="addToCart()"
                         :disabled="adding"
-                        class="btn-gold w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider text-black flex items-center justify-center gap-1.5 shadow-gold transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                        class="w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white bg-[#174D35] hover:bg-[#376B48] flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                     <svg x-show="adding" class="animate-spin h-3.5 w-3.5 text-black shrink-0" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>

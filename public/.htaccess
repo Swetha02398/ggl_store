@@ -6,8 +6,8 @@
     RewriteEngine On
 
     # Redirect direct requests for /public/ to the clean URL without /public/
-    RewriteCond %{THE_REQUEST} \s/ggl_store/public/([^\s?]*) [NC]
-    RewriteRule ^ /ggl_store/%1 [L,NE,R=301]
+    RewriteCond %{THE_REQUEST} \s/public/([^\s?]*) [NC]
+    RewriteRule ^ /%1 [L,NE,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

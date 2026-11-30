@@ -563,5 +563,17 @@
     "saved for later": "பின்னர் வாங்க சேமிக்கப்பட்டது",
     "units left": "எண்ணிக்கை மட்டுமே உள்ளது",
     "Save ₹": "சேமிப்பு ₹",
-    "Save ₹:amount": "சேமிப்பு ₹:amount"
+    "Save ₹:amount": "சேமிப்பு ₹:amount",
+    "Customer & Billing Information": "வாடிக்கையாளர் & பில்லிங் விவரங்கள்",
+    "Billing Address": "பில்லிங் முகவரி",
+    "Shipping address is the same as billing address": "பில்லிங் முகவரியும் டெலிவரி முகவரியும் ஒன்றே",
+    "Shipping Address (Destination)": "டெலிவரி முகவரி (சேருமிடம்)",
+    "Shipping Address Line 1": "டெலிவரி முகவரி வரி 1",
+    "Shipping Address Line 2 (Optional)": "டெலிவரி முகவரி வரி 2 (விருப்பத்திற்குரியது)",
+    "Cash on Delivery (Cash / COD)": "பொருளைப் பெறும்போது பணம் செலுத்துதல் (Cash on Delivery)",
+    "Pay in cash when your natural order is delivered at your doorstep": "உங்கள் இல்லத்திற்கு பொருட்கள் வந்து சேரும்போது ரொக்கமாகப் பணம் செலுத்துங்கள்",
+    "Place Cash on Delivery Order": "கேஷ் ஆன் டெலிவரி ஆர்டரை உறுதிசெய்க",
+    "Cash on Delivery": "கேஷ் ஆன் டெலிவரி",
+    "Online (Razorpay)": "ஆன்லைன் (Razorpay)",
+    "Pay ₹:total on delivery": "பொருளைப் பெறும்போது ₹:total செலுத்தவும்"
 }

@@ -76,16 +76,16 @@
 }" @wishlist-updated.window="if ($event.detail.productId === {{ $product->id }}) inWishlist = $event.detail.in_wishlist" class="container mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
 
     <!-- Breadcrumbs -->
-    <nav class="flex items-center gap-2 text-xs text-dark-muted font-medium">
-        <a href="{{ route('site.home') }}" class="hover:text-gold-300">{{ __('Home') }}</a>
+    <nav class="flex items-center gap-2 text-xs text-[#5C6658] font-medium">
+        <a href="{{ route('site.home') }}" class="hover:text-[#174D35]">{{ __('Home') }}</a>
         <span>&rsaquo;</span>
-        <a href="{{ route('site.categories.index') }}" class="hover:text-gold-300">{{ __('Categories') }}</a>
+        <a href="{{ route('site.categories.index') }}" class="hover:text-[#174D35]">{{ __('Categories') }}</a>
         @if($product->category)
             <span>&rsaquo;</span>
-            <a href="{{ route('site.category.show', $product->category->slug) }}" class="hover:text-gold-300">{{ $product->category->display_name }}</a>
+            <a href="{{ route('site.category.show', $product->category->slug) }}" class="hover:text-[#174D35]">{{ $product->category->display_name }}</a>
         @endif
         <span>&rsaquo;</span>
-        <span class="text-gold-400 truncate max-w-xs">{{ $product->display_name }}</span>
+        <span class="text-[#174D35] font-semibold truncate max-w-xs">{{ $product->display_name }}</span>
     </nav>
 
     <!-- Main Product Showcase Grid -->
@@ -165,21 +165,21 @@
                                 </span>
                             </div>
                             <div class="flex items-baseline gap-2">
-                                <span class="font-heading text-3xl font-extrabold gold-gradient-text font-mono">
+                                <span class="font-heading text-3xl font-extrabold text-[#B28A36] font-mono">
                                     &#8377;<span x-text="currentPrice"></span>
                                 </span>
-                                <span class="text-xs text-amber-300 font-semibold font-mono">({{ __('Special Offer Deal') }})</span>
+                                <span class="text-xs text-[#B28A36] font-bold font-mono">({{ __('Special Offer Deal') }})</span>
                             </div>
                         </div>
                     </template>
                     <template x-if="!currentComparePrice">
                         <div>
-                            <span class="text-xs text-dark-muted font-mono block">{{ __('Transparent Direct MRP') }}</span>
+                            <span class="text-xs text-[#5C6658] font-mono block">{{ __('Transparent Direct MRP') }}</span>
                             <div class="flex items-baseline gap-2">
-                                <span class="font-heading text-3xl font-extrabold gold-gradient-text font-mono">
+                                <span class="font-heading text-3xl font-extrabold text-[#B28A36] font-mono">
                                     &#8377;<span x-text="currentPrice"></span>
                                 </span>
-                                <span class="text-xs text-dark-muted/80">({{ __('Inclusive of all taxes') }})</span>
+                                <span class="text-xs text-[#5C6658]">({{ __('Inclusive of all taxes') }})</span>
                             </div>
                         </div>
                     </template>

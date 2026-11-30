@@ -31,7 +31,7 @@
                 <div class="flex items-center justify-between border-b border-gold-500/15 pb-4 mb-5">
                     <div class="flex items-center gap-3">
                         <span class="w-7 h-7 rounded-full bg-gold-500/10 border border-gold-500/40 text-gold-400 text-xs font-bold flex items-center justify-center font-mono">1</span>
-                        <h2 class="text-base font-heading font-bold text-dark-text tracking-wide">{{ __('Customer & Shipping Information') }}</h2>
+                        <h2 class="text-base font-heading font-bold text-dark-text tracking-wide">{{ __('Customer & Billing Information') }}</h2>
                     </div>
                     @guest('web')
                         <span class="text-[11px] text-dark-muted">{{ __('Have an account?') }} <a href="{{ route('site.login') }}" class="text-gold-400 hover:underline">{{ __('Sign In') }}</a></span>
@@ -58,6 +58,11 @@
                     <div>
                         <label class="block text-dark-muted mb-1 font-medium">{{ __('Email Address') }} *</label>
                         <input type="email" name="email" x-model="form.email" required placeholder="subha@example.com" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                    </div>
+
+                    <!-- Billing Address Header -->
+                    <div class="pt-2">
+                        <span class="block text-[11px] font-bold text-gold-400 uppercase tracking-wider mb-2 font-heading">{{ __('Billing Address') }}</span>
                     </div>
 
                     <!-- Address Lines -->
@@ -87,28 +92,114 @@
                         </div>
                     </div>
 
+                    <!-- Same Address Checkbox -->
+                    <div class="p-3.5 rounded-xl border border-gold-500/25 bg-surface-elevated/50 my-4">
+                        <label class="flex items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" 
+                                   x-model="form.same_as_billing" 
+                                   name="same_as_billing" 
+                                   value="1" 
+                                   class="w-4 h-4 rounded text-gold-500 border-gold-500/40 bg-surface-elevated focus:ring-gold-500 focus:ring-offset-0 transition cursor-pointer">
+                            <span class="text-dark-text font-medium text-xs">
+                                {{ __('Shipping address is the same as billing address') }}
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Shipping Address Details Form (Revealed when unchecked) -->
+                    <div x-show="!form.same_as_billing" x-cloak class="space-y-4 p-4 rounded-xl border border-gold-500/30 bg-surface-elevated/30">
+                        <div class="flex items-center gap-2 pb-2 border-b border-gold-500/15">
+                            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <h3 class="text-xs font-heading font-bold gold-gradient-text uppercase tracking-wider">{{ __('Shipping Address (Destination)') }}</h3>
+                        </div>
+
+                        <div>
+                            <label class="block text-dark-muted mb-1 font-medium">{{ __('Shipping Address Line 1') }} *</label>
+                            <input type="text" name="shipping_address_line1" x-model="form.shipping_address_line1" :required="!form.same_as_billing" placeholder="House/Flat No., Street Name" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-dark-muted mb-1 font-medium">{{ __('Shipping Address Line 2 (Optional)') }}</label>
+                            <input type="text" name="shipping_address_line2" x-model="form.shipping_address_line2" placeholder="Apartment, Landmark, Suite" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-dark-muted mb-1 font-medium">{{ __('City / Town') }} *</label>
+                                <input type="text" name="shipping_city" x-model="form.shipping_city" :required="!form.same_as_billing" placeholder="Pudukkottai" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-dark-muted mb-1 font-medium">{{ __('State') }} *</label>
+                                <input type="text" name="shipping_state" x-model="form.shipping_state" :required="!form.same_as_billing" placeholder="Tamil Nadu" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-dark-muted mb-1 font-medium">{{ __('Pincode') }} *</label>
+                                <input type="text" name="shipping_pincode" x-model="form.shipping_pincode" :required="!form.same_as_billing" maxlength="6" placeholder="622001" class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2.5 text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none font-mono">
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Order Notes -->
                     <div>
                         <label class="block text-dark-muted mb-1 font-medium">{{ __('Order Notes (Optional)') }}</label>
                         <textarea name="notes" x-model="form.notes" rows="2" placeholder="Leave at doorstep / Ring bell / Landmark notes..." class="w-full bg-surface-elevated/70 border border-gold-500/30 rounded-xl px-3.5 py-2 text-dark-text placeholder-dark-muted/50 focus:border-gold-400 focus:outline-none resize-none"></textarea>
                     </div>
 
-                    <!-- Payment Option Preview -->
-                    <div class="pt-4 border-t border-gold-500/15">
-                        <div class="flex items-center gap-3 mb-3">
+                    <!-- Payment Option Section -->
+                    <div class="pt-4 border-t border-gold-500/15 space-y-3">
+                        <div class="flex items-center gap-3 mb-2">
                             <span class="w-7 h-7 rounded-full bg-gold-500/10 border border-gold-500/40 text-gold-400 text-xs font-bold flex items-center justify-center font-mono">2</span>
                             <h2 class="text-base font-heading font-bold text-dark-text tracking-wide">{{ __('Payment Method') }}</h2>
                         </div>
-                        <div class="p-4 rounded-xl border border-gold-500/40 bg-gold-500/5 flex items-center justify-between">
+
+                        @if($isRazorpayEnabled)
+                        <!-- Option 1: Online Payment (Razorpay) -->
+                        <label @click="form.payment_method = 'razorpay'" 
+                               class="p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all duration-200"
+                               :class="form.payment_method === 'razorpay' ? 'border-gold-500/80 bg-gold-500/10 ring-1 ring-gold-500/40 shadow-gold-sm' : 'border-gold-500/20 bg-surface-elevated/40 hover:border-gold-500/40'">
                             <div class="flex items-center gap-3">
-                                <input type="radio" checked readonly class="text-gold-500 focus:ring-gold-500 bg-surface-elevated">
+                                <input type="radio" 
+                                       name="payment_method" 
+                                       value="razorpay" 
+                                       x-model="form.payment_method" 
+                                       class="text-gold-500 focus:ring-gold-500 bg-surface-elevated cursor-pointer">
                                 <div>
                                     <span class="font-medium text-dark-text block">{{ __('Online Payment (Razorpay / UPI / Cards / Netbanking)') }}</span>
                                     <span class="text-[11px] text-dark-muted">{{ __('Instant, encrypted checkout powered by Razorpay') }}</span>
                                 </div>
                             </div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/30">{{ __('100% Secure') }}</span>
+                        </label>
+                        @endif
+
+                        @if($isCodEnabled)
+                        <!-- Option 2: Cash on Delivery / Cash (COD) -->
+                        <label @click="form.payment_method = 'cash'" 
+                               class="p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all duration-200"
+                               :class="form.payment_method === 'cash' ? 'border-gold-500/80 bg-gold-500/10 ring-1 ring-gold-500/40 shadow-gold-sm' : 'border-gold-500/20 bg-surface-elevated/40 hover:border-gold-500/40'">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" 
+                                       name="payment_method" 
+                                       value="cash" 
+                                       x-model="form.payment_method" 
+                                       class="text-gold-500 focus:ring-gold-500 bg-surface-elevated cursor-pointer">
+                                <div>
+                                    <span class="font-medium text-dark-text block">{{ __('Cash on Delivery (Cash / COD)') }}</span>
+                                    <span class="text-[11px] text-dark-muted">{{ __('Pay in cash when your natural order is delivered at your doorstep') }}</span>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/30">{{ __('Cash') }}</span>
+                        </label>
+                        @endif
+
+                        @if(!$isRazorpayEnabled && !$isCodEnabled)
+                        <div class="p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-xs">
+                            {{ __('No payment gateways are currently active. Please contact store administrator.') }}
                         </div>
+                        @endif
                     </div>
 
                     <!-- Submit / Pay Button -->
@@ -117,7 +208,7 @@
                             <template x-if="!loading">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    <span>{{ __('Place Order') }} &bull; &#8377;{{ number_format($cart->total, 2) }}</span>
+                                    <span x-text="form.payment_method === 'cash' ? '{{ __('Place Cash on Delivery Order') }} • ₹{{ number_format($cart->total, 2) }}' : '{{ __('Place Order') }} • ₹{{ number_format($cart->total, 2) }}'"></span>
                                 </div>
                             </template>
                             <template x-if="loading">
@@ -243,6 +334,13 @@ function checkoutApp() {
             city: '{{ old("city", "Pudukkottai") }}',
             state: '{{ old("state", "Tamil Nadu") }}',
             pincode: '{{ old("pincode", "622001") }}',
+            same_as_billing: true,
+            shipping_address_line1: '{{ old("shipping_address_line1", "") }}',
+            shipping_address_line2: '{{ old("shipping_address_line2", "") }}',
+            shipping_city: '{{ old("shipping_city", "") }}',
+            shipping_state: '{{ old("shipping_state", "Tamil Nadu") }}',
+            shipping_pincode: '{{ old("shipping_pincode", "") }}',
+            payment_method: '{{ old("payment_method", $isRazorpayEnabled ? "razorpay" : ($isCodEnabled ? "cash" : "")) }}',
             notes: '{{ old("notes", "") }}',
         },
 
@@ -270,6 +368,12 @@ function checkoutApp() {
 
                 if (!response.ok || !data.success) {
                     throw new Error(data.message || 'Error initializing checkout.');
+                }
+
+                // If Cash on Delivery, redirect immediately to thank-you page
+                if (this.form.payment_method === 'cash' || data.is_cash || data.redirect_url) {
+                    window.location.href = data.redirect_url || ('{{ url("/checkout/thank-you") }}/' + data.order_number);
+                    return;
                 }
 
                 this.launchRazorpay(data);
@@ -383,6 +487,11 @@ function checkoutApp() {
                 const data = await response.json();
                 if (!data.success) {
                     throw new Error(data.message || 'Checkout failed.');
+                }
+
+                if (this.form.payment_method === 'cash' || data.is_cash || data.redirect_url) {
+                    window.location.href = data.redirect_url || ('{{ url("/checkout/thank-you") }}/' + data.order_number);
+                    return;
                 }
 
                 this.fallbackVerify(data.order_number, data.razorpay_order_id, 'pay_simulated_' + Date.now());

@@ -42,49 +42,51 @@
                                     <img src="{{ $item->product?->primaryImage?->url ?? asset('images/products/placeholder.svg') }}" alt="{{ $item->product_name }}" class="w-full h-full object-cover">
                                 </div>
                                 <div>
-                                    <h4 class="text-xs font-semibold text-dark-text">{{ $item->product_name }}</h4>
-                                    <div class="flex items-center gap-2 mt-0.5 text-[11px] text-dark-muted">
-                                        <span class="px-1.5 py-0.2 rounded bg-gold-500/10 text-gold-400 font-mono text-[10px]">{{ $item->variant_label }}</span>
+                                    <a href="{{ $item->product_id ? route('admin.products.show', $item->product_id) : '#' }}" class="text-xs font-semibold text-[#174D35] hover:text-[#376B48] transition text-sm" title="View Product Details">
+                                        {{ $item->product_name }}
+                                    </a>
+                                    <div class="flex items-center gap-2 mt-0.5 text-[11px] text-[#5C6658]">
+                                        <span class="px-1.5 py-0.2 rounded bg-[#FAF4E5] text-[#8A641A] font-mono text-[10px] font-bold border border-[#E5D5A5]">{{ $item->variant_label }}</span>
                                         <span class="font-mono">SKU: {{ $item->sku }}</span>
                                         <span>&bull;</span>
-                                        <span>Qty: {{ $item->quantity }}</span>
+                                        <span class="font-semibold text-[#292D27]">Qty: {{ $item->quantity }}</span>
                                     </div>
                                 </div>
                             </div>
                             <div class="text-right">
-                                <span class="text-xs font-mono font-bold text-gold-400">₹{{ number_format($item->total, 2) }}</span>
-                                <span class="text-[10px] text-dark-muted block">₹{{ number_format($item->price, 2) }} / unit</span>
+                                <span class="text-xs font-mono font-bold text-[#174D35]">₹{{ number_format($item->total, 2) }}</span>
+                                <span class="text-[10px] text-[#5C6658] block">₹{{ number_format($item->price, 2) }} / unit</span>
                             </div>
                         </div>
                     @endforeach
                 </div>
 
                 <!-- Financial Calculation -->
-                <div class="pt-4 border-t border-gold-500/15 space-y-2 text-xs">
-                    <div class="flex justify-between text-dark-muted">
+                <div class="pt-4 border-t border-[#E5D5A5] space-y-2 text-xs">
+                    <div class="flex justify-between text-[#5C6658]">
                         <span>Items Subtotal</span>
-                        <span class="font-mono text-dark-text">₹{{ number_format($order->subtotal, 2) }}</span>
+                        <span class="font-mono text-[#292D27] font-semibold">₹{{ number_format($order->subtotal, 2) }}</span>
                     </div>
 
                     @if($order->discount > 0)
-                        <div class="flex justify-between text-green-400 font-medium">
+                        <div class="flex justify-between text-emerald-800 font-medium">
                             <span>Coupon Discount ({{ $order->coupon_code }})</span>
-                            <span class="font-mono">-₹{{ number_format($order->discount, 2) }}</span>
+                            <span class="font-mono font-semibold">-₹{{ number_format($order->discount, 2) }}</span>
                         </div>
                     @endif
 
-                    <div class="flex justify-between text-dark-muted">
+                    <div class="flex justify-between text-[#5C6658]">
                         <span>Shipping Fee</span>
                         @if((float)$order->shipping_fee > 0)
-                            <span class="text-gold-300 font-mono">₹{{ number_format($order->shipping_fee, 2) }}</span>
+                            <span class="text-[#9A6B15] font-mono font-semibold">₹{{ number_format($order->shipping_fee, 2) }}</span>
                         @else
-                            <span class="text-green-400 font-mono">₹0.00 (Free)</span>
+                            <span class="text-[#174D35] font-mono font-semibold">₹0.00 (Free)</span>
                         @endif
                     </div>
 
-                    <div class="flex justify-between text-sm font-bold pt-2 border-t border-gold-500/20 text-dark-text">
+                    <div class="flex justify-between text-sm font-bold pt-2 border-t border-[#E5D5A5] text-[#174D35]">
                         <span>Total Receivable</span>
-                        <span class="font-mono text-gold-400 text-base">₹{{ number_format($order->total, 2) }}</span>
+                        <span class="font-mono text-[#174D35] text-base font-extrabold">₹{{ number_format($order->total, 2) }}</span>
                     </div>
                 </div>
             </div>
@@ -224,6 +226,17 @@
                 <p class="text-dark-text">{{ $order->shipping_city }}, {{ $order->shipping_state }}</p>
                 <p class="font-mono font-bold text-gold-400">PIN: {{ $order->shipping_pincode }}</p>
                 
+                @if($order->billing_address_line1 && ($order->billing_address_line1 !== $order->shipping_address_line1 || $order->billing_pincode !== $order->shipping_pincode))
+                    <div class="pt-2 border-t border-gold-500/10">
+                        <span class="text-gold-400 block text-[10px] uppercase font-bold tracking-wider mb-1">Billing Address:</span>
+                        <p class="text-dark-text">{{ $order->billing_address_line1 }}</p>
+                        @if($order->billing_address_line2)
+                            <p class="text-dark-muted">{{ $order->billing_address_line2 }}</p>
+                        @endif
+                        <p class="text-dark-text">{{ $order->billing_city }}, {{ $order->billing_state }} - {{ $order->billing_pincode }}</p>
+                    </div>
+                @endif
+
                 @if($order->notes)
                     <div class="pt-2 border-t border-gold-500/10">
                         <span class="text-dark-muted block text-[10px]">Special Instructions:</span>

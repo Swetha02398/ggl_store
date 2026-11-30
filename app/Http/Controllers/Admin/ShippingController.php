@@ -46,10 +46,18 @@ class ShippingController extends Controller
         Setting::set('shipping_fee_default', number_format((float)$validated['shipping_fee_default'], 2, '.', ''), 'shipping');
         Setting::set('shipping_free_threshold', number_format((float)$validated['shipping_free_threshold'], 2, '.', ''), 'shipping');
         Setting::set('shipping_enable_free', $request->boolean('shipping_enable_free') ? '1' : '0', 'shipping');
-        Setting::set('shipping_estimated_days', $validated['shipping_estimated_days'] ?? '', 'shipping');
-        Setting::set('shipping_estimated_days_ta', $validated['shipping_estimated_days_ta'] ?? '', 'shipping');
-        Setting::set('shipping_notes', $validated['shipping_notes'] ?? '', 'shipping');
-        Setting::set('shipping_couriers', $validated['shipping_couriers'] ?? '', 'shipping');
+        if ($request->has('shipping_estimated_days')) {
+            Setting::set('shipping_estimated_days', $request->input('shipping_estimated_days', ''), 'shipping');
+        }
+        if ($request->has('shipping_estimated_days_ta')) {
+            Setting::set('shipping_estimated_days_ta', $request->input('shipping_estimated_days_ta', ''), 'shipping');
+        }
+        if ($request->has('shipping_notes')) {
+            Setting::set('shipping_notes', $request->input('shipping_notes', ''), 'shipping');
+        }
+        if ($request->has('shipping_couriers')) {
+            Setting::set('shipping_couriers', $request->input('shipping_couriers', ''), 'shipping');
+        }
 
         return redirect()->route('admin.shipping.index')->with('success', 'Shipping charges and delivery configurations updated successfully.');
     }

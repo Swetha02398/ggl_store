@@ -29,7 +29,7 @@
 
             <!-- Category -->
             <div>
-                <select name="category" class="w-full px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
+                <select name="category" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Categories</option>
                     @foreach($categories as $cat)
                         <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>
@@ -41,7 +41,7 @@
 
             <!-- Stock Status -->
             <div>
-                <select name="stock_status" class="w-full px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
+                <select name="stock_status" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Stock Status</option>
                     <option value="in_stock" {{ request('stock_status') === 'in_stock' ? 'selected' : '' }}>In Stock Only</option>
                     <option value="out_of_stock" {{ request('stock_status') === 'out_of_stock' ? 'selected' : '' }}>Out of Stock Only</option>
@@ -50,22 +50,20 @@
 
             <!-- Missing Tamil Filter -->
             <div>
-                <select name="missing_tamil" class="w-full px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
+                <select name="missing_tamil" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Languages</option>
                     <option value="1" {{ request('missing_tamil') == '1' ? 'selected' : '' }}>Missing Tamil</option>
                 </select>
             </div>
 
             <!-- Buttons -->
-            <div class="flex items-center gap-2">
-                <button type="submit" class="flex-1 py-2 rounded-lg bg-gold-500/15 text-gold-300 hover:bg-gold-500/25 border border-gold-500/30 text-xs font-semibold transition">
+            <div class="admin-filter-actions flex items-center gap-2">
+                <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">
                     Filter
                 </button>
-                @if(request()->anyFilled(['search', 'category', 'stock_status', 'missing_tamil', 'sort']))
-                    <a href="{{ route('admin.products.index') }}" class="admin-filter-reset px-3 py-2 rounded-lg bg-dark-surface text-dark-muted hover:text-white border border-gold-500/20 text-xs transition">
-                        Reset
-                    </a>
-                @endif
+                <a href="{{ route('admin.products.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">
+                    Clear
+                </a>
             </div>
 
         </form>
@@ -81,7 +79,7 @@
                         <th>Product</th>
                         <th>Category</th>
                         <th>SKU</th>
-                        <th>Base MRP</th>
+                        <th>Pricing</th>
                         <th>Variants</th>
                         <th>Total Stock</th>
                         <th>Status</th>
@@ -102,46 +100,53 @@
                                              class="w-full h-full object-cover">
                                     </div>
                                     <div>
-                                        <a href="{{ route('admin.products.show', $product->id) }}" class="font-semibold text-white hover:text-gold-300 text-sm transition" title="View Product Details">
+                                        <a href="{{ route('admin.products.show', $product->id) }}" class="font-semibold text-[#174D35] hover:text-[#376B48] text-sm transition" title="View Product Details">
                                             {{ $product->name }}
                                         </a>
                                         <div class="flex items-center gap-2 mt-0.5">
                                             @if($product->isMissingTamil(['name']))
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold" title="Missing Tamil Translation">Missing Tamil</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-700 border border-amber-500/30 font-semibold" title="Missing Tamil Translation">Missing Tamil</span>
                                             @else
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 font-semibold" title="Tamil Translation Added">தமிழ் ✓</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-leaf-500/15 text-leaf-700 border border-leaf-500/30 font-semibold" title="Tamil Translation Added">தமிழ் ✓</span>
                                             @endif
                                             @if($product->is_featured)
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-gold-500/10 text-gold-400 border border-gold-500/30 font-semibold uppercase">Featured</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-gold-500/10 text-[#B28A36] border border-gold-500/30 font-semibold uppercase">Featured</span>
                                             @endif
                                             @if($product->is_best_seller)
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-leaf-500/10 text-leaf-400 border border-leaf-500/30 font-semibold uppercase">Best Seller</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-leaf-500/10 text-leaf-700 border border-leaf-500/30 font-semibold uppercase">Best Seller</span>
                                             @endif
                                             @if($product->is_new)
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-300 border border-blue-500/30 font-semibold uppercase">New</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-700 border border-blue-500/30 font-semibold uppercase">New</span>
                                             @endif
                                             @if($product->is_offer)
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-semibold uppercase">Offer</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-700 border border-amber-500/40 font-semibold uppercase">Offer</span>
                                             @endif
                                         </div>
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <span class="text-xs text-dark-muted font-medium">
+                                <span class="text-xs text-[#5C6658] font-medium">
                                     {{ $product->category?->name ?? 'Uncategorized' }}
                                 </span>
                             </td>
                             <td>
-                                <span class="font-mono text-xs text-gold-400/90">{{ $product->sku }}</span>
+                                <span class="font-mono text-xs text-[#B28A36] font-semibold">{{ $product->sku }}</span>
                             </td>
                             <td>
-                                <span class="font-bold text-white text-sm">&#8377;{{ number_format($product->mrp, 2) }}</span>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-[#174D35] text-sm font-mono">&#8377;{{ number_format($product->display_price, 2) }}</span>
+                                    @if($product->effective_compare_price && $product->effective_compare_price > $product->display_price)
+                                        <span class="text-[10px] text-red-500 line-through font-mono">&#8377;{{ number_format($product->effective_compare_price, 2) }}</span>
+                                    @elseif($product->selling_price && $product->mrp > $product->selling_price)
+                                        <span class="text-[10px] text-red-500 line-through font-mono">&#8377;{{ number_format($product->mrp, 2) }}</span>
+                                    @endif
+                                </div>
                             </td>
                             <td>
                                 <div class="flex flex-wrap gap-1 max-w-[150px]">
                                     @foreach($product->variants as $variant)
-                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-dark-surface border border-gold-500/20 text-dark-muted">
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EEF3ED] border border-[#E5D5A5] text-[#174D35] font-medium">
                                             {{ $variant->label }}
                                         </span>
                                     @endforeach
@@ -164,19 +169,12 @@
                                 @endif
                             </td>
                             <td>
-                                @if($product->status === 'active')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-leaf-500/15 text-leaf-300 border border-leaf-500/30">
-                                        Active
-                                    </span>
-                                @elseif($product->status === 'draft')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-500/15 text-gray-300 border border-gray-500/30">
-                                        Draft
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30">
-                                        Inactive
-                                    </span>
-                                @endif
+                                <button type="button" 
+                                        data-toggle-status="{{ route('admin.products.toggle-status', $product->id) }}"
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition {{ $product->status === 'active' ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25' : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' }}"
+                                        title="Click to toggle status">
+                                    {{ $product->status === 'active' ? 'Active' : 'Inactive' }}
+                                </button>
                             </td>
                             <td class="text-right">
                                 <div class="flex items-center justify-end gap-2">

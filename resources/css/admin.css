@@ -1,18 +1,185 @@
-/* Admin Panel specific styles */
+/* ==========================================================================
+   Admin Panel Styles - Pure White + Forest Green (#174D35) + Gold (#E5D5A5)
+   Flawless contrast, crisp typography, and full readability across all screens.
+   ========================================================================== */
+
+/* 0. Golden Scrollbar System (No Black Color) */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F7F1 !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C5A04A !important;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 213, 165, 0.5) !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9A6B15 !important;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #C5A04A #F8F7F1;
+}
+
+/* Sidebar Scrollbar (Matches Deep Forest Green) */
+.admin-sidebar ::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-sidebar ::-webkit-scrollbar-track {
+  background: #103B29 !important;
+}
+
+.admin-sidebar ::-webkit-scrollbar-thumb {
+  background: #C5A04A !important;
+  border-radius: 4px;
+}
+
+.admin-sidebar ::-webkit-scrollbar-thumb:hover {
+  background: #E5D5A5 !important;
+}
 
 .admin-sidebar {
-  background: #0B0B0B;
-  border-right: 1px solid var(--border);
+  scrollbar-color: #C5A04A #103B29;
+}
+
+/* 1. Admin Sidebar (Preserved Deep Forest Green Brand Style) */
+.admin-sidebar {
+  background: #174D35 !important;
+  border-right: 1px solid rgba(229, 213, 165, 0.25) !important;
   transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.admin-topbar {
-  background: rgba(11, 11, 11, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
+.admin-sidebar * {
+  /* Keep sidebar navigation crisp */
 }
 
+/* 2. Admin Topbar */
+.admin-topbar {
+  background: #FFFFFF !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #E5D5A5 !important;
+  box-shadow: 0 1px 4px rgba(23, 77, 53, 0.06);
+}
+
+/* 3. Topbar Profile Dropdown */
+.admin-dropdown-menu,
+.light .admin-dropdown-menu {
+  background: #FFFFFF !important;
+  border: 1px solid #E5D5A5 !important;
+  box-shadow: 0 15px 35px rgba(23, 77, 53, 0.12) !important;
+}
+
+.admin-dropdown-menu .admin-dropdown-header,
+.light .admin-dropdown-menu .admin-dropdown-header {
+  border-bottom: 1px solid #E5D5A5 !important;
+  background: #F8F7F1 !important;
+}
+
+.admin-dropdown-menu .admin-dropdown-item,
+.light .admin-dropdown-menu .admin-dropdown-item {
+  color: #292D27 !important;
+}
+
+.admin-dropdown-menu .admin-dropdown-item:hover,
+.light .admin-dropdown-menu .admin-dropdown-item:hover {
+  background: #EEF3ED !important;
+  color: #174D35 !important;
+}
+
+.admin-dropdown-divider,
+.light .admin-dropdown-divider {
+  border-color: #E5D5A5 !important;
+}
+
+/* 4. Global Admin Content & Typography (Outside Sidebar) */
+main,
+.glass-card,
+[x-show*="Modal"],
+[x-show*="modal"] {
+  color: #292D27;
+}
+
+/* Headings & Gradient Titles */
+main h1, main h2, main h3, main h4, main h5, main h6,
+.glass-card h1, .glass-card h2, .glass-card h3, .glass-card h4,
+[x-show*="Modal"] h1, [x-show*="Modal"] h2, [x-show*="Modal"] h3,
+[x-show*="modal"] h1, [x-show*="modal"] h2, [x-show*="modal"] h3 {
+  color: #174D35 !important;
+}
+
+.gold-gradient-text,
+.green-gradient-text {
+  color: #174D35 !important;
+  -webkit-text-fill-color: #174D35 !important;
+  background: none !important;
+  background-clip: initial !important;
+  -webkit-background-clip: initial !important;
+}
+
+/* Fix text-white on light backgrounds (exempting buttons and sidebar) */
+main .text-white:not(button):not(.btn-gold):not(.btn-primary):not([class*="bg-[#174D35]"]):not([class*="bg-[#376B48]"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-green-6"]):not([class*="bg-blue-6"]),
+.glass-card .text-white:not(button):not(.btn-gold):not(.btn-primary):not([class*="bg-[#174D35]"]):not([class*="bg-[#376B48]"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-green-6"]):not([class*="bg-blue-6"]),
+[x-show*="Modal"] .text-white:not(button):not(.btn-gold):not(.btn-primary):not([class*="bg-[#174D35]"]):not([class*="bg-[#376B48]"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-green-6"]),
+[x-show*="modal"] .text-white:not(button):not(.btn-gold):not(.btn-primary):not([class*="bg-[#174D35]"]):not([class*="bg-[#376B48]"]):not([class*="bg-red-"]):not([class*="bg-emerald-"]):not([class*="bg-green-6"]) {
+  color: #174D35 !important;
+}
+
+/* Fix text-dark-text (which defaults to pale #F5F1E8 in Tailwind) */
+main .text-dark-text,
+.glass-card .text-dark-text,
+[x-show*="Modal"] .text-dark-text,
+[x-show*="modal"] .text-dark-text {
+  color: #292D27 !important;
+}
+
+/* Fix text-dark-muted (which defaults to pale #A59F90) */
+main .text-dark-muted,
+.glass-card .text-dark-muted,
+[x-show*="Modal"] .text-dark-muted,
+[x-show*="modal"] .text-dark-muted {
+  color: #5C6658 !important;
+}
+
+/* Fix text-gold-300, text-gold-400, text-amber-300, text-amber-400 for high readability */
+main .text-gold-300, main .text-gold-400,
+main .text-amber-300, main .text-amber-400,
+.glass-card .text-gold-300, .glass-card .text-gold-400,
+.glass-card .text-amber-300, .glass-card .text-amber-400,
+[x-show*="Modal"] .text-gold-300, [x-show*="Modal"] .text-gold-400,
+[x-show*="modal"] .text-gold-300, [x-show*="modal"] .text-gold-400 {
+  color: #9A6B15 !important;
+  font-weight: 600;
+}
+
+/* 5. Glass Card Base Styling */
+.glass-card {
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border: 1px solid #E5D5A5 !important;
+  box-shadow: 0 2px 8px rgba(23, 77, 53, 0.05);
+}
+
+.glass-card label {
+  color: #292D27 !important;
+  font-weight: 600 !important;
+}
+
+.glass-card p.text-dark-muted,
+.glass-card span.text-dark-muted,
+.glass-card div.text-dark-muted {
+  color: #5C6658 !important;
+}
+
+/* 6. Admin Tables */
 .admin-table {
   width: 100%;
   border-collapse: separate;
@@ -20,63 +187,326 @@
 }
 
 .admin-table th {
-  background: rgba(200, 168, 88, 0.08);
-  color: var(--gold-400);
+  background: #EEF3ED !important;
+  color: #174D35 !important;
   font-family: 'Cinzel', serif;
   font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #E5D5A5 !important;
 }
 
 .admin-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  color: var(--text);
+  border-bottom: 1px solid #EEF3ED !important;
+  color: #292D27 !important;
   font-size: 0.875rem;
+  background: #FFFFFF !important;
 }
 
 .admin-table tr:hover td {
-  background: rgba(200, 168, 88, 0.04);
+  background: #F8F7F1 !important;
 }
 
-/* Admin Form Controls & Inputs */
+.admin-table td a {
+  color: #174D35 !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-table td a:hover {
+  color: #376B48 !important;
+  text-decoration: underline;
+}
+
+.admin-table td .font-mono {
+  color: #292D27 !important;
+}
+
+.admin-table td .text-gold-400,
+.admin-table td .text-gold-400\/80,
+.admin-table td .text-gold-300 {
+  color: #9A6B15 !important;
+  font-weight: 600;
+}
+
+.admin-table td .text-dark-muted {
+  color: #5C6658 !important;
+}
+
+/* 7. Form Controls & Inputs */
 input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]),
 select,
 textarea {
-  background-color: #0B0B0B;
-  color: #F5F1E8;
-  border-color: rgba(200, 168, 88, 0.25);
-  color-scheme: dark;
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border: 1px solid #E5D5A5 !important;
+  color-scheme: light;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"])::placeholder,
 textarea::placeholder {
-  color: rgba(165, 159, 144, 0.75);
+  color: #8F998A !important;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):focus,
 select:focus,
 textarea:focus {
-  background-color: #111111;
-  color: #FFFFFF;
-  border-color: #D5AE67;
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border-color: #174D35 !important;
   outline: none;
-  box-shadow: 0 0 12px rgba(200, 168, 88, 0.2);
+  box-shadow: 0 0 0 3px rgba(23, 77, 53, 0.15) !important;
 }
 
 select option {
-  background-color: #0B0B0B;
-  color: #F5F1E8;
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
 }
 
-input[type="date"] {
-  color-scheme: dark;
+/* Reset dark surfaces inside admin content */
+main .bg-dark-surface,
+main .bg-dark-surface\/80,
+main .bg-dark-surface\/60,
+main .bg-dark-surface\/30,
+main .bg-surface-elevated,
+main .bg-surface-elevated\/70,
+main .bg-surface-elevated\/60,
+main .bg-surface-elevated\/50,
+main .bg-surface-elevated\/40,
+main .bg-surface,
+main [class*="bg-surface-elevated"],
+main [class*="bg-dark-surface"],
+[x-show*="Modal"] .bg-dark-surface,
+[x-show*="Modal"] .bg-surface-elevated,
+[x-show*="Modal"] .bg-surface-elevated\/70,
+[x-show*="Modal"] .bg-surface-elevated\/60,
+[x-show*="Modal"] .bg-dark-bg\/95,
+[x-show*="modal"] .bg-dark-surface,
+[x-show*="modal"] .bg-surface-elevated {
+  background-color: #FFFFFF !important;
+  border-color: #E5D5A5 !important;
+  color: #292D27 !important;
 }
 
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.8) sepia(50%) saturate(1000%) hue-rotate(5deg);
+/* 8. Standardized Filter Action Buttons */
+.admin-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .admin-filter-actions {
+    width: 11rem;
+    max-width: 11rem;
+    flex-shrink: 0;
+  }
+}
+
+.admin-filter-actions .admin-filter-btn {
+  flex: 1 1 0%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #174D35 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #174D35 !important;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.2s;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(23, 77, 53, 0.2);
 }
 
+.admin-filter-actions .admin-filter-btn:hover {
+  background-color: #376B48 !important;
+  border-color: #376B48 !important;
+  color: #FFFFFF !important;
+}
+
+.admin-filter-actions .admin-filter-reset {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF !important;
+  color: #174D35 !important;
+  border: 1px solid #E5D5A5 !important;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.admin-filter-actions .admin-filter-reset:hover {
+  background-color: #EEF3ED !important;
+  color: #174D35 !important;
+  border-color: #174D35 !important;
+}
+
+/* 9. Category Scope Tabs (All / Main / Sub) */
+.category-scope-tab-active,
+a[class*="bg-gold-500"][class*="text-black"] {
+  background-color: #174D35 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #174D35 !important;
+}
+
+a[class*="bg-dark-surface"][class*="text-dark-muted"] {
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border: 1px solid #E5D5A5 !important;
+}
+
+a[class*="bg-dark-surface"][class*="text-dark-muted"]:hover {
+  background-color: #EEF3ED !important;
+  color: #174D35 !important;
+  border-color: #174D35 !important;
+}
+
+/* 10. Badges, Pills & Status Indicators */
+/* Active / Leaf / Green */
+[class*="bg-leaf-500"],
+[class*="bg-green-500\/10"],
+[class*="bg-green-500\/15"],
+[class*="bg-emerald-500\/15"],
+[class*="bg-emerald-500\/20"] {
+  background-color: #EEF3ED !important;
+  color: #174D35 !important;
+  border-color: #A4D678 !important;
+  font-weight: 700 !important;
+}
+
+/* Inactive / Danger / Red */
+[class*="bg-red-500\/10"],
+[class*="bg-red-500\/15"],
+[class*="bg-red-500\/20"] {
+  background-color: #FEE2E2 !important;
+  color: #991B1B !important;
+  border-color: #FCA5A5 !important;
+  font-weight: 700 !important;
+}
+
+/* Gold / Amber / Promotions */
+[class*="bg-gold-500\/10"],
+[class*="bg-gold-500\/15"],
+[class*="bg-gold-500\/20"],
+[class*="bg-amber-500\/10"],
+[class*="bg-amber-500\/15"],
+[class*="bg-amber-500\/20"] {
+  background-color: #FAF4E5 !important;
+  color: #8A641A !important;
+  border-color: #E5D5A5 !important;
+  font-weight: 700 !important;
+}
+
+/* Blue / Info / Processing */
+[class*="bg-blue-500\/10"],
+[class*="bg-blue-500\/15"],
+[class*="bg-blue-500\/20"] {
+  background-color: #EFF6FF !important;
+  color: #1E40AF !important;
+  border-color: #BFDBFE !important;
+  font-weight: 700 !important;
+}
+
+/* Purple / Shipped */
+[class*="bg-purple-500\/10"],
+[class*="bg-purple-500\/15"],
+[class*="bg-purple-500\/20"] {
+  background-color: #F3E8FF !important;
+  color: #6B21A8 !important;
+  border-color: #D8B4FE !important;
+  font-weight: 700 !important;
+}
+
+/* 11. Modals & Dialogs */
+[x-show*="Modal"],
+[x-show*="modal"] {
+  /* Modal Overlay */
+}
+
+[x-show*="Modal"] .glass-card,
+[x-show*="modal"] .glass-card {
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border: 1px solid #E5D5A5 !important;
+  box-shadow: 0 20px 45px rgba(23, 77, 53, 0.2) !important;
+}
+
+[x-show*="Modal"] label,
+[x-show*="modal"] label {
+  color: #292D27 !important;
+  font-weight: 600 !important;
+}
+
+[x-show*="Modal"] .border-b,
+[x-show*="modal"] .border-b {
+  border-color: #E5D5A5 !important;
+}
+
+[x-show*="Modal"] .border-t,
+[x-show*="modal"] .border-t {
+  border-color: #E5D5A5 !important;
+}
+
+[x-show*="Modal"] button[type="button"]:not(.btn-gold):not(.btn-primary),
+[x-show*="modal"] button[type="button"]:not(.btn-gold):not(.btn-primary) {
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border: 1px solid #E5D5A5 !important;
+}
+
+[x-show*="Modal"] button[type="button"]:not(.btn-gold):not(.btn-primary):hover,
+[x-show*="modal"] button[type="button"]:not(.btn-gold):not(.btn-primary):hover {
+  background-color: #EEF3ED !important;
+  color: #174D35 !important;
+  border-color: #174D35 !important;
+}
+
+/* Live calculation preview boxes in Offer Modals */
+.live-calc-box-original {
+  background: #F8F7F1 !important;
+  border: 1px solid #E5D5A5 !important;
+}
+
+.live-calc-box-discount {
+  background: #FEE2E2 !important;
+  border: 1px solid #FCA5A5 !important;
+}
+
+.live-calc-box-offer {
+  background: #FAF4E5 !important;
+  border: 1px solid #E5D5A5 !important;
+}
+
+.live-calc-box-savings {
+  background: #EEF3ED !important;
+  border: 1px solid #A4D678 !important;
+}
+
+/* 12. Pagination inside Admin */
+.glass-card nav[role="navigation"] a {
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border: 1px solid #E5D5A5 !important;
+}
+
+.glass-card nav[role="navigation"] a:hover {
+  background-color: #EEF3ED !important;
+  color: #174D35 !important;
+  border-color: #174D35 !important;
+}
+
+.glass-card nav[role="navigation"] [aria-current="page"] {
+  background-color: #174D35 !important;
+  color: #FFFFFF !important;
+  border-color: #174D35 !important;
+}

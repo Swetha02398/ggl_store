@@ -3,64 +3,28 @@ import Alpine from 'alpinejs';
 // Setup Alpine
 window.Alpine = Alpine;
 
-// Theme Manager
+// Theme Manager (Locked to standard brand theme: White & Forest Green)
 Alpine.data('themeManager', () => ({
-    darkMode: true,
-    themeColor: 'gold', // 'gold' | 'green' | 'ivory' | 'navy'
+    darkMode: false,
+    themeColor: 'gold',
     themeMenu: false,
     themes: [
-        { id: 'gold', name: 'Royal Gold', badge: 'Classic Luxury', swatch: 'from-amber-400 to-yellow-500', icon: '👑' },
-        { id: 'green', name: 'Golden Green', badge: 'Signature Leaf', swatch: 'from-emerald-600 to-green-400', icon: '🌿' },
-        { id: 'ivory', name: 'Warm Ivory', badge: 'Organic Olive', swatch: 'from-amber-300 via-lime-600 to-emerald-700', icon: '🌾' },
-        { id: 'navy', name: 'Midnight Navy', badge: 'Royal Sapphire', swatch: 'from-blue-600 via-indigo-600 to-amber-400', icon: '💎' },
+        { id: 'gold', name: 'White & Forest Green', badge: 'Signature Theme', swatch: 'from-[#174D35] via-[#C5A04A] to-white', icon: '🌿' }
     ],
     init() {
-        const saved = localStorage.getItem('ggl_theme');
-        if (saved !== null) {
-            this.darkMode = saved === 'dark';
-        } else {
-            this.darkMode = true; // Dark mode is default
-        }
-
-        const savedColor = localStorage.getItem('ggl_theme_color');
-        if (['gold', 'green', 'ivory', 'navy'].includes(savedColor)) {
-            this.themeColor = savedColor;
-        } else {
-            this.themeColor = 'gold'; // Default Royal Gold
-        }
-
-        this.applyTheme();
-    },
-    toggle() {
-        this.darkMode = !this.darkMode;
-        localStorage.setItem('ggl_theme', this.darkMode ? 'dark' : 'light');
-        this.applyTheme();
-    },
-    setThemeColor(color) {
-        if (['gold', 'green', 'ivory', 'navy'].includes(color)) {
-            this.themeColor = color;
-            localStorage.setItem('ggl_theme_color', color);
-            this.applyTheme();
-            this.themeMenu = false;
-        }
-    },
-    get currentThemeName() {
-        const found = this.themes.find(t => t.id === this.themeColor);
-        return found ? found.name : 'Royal Gold';
-    },
-    applyTheme() {
-        if (this.darkMode) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.classList.remove('light');
-        } else {
-            document.documentElement.classList.remove('dark');
+        try {
+            localStorage.removeItem('ggl_theme');
+            localStorage.removeItem('ggl_theme_color');
+            document.documentElement.classList.remove('dark', 'theme-green', 'theme-ivory', 'theme-navy');
             document.documentElement.classList.add('light');
-        }
-
-        document.documentElement.classList.remove('theme-gold', 'theme-green', 'theme-ivory', 'theme-navy');
-        document.documentElement.classList.add('theme-' + this.themeColor);
-        document.documentElement.setAttribute('data-theme-color', this.themeColor);
-    }
+        } catch (e) {}
+    },
+    toggle() {},
+    setThemeColor() {},
+    get currentThemeName() {
+        return 'White & Forest Green';
+    },
+    applyTheme() {}
 }));
 
 // Global Toast System
@@ -126,8 +90,26 @@ window.addToCartAjax = async function (variantId, quantity = 1) {
         });
         const data = await response.json();
         if (data.success) {
+            const count = data.count ?? data.cart_count;
+
+            // Update all cart count badges in header, mobile bottom nav, etc.
+            document.querySelectorAll('.cart-count-badge, #global-cart-count').forEach(badge => {
+                badge.textContent = count;
+                if (count > 0) {
+                    badge.style.display = 'flex';
+                }
+                badge.classList.remove('scale-125');
+                void badge.offsetWidth;
+                badge.classList.add('scale-125');
+                setTimeout(() => badge.classList.remove('scale-125'), 300);
+            });
+
+            // Dispatch global event for reactive UI (Alpine components, drawer, etc.)
+            window.dispatchEvent(new CustomEvent('cart-updated', {
+                detail: { count: count, variantId: variantId, quantity: quantity, data: data }
+            }));
+
             window.showToast(data.message, 'success');
-            setTimeout(() => window.location.reload(), 600);
             return data;
         } else {
             window.showToast(data.message || 'Error adding to cart.', 'error');
@@ -170,9 +152,15 @@ window.buyNowAjax = async function (variantId, quantity = 1) {
     }
 };
 
-Alpine.data('toastHandler', () => ({
-    items: [],
+Alpine.data('toastHandler', (initialItems = []) => ({
+    items: Array.isArray(initialItems) ? [...initialItems] : [],
     init() {
+        this.items.forEach(toast => {
+            setTimeout(() => {
+                this.remove(toast.id);
+            }, toast.duration || 5000);
+        });
+
         window.addEventListener('toast-notify', (e) => {
             const toast = e.detail;
             this.items.push(toast);
@@ -358,6 +346,9 @@ window.GGLValidator = {
     cleanLabel(text) {
         if (!text) return '';
         return text
+            .replace(/&#8377;/g, '')
+            .replace(/&[a-z0-9#]+;/gi, '')
+            .replace(/[₹$€£]/g, '')
             .replace(/[*:\(\)]/g, '')
             .replace(/\(English\)/gi, '')
             .replace(/\(Tamil\)/gi, '')
@@ -372,6 +363,7 @@ window.GGLValidator = {
         const clean = name
             .replace(/\[\d*\]/g, ' ')
             .replace(/variants\s*/gi, 'Variant ')
+            .replace(/\bprice\b/gi, 'MRP')
             .replace(/_/g, ' ')
             .replace(/[\[\]]/g, ' ')
             .trim();
@@ -379,13 +371,30 @@ window.GGLValidator = {
     },
 
     getFieldLabel(field) {
-        if (field.dataset.label) return field.dataset.label;
+        if (field.dataset && field.dataset.label) return this.cleanLabel(field.dataset.label);
+        if (field.getAttribute && field.getAttribute('data-label')) return this.cleanLabel(field.getAttribute('data-label'));
 
         // Try label by 'for'
         if (field.id) {
             const labelFor = document.querySelector(`label[for="${field.id}"]`);
             if (labelFor && labelFor.textContent.trim()) {
                 return this.cleanLabel(labelFor.textContent);
+            }
+        }
+
+        // Try table header if field is in a table cell (td)
+        const td = field.closest('td');
+        if (td) {
+            const tr = td.parentElement;
+            const table = td.closest('table');
+            if (table && tr) {
+                const colIdx = Array.from(tr.children).indexOf(td);
+                if (colIdx >= 0) {
+                    const th = table.querySelector(`thead tr th:nth-child(${colIdx + 1})`);
+                    if (th && th.textContent.trim()) {
+                        return this.cleanLabel(th.textContent);
+                    }
+                }
             }
         }
 
@@ -398,14 +407,17 @@ window.GGLValidator = {
             }
         }
 
-        // Try placeholder
-        if (field.placeholder && field.placeholder.length > 2 && !field.placeholder.includes('••••')) {
-            return this.cleanLabel(field.placeholder);
-        }
-
         // Fallback to name
         if (field.name) {
             return this.cleanName(field.name);
+        }
+
+        // Try placeholder ONLY if it is not numeric/example
+        if (field.placeholder && field.placeholder.length > 2 && !field.placeholder.includes('••••')) {
+            const p = field.placeholder.trim();
+            if (!/^[0-9.,₹$]+$/.test(p) && !/^(e\.g\.|ex:|எ\.கா)/i.test(p)) {
+                return this.cleanLabel(p);
+            }
         }
 
         return this.isTamil() ? 'இப்புலம்' : 'This field';
@@ -708,6 +720,49 @@ window.GGLValidator = {
     },
 
     attachFieldListeners(form) {
+        if (!form._ggl_delegated) {
+            form._ggl_delegated = true;
+
+            form.addEventListener('input', (e) => {
+                const field = e.target;
+                if (!field || !field.matches('input, select, textarea')) return;
+                if (field.classList.contains('input-invalid') || field.classList.contains('border-red-500')) {
+                    const res = this.validateField(field);
+                    if (res.valid) {
+                        this.clearFieldError(field);
+                    } else {
+                        this.showFieldError(field, res.message);
+                    }
+                }
+            });
+
+            form.addEventListener('change', (e) => {
+                const field = e.target;
+                if (!field || !field.matches('input, select, textarea')) return;
+                if (field.classList.contains('input-invalid') || field.classList.contains('border-red-500')) {
+                    const res = this.validateField(field);
+                    if (res.valid) {
+                        this.clearFieldError(field);
+                    } else {
+                        this.showFieldError(field, res.message);
+                    }
+                }
+            });
+
+            form.addEventListener('focusout', (e) => {
+                const field = e.target;
+                if (!field || !field.matches('input, select, textarea')) return;
+                if (field.value || field.hasAttribute('required')) {
+                    const res = this.validateField(field);
+                    if (!res.valid) {
+                        this.showFieldError(field, res.message);
+                    } else {
+                        this.clearFieldError(field);
+                    }
+                }
+            });
+        }
+
         const fields = form.querySelectorAll('input, select, textarea');
         fields.forEach(field => {
             if (field._ggl_bound) return;
@@ -753,6 +808,47 @@ window.GGLValidator = {
             form.setAttribute('novalidate', 'novalidate');
 
             this.attachFieldListeners(form);
+
+            // Delegated listeners for dynamically created inputs (e.g. Alpine x-for tables)
+            form.addEventListener('input', (e) => {
+                const field = e.target;
+                if (!field || !field.classList) return;
+                if (field.classList.contains('input-invalid') || field.classList.contains('border-red-500')) {
+                    const res = this.validateField(field);
+                    if (res.valid) {
+                        this.clearFieldError(field);
+                    } else {
+                        this.showFieldError(field, res.message);
+                    }
+                }
+            });
+
+            form.addEventListener('change', (e) => {
+                const field = e.target;
+                if (!field || !field.classList) return;
+                if (field.classList.contains('input-invalid') || field.classList.contains('border-red-500')) {
+                    const res = this.validateField(field);
+                    if (res.valid) {
+                        this.clearFieldError(field);
+                    } else {
+                        this.showFieldError(field, res.message);
+                    }
+                }
+            });
+
+            form.addEventListener('focusout', (e) => {
+                const field = e.target;
+                if (!field || !field.classList) return;
+                if (field.type === 'submit' || field.type === 'button' || field.type === 'reset' || field.type === 'hidden') return;
+                if (field.value || field.hasAttribute('required')) {
+                    const res = this.validateField(field);
+                    if (!res.valid) {
+                        this.showFieldError(field, res.message);
+                    } else {
+                        this.clearFieldError(field);
+                    }
+                }
+            });
 
             if (!form._ggl_submit_bound) {
                 form._ggl_submit_bound = true;

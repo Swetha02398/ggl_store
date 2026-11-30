@@ -52,11 +52,14 @@ class CheckoutController extends Controller
             }
         }
 
-        return view('site.checkout.index', compact('cart', 'user'));
+        $isRazorpayEnabled = \App\Services\Site\PaymentService::isRazorpayEnabled();
+        $isCodEnabled = \App\Services\Site\PaymentService::isCodEnabled();
+
+        return view('site.checkout.index', compact('cart', 'user', 'isRazorpayEnabled', 'isCodEnabled'));
     }
 
     /**
-     * Process Checkout Form & Generate Razorpay Order.
+     * Process Checkout Form & Generate Payment Order (Razorpay or Cash on Delivery).
      */
     public function process(Request $request): JsonResponse|RedirectResponse
     {
@@ -69,17 +72,109 @@ class CheckoutController extends Controller
             'city' => ['required', 'string', 'max:100'],
             'state' => ['required', 'string', 'max:100'],
             'pincode' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
+            'same_as_billing' => ['nullable'],
+            'shipping_address_line1' => ['nullable', 'string', 'max:255'],
+            'shipping_address_line2' => ['nullable', 'string', 'max:255'],
+            'shipping_city' => ['nullable', 'string', 'max:100'],
+            'shipping_state' => ['nullable', 'string', 'max:100'],
+            'shipping_pincode' => ['nullable', 'string', 'max:10'],
+            'payment_method' => ['nullable', 'string', 'in:razorpay,cash'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
+
+        $sameAsBilling = filter_var($request->input('same_as_billing', true), FILTER_VALIDATE_BOOLEAN);
+
+        // If shipping is different from billing, validate shipping address fields
+        if (!$sameAsBilling) {
+            $request->validate([
+                'shipping_address_line1' => ['required', 'string', 'max:255'],
+                'shipping_city' => ['required', 'string', 'max:100'],
+                'shipping_state' => ['required', 'string', 'max:100'],
+                'shipping_pincode' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
+            ]);
+        }
+
+        $isRazorpayEnabled = \App\Services\Site\PaymentService::isRazorpayEnabled();
+        $isCodEnabled = \App\Services\Site\PaymentService::isCodEnabled();
+
+        $paymentMethod = $request->input('payment_method', $isRazorpayEnabled ? 'razorpay' : 'cash');
+        if (!in_array($paymentMethod, ['razorpay', 'cash'])) {
+            $paymentMethod = $isRazorpayEnabled ? 'razorpay' : 'cash';
+        }
+
+        if ($paymentMethod === 'cash' && !$isCodEnabled) {
+            throw new Exception('Cash on Delivery (COD) is currently not available. Please choose Online Payment.');
+        }
+
+        if ($paymentMethod === 'razorpay' && !$isRazorpayEnabled) {
+            throw new Exception('Online Payment is currently not available. Please choose Cash on Delivery.');
+        }
+
+        $checkoutData = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'address_line1' => $validated['address_line1'],
+            'address_line2' => $validated['address_line2'] ?? null,
+            'city' => $validated['city'],
+            'state' => $validated['state'],
+            'pincode' => $validated['pincode'],
+            'billing_address_line1' => $validated['address_line1'],
+            'billing_address_line2' => $validated['address_line2'] ?? null,
+            'billing_city' => $validated['city'],
+            'billing_state' => $validated['state'],
+            'billing_pincode' => $validated['pincode'],
+            'shipping_address_line1' => $sameAsBilling ? $validated['address_line1'] : ($request->input('shipping_address_line1') ?: $validated['address_line1']),
+            'shipping_address_line2' => $sameAsBilling ? ($validated['address_line2'] ?? null) : $request->input('shipping_address_line2'),
+            'shipping_city' => $sameAsBilling ? $validated['city'] : ($request->input('shipping_city') ?: $validated['city']),
+            'shipping_state' => $sameAsBilling ? $validated['state'] : ($request->input('shipping_state') ?: $validated['state']),
+            'shipping_pincode' => $sameAsBilling ? $validated['pincode'] : ($request->input('shipping_pincode') ?: $validated['pincode']),
+            'payment_method' => $paymentMethod,
+            'notes' => $validated['notes'] ?? null,
+        ];
 
         try {
             $user = Auth::guard('web')->user();
             $cart = $this->cartService->getCart();
 
             // Atomic checkout & inventory deduction
-            $order = $this->checkoutService->processCheckout($validated, $user, $cart);
+            $order = $this->checkoutService->processCheckout($checkoutData, $user, $cart);
 
-            // Generate Razorpay Order
+            // Handle Cash on Delivery (Cash)
+            if ($paymentMethod === 'cash') {
+                // SMS Notification
+                try {
+                    app(\App\Services\Shared\SmsService::class)->sendOrderConfirmation($order);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('SMS warning on COD order: ' . $e->getMessage());
+                }
+
+                // Admin & Customer Email Notifications (S.No 22)
+                try {
+                    $orderNotif = app(\App\Services\Shared\OrderNotificationService::class);
+                    $orderNotif->sendAdminOrderAlert($order);
+                    $orderNotif->sendCustomerOrderConfirmation($order);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Order alert email warning on COD: ' . $e->getMessage());
+                }
+
+                $thankYouUrl = route('site.checkout.thankyou', $order->order_number);
+
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => true,
+                        'is_cash' => true,
+                        'order_id' => $order->id,
+                        'order_number' => $order->order_number,
+                        'redirect_url' => $thankYouUrl,
+                        'message' => 'Your order has been placed successfully with Cash on Delivery.',
+                    ]);
+                }
+
+                return redirect()->route('site.checkout.thankyou', $order->order_number);
+            }
+
+            // Generate Razorpay Order for Online Payment
             $rzpData = $this->paymentService->createRazorpayOrder($order);
 
             // Update pending payment record with razorpay order id
@@ -90,6 +185,7 @@ class CheckoutController extends Controller
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => true,
+                    'is_cash' => false,
                     'order_id' => $order->id,
                     'order_number' => $order->order_number,
                     'razorpay_order_id' => $rzpData['order_id'],

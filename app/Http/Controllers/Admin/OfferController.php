@@ -240,6 +240,16 @@ class OfferController extends Controller
             $msg = "Offer '{$offer->title}' paused.";
         }
 
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'is_active' => $offer->is_active,
+                'status' => $offer->is_active ? 'active' : 'inactive',
+                'label' => $offer->is_active ? 'Active' : 'Inactive',
+                'message' => $msg
+            ]);
+        }
+
         return redirect()->route('admin.offers.index')->with('success', $msg);
     }
 }

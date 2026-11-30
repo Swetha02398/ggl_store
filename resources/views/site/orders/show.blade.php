@@ -181,6 +181,18 @@
                     <p class="text-dark-muted">{{ $order->shipping_address_line2 }}</p>
                 @endif
                 <p class="text-dark-muted">{{ $order->shipping_city }}, {{ $order->shipping_state }} - {{ $order->shipping_pincode }}</p>
+                
+                @if($order->billing_address_line1 && ($order->billing_address_line1 !== $order->shipping_address_line1 || $order->billing_pincode !== $order->shipping_pincode))
+                    <div class="pt-2 border-t border-gold-500/10">
+                        <h4 class="font-bold text-gold-400 text-[10px] uppercase tracking-wider mb-1">Billing Address</h4>
+                        <p class="text-dark-muted">{{ $order->billing_address_line1 }}</p>
+                        @if($order->billing_address_line2)
+                            <p class="text-dark-muted">{{ $order->billing_address_line2 }}</p>
+                        @endif
+                        <p class="text-dark-muted">{{ $order->billing_city }}, {{ $order->billing_state }} - {{ $order->billing_pincode }}</p>
+                    </div>
+                @endif
+
                 <div class="pt-2 border-t border-gold-500/10 text-dark-muted">
                     <p class="font-mono">Phone: +91 {{ $order->customer_phone }}</p>
                     <p>Email: {{ $order->customer_email }}</p>
@@ -205,7 +217,11 @@
 
                 <div class="flex justify-between text-dark-muted">
                     <span>Shipping</span>
-                    <span class="font-mono text-green-400 font-semibold">FREE</span>
+                    @if((float)$order->shipping_fee > 0)
+                        <span class="font-mono text-gold-300 font-semibold">₹{{ number_format($order->shipping_fee, 2) }}</span>
+                    @else
+                        <span class="font-mono text-green-400 font-semibold">FREE</span>
+                    @endif
                 </div>
 
                 <div class="flex justify-between text-sm font-bold pt-2 border-t border-gold-500/20 text-dark-text">
@@ -213,10 +229,24 @@
                     <span class="font-mono text-gold-400">₹{{ number_format($order->total, 2) }}</span>
                 </div>
 
-                <div class="pt-2">
-                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/30">
-                        Paid via Razorpay
-                    </span>
+                <div class="pt-2 flex items-center justify-between">
+                    @php
+                        $orderPayment = $order->payments()->latest()->first();
+                        $isCash = ($order->payment_method === 'cash' || $orderPayment?->payment_gateway === 'cash');
+                    @endphp
+                    @if($isCash)
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/30">
+                            Cash on Delivery (COD)
+                        </span>
+                    @elseif($orderPayment?->status === 'paid')
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/30">
+                            Paid via Razorpay
+                        </span>
+                    @else
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/30">
+                            Payment {{ ucfirst($orderPayment?->status ?? 'pending') }}
+                        </span>
+                    @endif
                 </div>
             </div>
 

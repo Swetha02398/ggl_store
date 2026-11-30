@@ -1,30 +1,20 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark theme-gold" x-data="themeManager()" :class="{ 'dark': darkMode, 'light': !darkMode, 'theme-gold': themeColor === 'gold', 'theme-green': themeColor === 'green', 'theme-ivory': themeColor === 'ivory', 'theme-navy': themeColor === 'navy' }" :data-theme-color="themeColor">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if(request()->isSecure())
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>
         (function() {
             try {
-                var savedDark = localStorage.getItem('ggl_theme');
-                if (savedDark === 'light') {
-                    document.documentElement.classList.remove('dark');
-                    document.documentElement.classList.add('light');
-                } else {
-                    document.documentElement.classList.remove('light');
-                    document.documentElement.classList.add('dark');
-                }
-
-                var validThemes = ['gold', 'green', 'ivory', 'navy'];
-                var savedColor = localStorage.getItem('ggl_theme_color');
-                var activeColor = validThemes.indexOf(savedColor) !== -1 ? savedColor : 'gold';
-
-                validThemes.forEach(function(t) {
-                    document.documentElement.classList.remove('theme-' + t);
-                });
-                document.documentElement.classList.add('theme-' + activeColor);
-                document.documentElement.setAttribute('data-theme-color', activeColor);
+                // Clear any stored dark/alternate theme preference to ensure pristine signature brand theme
+                localStorage.removeItem('ggl_theme');
+                localStorage.removeItem('ggl_theme_color');
+                document.documentElement.classList.remove('dark', 'theme-gold', 'theme-green', 'theme-ivory', 'theme-navy');
+                document.documentElement.classList.add('light');
             } catch (e) {}
         })();
         window.APP_URL = "{{ rtrim(url('/'), '/') }}";
@@ -46,8 +36,11 @@
     ])
 
     <!-- Favicon & Icons -->
-    <link rel="icon" type="image/png" href="{{ asset(config('brand.favicon')) }}">
-    <link rel="apple-touch-icon" href="{{ asset(config('brand.apple_touch_icon')) }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/logo/favicon-32x32.png') }}?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/logo/favicon-16x16.png') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ asset('assets/logo/favicon.png') }}?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/logo/apple-touch-icon.png') }}?v=2">
 
     <!-- Assets defined by child layouts -->
     @yield('assets')
@@ -58,7 +51,7 @@
 
     @stack('styles')
 </head>
-<body class="bg-black text-dark-text antialiased selection:bg-gold-500 selection:text-black min-h-screen flex flex-col overflow-x-clip w-full max-w-full">
+<body class="bg-white text-[#292D27] antialiased selection:bg-[#174D35] selection:text-white min-h-screen flex flex-col overflow-x-clip w-full max-w-full">
     <!-- Branded Loading Screen -->
     @include('global.partials.loading-screen')
 

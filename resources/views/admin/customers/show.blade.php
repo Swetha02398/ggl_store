@@ -27,7 +27,15 @@
         </div>
 
         <div class="glass-card p-5 rounded-xl border border-gold-500/20">
-            <span class="text-[10px] uppercase font-mono text-dark-muted block">Account Info</span>
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase font-mono text-dark-muted block">Account Info</span>
+                <button type="button" 
+                        data-toggle-status="{{ route('admin.customers.toggle-status', $customer->id) }}"
+                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition {{ $customer->is_active ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25' : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' }}"
+                        title="Click to toggle status">
+                    {{ $customer->is_active ? 'Active' : 'Inactive' }}
+                </button>
+            </div>
             <div class="mt-2 space-y-1 text-xs">
                 <p class="text-dark-text">Registered: <span class="font-mono text-gold-400">{{ $customer->created_at->format('d M Y, h:i A') }}</span></p>
                 <p class="text-dark-muted">Customer ID: #{{ $customer->id }}</p>
@@ -50,20 +58,24 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-surface-elevated/80 border-b border-gold-500/20 text-dark-muted uppercase font-mono text-[10px] tracking-wider">
+            <table class="admin-table">
+                <thead>
                     <tr>
-                        <th class="p-3.5">Order Number</th>
-                        <th class="p-3.5">Date</th>
-                        <th class="p-3.5">Items</th>
-                        <th class="p-3.5">Total Amount</th>
-                        <th class="p-3.5 text-center">Status</th>
-                        <th class="p-3.5 text-right">Action</th>
+                        <th class="w-16 text-center">S.No</th>
+                        <th>Order Number</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total Amount</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-right">Action</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gold-500/10">
+                <tbody>
                     @forelse($orders as $order)
-                        <tr class="hover:bg-surface-elevated/40 transition">
+                        <tr>
+                            <td class="text-center font-mono text-xs text-gold-400/80">
+                                {{ ($orders->currentPage() - 1) * $orders->perPage() + $loop->iteration }}
+                            </td>
                             <td class="p-3.5 font-mono font-bold text-gold-400">
                                 {{ $order->order_number }}
                             </td>
@@ -89,7 +101,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-8 text-center text-dark-muted">
+                            <td colspan="7" class="p-8 text-center text-dark-muted">
                                 No purchases recorded for this customer yet.
                             </td>
                         </tr>

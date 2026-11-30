@@ -4,6 +4,7 @@ namespace App\Services\Site;
 
 use App\Models\Shared\Order;
 use App\Models\Shared\Payment;
+use App\Models\Shared\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -11,16 +12,33 @@ class PaymentService
 {
     protected string $keyId;
     protected string $keySecret;
+    protected string $mode;
 
     public function __construct()
     {
-        $this->keyId = env('RAZORPAY_KEY', 'rzp_test_placeholder');
-        $this->keySecret = env('RAZORPAY_SECRET', 'rzp_secret_placeholder');
+        $this->mode = Setting::get('razorpay_mode', env('RAZORPAY_MODE', 'test'));
+        $this->keyId = Setting::get('razorpay_key_id', env('RAZORPAY_KEY', 'rzp_test_placeholder')) ?: 'rzp_test_placeholder';
+        $this->keySecret = Setting::get('razorpay_key_secret', env('RAZORPAY_SECRET', 'rzp_secret_placeholder')) ?: 'rzp_secret_placeholder';
     }
 
     public function getKeyId(): string
     {
         return $this->keyId;
+    }
+
+    public function getMode(): string
+    {
+        return $this->mode;
+    }
+
+    public static function isRazorpayEnabled(): bool
+    {
+        return (bool) Setting::get('razorpay_enabled', '1');
+    }
+
+    public static function isCodEnabled(): bool
+    {
+        return (bool) Setting::get('cod_enabled', '1');
     }
 
     /**
@@ -31,7 +49,12 @@ class PaymentService
         $amountInPaise = (int) round($order->total * 100);
 
         // If placeholder/test key without network or mock testing
-        if ($this->keyId === 'rzp_test_placeholder' || empty($this->keySecret) || app()->environment('testing')) {
+        $isMock = in_array($this->keyId, ['rzp_test_placeholder', 'rzp_test_xxxxxxxxxxxxxx', ''])
+            || empty($this->keySecret)
+            || $this->keySecret === 'xxxxxxxxxxxxxxxxxxxxxx'
+            || app()->environment('testing');
+
+        if ($isMock) {
             $mockOrderId = 'order_mock_' . uniqid() . '_' . $order->id;
             return [
                 'order_id' => $mockOrderId,

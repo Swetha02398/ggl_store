@@ -136,24 +136,28 @@ class ProductController extends Controller
                     if ($isDefault) $hasDefault = true;
 
                     $vSku = !empty($vData['sku']) ? $vData['sku'] : $product->sku . '-' . strtoupper(Str::slug($vData['label']));
+                    $comparePrice = !empty($vData['compare_price']) ? $vData['compare_price'] : (!empty($product->mrp) ? $product->mrp : null);
+                    $price = !empty($vData['price']) ? $vData['price'] : (!empty($product->selling_price) ? $product->selling_price : $product->mrp);
 
                     ProductVariant::create([
                         'product_id' => $product->id,
                         'label' => $vData['label'],
                         'label_ta' => $vData['label_ta'] ?? null,
                         'sku' => $vSku,
-                        'price' => $vData['price'],
+                        'compare_price' => $comparePrice,
+                        'price' => $price,
                         'stock' => $vData['stock'],
                         'is_default' => $isDefault,
                     ]);
                 }
             } else {
-                // Create single default variant matching product MRP
+                // Create single default variant matching product MRP and selling price
                 ProductVariant::create([
                     'product_id' => $product->id,
                     'label' => 'Standard Pack',
                     'sku' => $product->sku . '-STD',
-                    'price' => $product->mrp,
+                    'compare_price' => $product->mrp,
+                    'price' => $product->selling_price ?? $product->mrp,
                     'stock' => 10,
                     'is_default' => true,
                 ]);
@@ -228,6 +232,8 @@ class ProductController extends Controller
             if (!empty($submittedVariants)) {
                 foreach ($submittedVariants as $idx => $vData) {
                     $vSku = !empty($vData['sku']) ? $vData['sku'] : $product->sku . '-' . strtoupper(Str::slug($vData['label']));
+                    $vComparePrice = !empty($vData['compare_price']) ? $vData['compare_price'] : (!empty($product->mrp) ? $product->mrp : null);
+                    $vPrice = !empty($vData['price']) ? $vData['price'] : (!empty($product->selling_price) ? $product->selling_price : $product->mrp);
 
                     if (!empty($vData['id'])) {
                         $variant = ProductVariant::where('product_id', $product->id)->find($vData['id']);
@@ -236,7 +242,8 @@ class ProductController extends Controller
                                 'label' => $vData['label'],
                                 'label_ta' => $vData['label_ta'] ?? null,
                                 'sku' => $vSku,
-                                'price' => $vData['price'],
+                                'compare_price' => $vComparePrice,
+                                'price' => $vPrice,
                                 'stock' => $vData['stock'],
                                 'is_default' => !empty($vData['is_default']),
                             ]);
@@ -250,7 +257,8 @@ class ProductController extends Controller
                         'label' => $vData['label'],
                         'label_ta' => $vData['label_ta'] ?? null,
                         'sku' => $vSku,
-                        'price' => $vData['price'],
+                        'compare_price' => $vComparePrice,
+                        'price' => $vPrice,
                         'stock' => $vData['stock'],
                         'is_default' => !empty($vData['is_default']),
                     ]);
@@ -318,5 +326,24 @@ class ProductController extends Controller
         ProductImage::where('product_id', $productId)->where('id', $imageId)->update(['is_primary' => true]);
 
         return back()->with('success', 'Primary display image updated.');
+    }
+
+    public function toggleStatus(int $id, Request $request)
+    {
+        $product = Product::findOrFail($id);
+        $product->status = $product->status === 'active' ? 'inactive' : 'active';
+        $product->save();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'status' => $product->status,
+                'is_active' => $product->status === 'active',
+                'label' => $product->status === 'active' ? 'Active' : 'Inactive',
+                'message' => "Product status updated to {$product->status}."
+            ]);
+        }
+
+        return back()->with('success', "Product {$product->name} status set to {$product->status}.");
     }
 }

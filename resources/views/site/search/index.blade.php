@@ -40,7 +40,7 @@
                            @focus="if(suggestions.length) showDropdown = true"
                            placeholder="{{ __('Search our pure natural harvests...') }}" 
                            autocomplete="off"
-                           class="w-full pl-12 pr-28 py-3.5 rounded-2xl bg-dark-surface/90 border border-gold-500/40 text-white placeholder-dark-muted text-sm focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400/50 shadow-2xl backdrop-blur-xl">
+                           class="w-full pl-12 pr-28 py-3.5 rounded-2xl bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] text-sm focus:outline-none focus:border-[#174D35] focus:ring-1 focus:ring-[#174D35] shadow-lg">
                     
                     <svg class="w-5 h-5 absolute left-4 top-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     
@@ -57,7 +57,7 @@
                     <a :href="item.url" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gold-500/10 transition group">
                         <img :src="item.thumbnail" :alt="item.name" class="w-10 h-10 object-contain rounded-lg bg-black/40 p-1 border border-white/10 shrink-0">
                         <div class="flex-1 min-w-0">
-                            <span class="text-xs font-semibold text-white group-hover:text-gold-300 truncate block" x-text="item.name"></span>
+                            <span class="text-xs font-semibold text-[#174D35] group-hover:text-[#9A6B15] truncate block" x-text="item.name"></span>
                             <span class="text-[10px] text-dark-muted" x-text="item.category"></span>
                         </div>
                         <div class="text-right shrink-0">

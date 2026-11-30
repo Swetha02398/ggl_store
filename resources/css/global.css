@@ -14,46 +14,53 @@ html, body {
 }
 
 :root, .theme-gold {
-  color-scheme: dark;
-  /* Gold RGB Channels (Royal Gold theme - DEFAULT) */
-  --color-gold-300-rgb: 232 216 184;
-  --color-gold-400-rgb: 213 174 103;
-  --color-gold-500-rgb: 200 168 88;
-  --color-gold-700-rgb: 168 120 24;
+  color-scheme: light;
+  /* Gold RGB Channels (Final Official GGL Theme: White + Forest Green + Gold) */
+  --color-gold-300-rgb: 229 213 165; /* #E5D5A5 Light Gold */
+  --color-gold-400-rgb: 197 160 74;  /* #C5A04A Champagne Gold */
+  --color-gold-500-rgb: 178 138 54;  /* #B28A36 Product Price Gold */
+  --color-gold-700-rgb: 213 165 43;  /* #D5A52B Discount Badges */
   --color-gold-900-rgb: 122 84 16;
 
-  /* Gold (from logo) */
+  /* Theme Tokens */
+  --gold-border: #E5D5A5;
+  --gold-accent: #C5A04A;
+  --gold-badge: #D5A52B;
+  --gold-price: #B28A36;
   --gold-900: #7A5410;
-  --gold-700: #A87818;
-  --gold-500: #C8A858;
-  --gold-400: #D5AE67;
-  --gold-300: #E8D8B8;
-  --gold-gradient: linear-gradient(135deg, #A87818 0%, #D5AE67 45%, #C8A858 70%, #A87818 100%);
-  --gold-gradient-hover: linear-gradient(135deg, #D5AE67 0%, #C8A858 50%, #A87818 100%);
+  --gold-700: #B28A36;
+  --gold-500: #C5A04A;
+  --gold-400: #D5A52B;
+  --gold-300: #E5D5A5;
+  --gold-gradient: linear-gradient(135deg, #174D35 0%, #315C36 50%, #C5A04A 100%);
+  --gold-gradient-hover: linear-gradient(135deg, #376B48 0%, #174D35 100%);
 
-  /* Leaf Green (from logo) */
-  --green-800: #1F5E2E;
-  --green-600: #3C861E;
-  --green-500: #639C38;
-  --green-400: #8AB45B;
-  --green-300: #A4C639;
-  --green-gradient: linear-gradient(135deg, #3C861E 0%, #639C38 50%, #A4C639 100%);
-  --green-gradient-hover: linear-gradient(135deg, #639C38 0%, #A4C639 50%, #3C861E 100%);
+  /* Forest Green Palette */
+  --green-800: #103B29;
+  --green-600: #174D35;
+  --green-500: #315C36;
+  --green-400: #376B48;
+  --green-300: #EEF3ED;
+  --green-gradient: linear-gradient(135deg, #174D35 0%, #315C36 50%, #376B48 100%);
+  --green-gradient-hover: linear-gradient(135deg, #376B48 0%, #174D35 100%);
 
-  /* Dark theme (DEFAULT) */
-  --bg: #000000;
-  --bg-elevated: #0B0B0B;
-  --surface: #141414;
-  --surface-glass: rgba(255, 255, 255, 0.05);
-  --border: rgba(200, 168, 88, 0.25);
-  --text: #F5F1E8;
-  --text-muted: #A59F90;
+  /* Neutrals & Surfaces (65% White, 25% Green, 10% Gold) */
+  --bg: #FFFFFF;
+  --bg-elevated: #F8F7F1;
+  --surface: #FFFFFF;
+  --surface-sage: #EEF3ED;
+  --surface-glass: rgba(255, 255, 255, 0.95);
+  --border: #E5D5A5;
+  --border-subtle: rgba(229, 213, 165, 0.5);
+  --text: #292D27;
+  --text-muted: #5C6658;
+  --heading: #174D35;
 
   /* Status */
-  --success: #3C861E;
-  --warning: #D5AE67;
+  --success: #174D35;
+  --warning: #D5A52B;
   --danger: #C0392B;
-  --info: #4A90A4;
+  --info: #315C36;
 }
 
 /* ===================================================
@@ -319,12 +326,17 @@ html, body {
 .light:not(.theme-green):not(.theme-ivory):not(.theme-navy) {
   color-scheme: light;
   --bg: #FFFFFF;
-  --bg-elevated: #F8F5EE;
-  --surface: #FAF7F0;
-  --surface-glass: rgba(200, 168, 88, 0.08);
-  --border: rgba(168, 120, 24, 0.3);
-  --text: #1A1A1A;
-  --text-muted: #555555;
+  --bg-elevated: #F8F7F1;
+  --surface: #FFFFFF;
+  --surface-sage: #EEF3ED;
+  --surface-glass: rgba(255, 255, 255, 0.95);
+  --border: #E5D5A5;
+  --border-subtle: rgba(229, 213, 165, 0.5);
+  --text: #292D27;
+  --text-muted: #5C6658;
+  --heading: #174D35;
+  --gold-price: #B28A36;
+  --gold-badge: #D5A52B;
 }
 
 /* Light mode for Golden Green theme */
@@ -423,84 +435,289 @@ html[lang="ta"] [class*="tracking-"] {
 }
 
 .glass-card {
-  background: radial-gradient(100% 100% at 50% 0%, rgba(200, 168, 88, 0.08) 0%, rgba(20, 20, 20, 0.6) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
+  background: #FFFFFF;
+  border: 1px solid #E5D5A5;
+  box-shadow: 0 4px 18px rgba(23, 77, 53, 0.05);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-card:hover {
-  border-color: rgba(200, 168, 88, 0.6);
-  box-shadow: 0 0 24px rgba(200, 168, 88, 0.3);
+  border-color: #C5A04A;
+  box-shadow: 0 8px 28px rgba(23, 77, 53, 0.12), 0 0 12px rgba(197, 160, 74, 0.2);
   transform: translateY(-3px);
 }
 
 .glass-header {
-  background: rgba(0, 0, 0, 0.75);
+  background: #FFFFFF !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #E5D5A5;
 }
 
 .light .glass-header {
-  background: rgba(255, 255, 255, 0.85);
+  background: #FFFFFF !important;
 }
 
-/* Gold Gradient Text */
-.gold-gradient-text {
-  background: var(--gold-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* ===================================================
+   LIGHT MODE TEXT CONTRAST & VISIBILITY GUARANTEES
+   =================================================== */
+.light .text-dark-text {
+  color: #292D27 !important;
 }
 
+.light .text-dark-muted {
+  color: #5C6658 !important;
+}
+
+/* Ensure gold / amber text colors have strong, readable contrast on light backgrounds */
+.light .text-gold-400:not(.hero-banner-title):not(.hero-banner-pill):not(.hero-banner-badge) {
+  color: #8A641A !important;
+}
+
+.light .text-amber-300:not(.hero-banner-title):not(.hero-banner-pill):not(.hero-banner-badge) {
+  color: #8A641A !important;
+}
+
+.light .text-amber-400:not(.hero-banner-title):not(.hero-banner-pill):not(.hero-banner-badge) {
+  color: #8A641A !important;
+}
+
+.light .text-amber-500:not(.hero-banner-title):not(.hero-banner-pill):not(.hero-banner-badge) {
+  color: #8A641A !important;
+}
+
+/* Ensure headings and body in prose on light backgrounds are dark & clear */
+.light .prose {
+  color: #292D27 !important;
+}
+.light .prose p,
+.light .prose li,
+.light .prose span {
+  color: #292D27 !important;
+}
+.light .prose h1,
+.light .prose h2,
+.light .prose h3,
+.light .prose h4 {
+  color: #174D35 !important;
+}
+.light .prose strong {
+  color: #174D35 !important;
+}
+.light .prose a {
+  color: #174D35 !important;
+  text-decoration: underline;
+}
+
+/* If prose-invert is present in light mode, override to high-contrast dark text */
+.light .prose.prose-invert,
+.light .prose-invert {
+  --tw-prose-invert-body: #292D27 !important;
+  --tw-prose-invert-headings: #174D35 !important;
+  --tw-prose-invert-lead: #5C6658 !important;
+  --tw-prose-invert-links: #174D35 !important;
+  --tw-prose-invert-bold: #174D35 !important;
+  --tw-prose-invert-counters: #5C6658 !important;
+  --tw-prose-invert-bullets: #C5A04A !important;
+  --tw-prose-invert-hr: #E5D5A5 !important;
+  --tw-prose-invert-quotes: #174D35 !important;
+  --tw-prose-invert-quote-borders: #C5A04A !important;
+  --tw-prose-invert-captions: #5C6658 !important;
+  --tw-prose-invert-code: #174D35 !important;
+  --tw-prose-invert-pre-code: #292D27 !important;
+  --tw-prose-invert-pre-bg: #EEF3ED !important;
+  --tw-prose-invert-th-borders: #E5D5A5 !important;
+  --tw-prose-invert-td-borders: #EEF3ED !important;
+  color: #292D27 !important;
+}
+
+/* Light mode form controls */
+.light input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="hidden"]),
+.light select,
+.light textarea {
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border-color: #E5D5A5 !important;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #8F998A !important;
+  opacity: 1 !important;
+}
+
+.light select option {
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+}
+
+/* Dark surface classes on light theme should be clean white/light surfaces */
+.light .glass-card .bg-dark-surface,
+.light .glass-card .bg-surface-elevated,
+.light .glass-card .bg-surface-elevated\/70,
+.light .glass-card .bg-dark-surface\/80,
+.light .glass-card .bg-dark-surface\/90,
+.light .glass-card .bg-dark-surface\/60,
+.light .glass-panel .bg-dark-surface,
+.light .glass-panel .bg-surface-elevated {
+  background-color: #FFFFFF;
+  color: #292D27;
+  border-color: #E5D5A5;
+}
+
+.light .glass-card label,
+.light .glass-panel label {
+  color: #292D27;
+}
+
+/* Brand Headings: Deep Forest Green #174D35 for Crisp, Flawless Contrast */
+.gold-gradient-text,
 .green-gradient-text {
-  background: var(--green-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #174D35 !important;
+  -webkit-text-fill-color: #174D35 !important;
+  background: none !important;
+  background-clip: initial !important;
+  -webkit-background-clip: initial !important;
 }
 
-/* Buttons */
-.btn-gold {
-  background: var(--gold-gradient);
-  color: #000000;
+/* Primary Buttons: Forest Green (#174D35) -> Hover: Leaf Green (#376B48) */
+.btn-gold, .btn-primary {
+  background: #174D35 !important;
+  color: #FFFFFF !important;
   font-weight: 600;
   transition: all 0.25s ease;
-  box-shadow: 0 2px 10px rgba(168, 120, 24, 0.25);
+  box-shadow: 0 2px 10px rgba(23, 77, 53, 0.25);
 }
 
-.btn-gold:hover {
-  background: var(--gold-gradient-hover);
-  box-shadow: 0 0 24px rgba(200, 168, 88, 0.45);
+.btn-gold:hover, .btn-primary:hover {
+  background: #376B48 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(55, 107, 72, 0.35);
   transform: translateY(-2px);
 }
 
 .btn-green {
-  background: var(--green-gradient);
-  color: #FFFFFF;
+  background: #174D35 !important;
+  color: #FFFFFF !important;
   font-weight: 600;
   transition: all 0.25s ease;
-  box-shadow: 0 2px 10px rgba(60, 134, 30, 0.25);
+  box-shadow: 0 2px 10px rgba(23, 77, 53, 0.25);
 }
 
 .btn-green:hover {
-  background: var(--green-gradient-hover);
-  box-shadow: 0 0 24px rgba(99, 156, 56, 0.45);
+  background: #376B48 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(55, 107, 72, 0.35);
   transform: translateY(-2px);
 }
 
 .btn-outline-gold {
-  border: 1px solid var(--gold-500);
-  color: var(--gold-400);
-  background: transparent;
+  border: 1px solid #174D35 !important;
+  color: #174D35 !important;
+  background: transparent !important;
   transition: all 0.25s ease;
 }
 
 .btn-outline-gold:hover {
-  background: rgba(200, 168, 88, 0.15);
-  border-color: var(--gold-300);
-  color: var(--gold-300);
-  box-shadow: 0 0 16px rgba(200, 168, 88, 0.3);
+  background: #EEF3ED !important;
+  border-color: #376B48 !important;
+  color: #174D35 !important;
+  box-shadow: 0 2px 10px rgba(23, 77, 53, 0.15);
+}
+
+/* Category Cards: Light Sage Green #EEF3ED */
+.category-card {
+  background-color: #EEF3ED !important;
+  border: 1px solid #E5D5A5 !important;
+  border-radius: 1rem;
+  transition: all 0.3s ease;
+}
+
+.category-card:hover {
+  background-color: #E2ECE1 !important;
+  border-color: #C5A04A !important;
+  transform: translateY(-3px);
+}
+
+/* Product Cards: Pure White #FFFFFF with Light Gold #E5D5A5 Border */
+.product-card {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E5D5A5 !important;
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px rgba(23, 77, 53, 0.04);
+  transition: all 0.3s ease;
+}
+
+.product-card:hover {
+  border-color: #C5A04A !important;
+  box-shadow: 0 8px 24px rgba(23, 77, 53, 0.1);
+  transform: translateY(-3px);
+}
+
+/* Section Headings: Dark Green #174D35 (Do not override banners or elements marked text-white) */
+.section-heading,
+h1.font-heading:not(.text-white):not([class*="text-white"]):not(.hero-banner-title),
+h2.font-heading:not(.text-white):not([class*="text-white"]),
+h3.font-heading:not(.text-white):not([class*="text-white"]) {
+  color: #174D35;
+}
+
+/* Hero Banner & Dark Banner Guaranteed Pure White High-Contrast Typography */
+.hero-banner-title,
+.hero-banner-title *,
+h1.hero-banner-title {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+}
+
+.hero-banner-subtitle,
+.hero-banner-subtitle * {
+  color: #F8F7F1 !important;
+  -webkit-text-fill-color: #F8F7F1 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6) !important;
+}
+
+.hero-banner-badge {
+  color: #FFFFFF !important;
+  background-color: rgba(197, 160, 74, 0.3) !important;
+  border-color: rgba(229, 213, 165, 0.6) !important;
+}
+
+.hero-banner-pill {
+  color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(229, 213, 165, 0.5) !important;
+}
+
+/* Product Titles: Charcoal #292D27 */
+.product-title {
+  color: #292D27 !important;
+  font-weight: 600;
+}
+
+/* Product Prices: Gold #B28A36 */
+.product-price, .price-gold {
+  color: #B28A36 !important;
+  font-weight: 700;
+}
+
+/* Discount Badges: Gold #D5A52B */
+.discount-badge, .badge-gold {
+  background-color: #D5A52B !important;
+  color: #FFFFFF !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  box-shadow: 0 2px 6px rgba(213, 165, 43, 0.3);
+}
+
+/* Coupon Section: Light Sage #EEF3ED */
+.coupon-section {
+  background-color: #EEF3ED !important;
+  border: 1px dashed #E5D5A5 !important;
+  border-radius: 1rem;
 }
 
 /* Hairline Borders */
@@ -516,23 +733,277 @@ html[lang="ta"] [class*="tracking-"] {
   border-bottom: 1px solid var(--border);
 }
 
-/* Custom Scrollbar */
+/* Custom Golden Scrollbar (No Black Tracks) */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B0B0B;
+  background: #F8F7F1;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #7A5410;
-  border-radius: 4px;
+  background: #C5A04A;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 213, 165, 0.4);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #C8A858;
+  background: #9A6B15;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #C5A04A #F8F7F1;
+}
+
+/* ===================================================
+   DARK GOLD PREMIUM ENHANCEMENT SYSTEM
+   Gold glow, shimmer, pulse, ambient effects
+   =================================================== */
+
+/* ── Gold Shimmer Sweep on Cards ── */
+@keyframes goldShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.glass-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(200, 168, 88, 0.07) 50%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  animation: goldShimmer 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.glass-card:hover {
+  border-color: rgba(200, 168, 88, 0.65) !important;
+  box-shadow:
+    0 0 24px rgba(200, 168, 88, 0.28),
+    0 0 60px rgba(200, 168, 88, 0.10),
+    inset 0 1px 0 rgba(200, 168, 88, 0.15) !important;
+  transform: translateY(-4px) !important;
+}
+
+/* ── Gold Ambient Glow on Buttons ── */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: rgba(255, 255, 255, 0.18);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+  pointer-events: none;
+}
+
+.btn-gold:hover::after {
+  left: 130%;
+}
+
+.btn-gold:hover {
+  box-shadow:
+    0 0 20px rgba(200, 168, 88, 0.55),
+    0 0 40px rgba(200, 168, 88, 0.20),
+    0 4px 15px rgba(168, 120, 24, 0.40) !important;
+  transform: translateY(-3px) !important;
+}
+
+/* ── Gold Pulse Ring on CTA Buttons ── */
+@keyframes goldPulseRing {
+  0%   { box-shadow: 0 0 0 0 rgba(200, 168, 88, 0.45); }
+  70%  { box-shadow: 0 0 0 10px rgba(200, 168, 88, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 168, 88, 0); }
+}
+
+.btn-gold-pulse {
+  animation: goldPulseRing 2.2s ease-out infinite;
+}
+
+/* ── Ambient Gold Glow Panel (hero sections) ── */
+.gold-ambient {
+  position: relative;
+}
+
+.gold-ambient::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(200, 168, 88, 0.6), transparent);
+  border-radius: 50%;
+}
+
+/* ── Gold Divider Line ── */
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 168, 88, 0.5), transparent);
+  border: none;
+  margin: 0;
+}
+
+/* ── Gold Top Border Accent on Sections ── */
+.gold-top-line {
+  border-top: 1px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+
+.gold-top-line::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 168, 88, 0.55), transparent);
+}
+
+/* ── Premium Dark Surface (deep dark card) ── */
+.surface-premium {
+  background: linear-gradient(145deg, #111111 0%, #0A0A0A 100%);
+  border: 1px solid rgba(200, 168, 88, 0.18);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(200, 168, 88, 0.08);
+  transition: all 0.3s ease;
+}
+
+.surface-premium:hover {
+  border-color: rgba(200, 168, 88, 0.35);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.7),
+    0 0 20px rgba(200, 168, 88, 0.12),
+    inset 0 1px 0 rgba(200, 168, 88, 0.12);
+}
+
+/* ── Gold Text Glow ── */
+.gold-text-glow {
+  text-shadow:
+    0 0 20px rgba(200, 168, 88, 0.5),
+    0 0 40px rgba(200, 168, 88, 0.2);
+}
+
+/* ── Gold Icon Glow ── */
+.gold-icon-glow {
+  filter: drop-shadow(0 0 6px rgba(200, 168, 88, 0.6));
+}
+
+/* ── Shimmer Skeleton Loader ── */
+@keyframes skeletonShimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton-dark {
+  background: linear-gradient(
+    90deg,
+    #1a1a1a 25%,
+    #252525 50%,
+    #1a1a1a 75%
+  );
+  background-size: 800px 100%;
+  animation: skeletonShimmer 1.6s infinite linear;
+  border-radius: 6px;
+}
+
+/* ── Gold Outline Button Enhanced ── */
+.btn-outline-gold:hover {
+  background: rgba(200, 168, 88, 0.12) !important;
+  border-color: rgba(200, 168, 88, 0.8) !important;
+  color: var(--gold-300) !important;
+  box-shadow:
+    0 0 16px rgba(200, 168, 88, 0.25),
+    inset 0 0 12px rgba(200, 168, 88, 0.05) !important;
+}
+
+/* ── Scrollbar Enhanced (Pure Gold) ── */
+::-webkit-scrollbar-track {
+  background: #F8F7F1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C5A04A;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 213, 165, 0.5);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9A6B15;
+}
+
+/* ── Gold Focus Ring (for inputs, links) ── */
+.gold-focus:focus,
+.gold-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(200, 168, 88, 0.45);
+}
+
+/* ── Particle Dot Accent ── */
+.gold-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--gold-500);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(200, 168, 88, 0.6);
+  display: inline-block;
+}
+
+/* ── Section Badge (Premium Label) ── */
+.badge-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 168, 88, 0.35);
+  background: rgba(200, 168, 88, 0.08);
+  color: var(--gold-400);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Hover Gold Border Flash ── */
+@keyframes goldBorderFlash {
+  0%, 100% { border-color: rgba(200, 168, 88, 0.2); }
+  50%       { border-color: rgba(200, 168, 88, 0.6); }
+}
+
+.gold-border-animate {
+  animation: goldBorderFlash 3s ease-in-out infinite;
+}
+
+/* ── Card Inner Gold Gradient Top ── */
+.card-gold-top {
+  border-top: 2px solid transparent;
+  background-image: linear-gradient(#111, #111),
+    linear-gradient(90deg, #A87818, #D5AE67, #C8A858, #A87818);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
 }
 
 /* Frontend Form Validation Styling */

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shared\VideoAd;
+use App\Services\Shared\SortOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -130,7 +131,10 @@ class VideoAdController extends Controller
             'button_text_ta' => $validated['button_text_ta'] ?? 'இப்போதே வாங்குங்கள்',
             'button_link' => $validated['button_link'] ?? '/products',
             'placement' => $validated['placement'],
-            'sort_order' => $validated['sort_order'] ?? 0,
+            'sort_order' => SortOrderService::resolveStoreOrder(
+                VideoAd::class,
+                isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : null
+            ),
             'is_muted' => $request->boolean('is_muted', true),
             'is_loop' => $request->boolean('is_loop', true),
             'is_autoplay' => $request->boolean('is_autoplay', true),
@@ -225,7 +229,10 @@ class VideoAdController extends Controller
             'button_text_ta' => $validated['button_text_ta'] ?? 'இப்போதே வாங்குங்கள்',
             'button_link' => $validated['button_link'] ?? '/products',
             'placement' => $validated['placement'],
-            'sort_order' => $validated['sort_order'] ?? 0,
+            'sort_order' => SortOrderService::resolveUpdateOrder(
+                $videoAd,
+                isset($validated['sort_order']) && $validated['sort_order'] !== '' ? (int) $validated['sort_order'] : null
+            ),
             'is_muted' => $request->boolean('is_muted', true),
             'is_loop' => $request->boolean('is_loop', true),
             'is_autoplay' => $request->boolean('is_autoplay', true),
@@ -265,6 +272,17 @@ class VideoAdController extends Controller
         $videoAd->save();
 
         $statusText = $videoAd->is_active ? 'activated' : 'deactivated';
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'is_active' => $videoAd->is_active,
+                'status' => $videoAd->is_active ? 'active' : 'inactive',
+                'label' => $videoAd->is_active ? 'Active' : 'Inactive',
+                'message' => "Ad has been {$statusText}."
+            ]);
+        }
+
         return redirect()->route('admin.video-ads.index')->with('success', "Ad has been {$statusText}.");
     }
 }

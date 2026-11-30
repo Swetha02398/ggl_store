@@ -38,32 +38,32 @@
         <!-- Category Scope Tabs -->
         <div class="flex items-center flex-wrap gap-2">
             <a href="{{ route('admin.categories.index', array_merge(request()->except(['page', 'type']), ['type' => 'all'])) }}"
-               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? 'all') === 'all' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-dark-surface/80 text-dark-muted hover:text-white border border-gold-500/20' }}">
+               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? 'all') === 'all' ? 'bg-[#174D35] text-white border border-[#174D35] shadow-sm font-bold' : 'bg-white text-[#292D27] hover:text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5]' }}">
                 All Categories ({{ $totalCount ?? $categories->total() }})
             </a>
             <a href="{{ route('admin.categories.index', array_merge(request()->except(['page', 'type']), ['type' => 'main'])) }}"
-               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? '') === 'main' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-dark-surface/80 text-dark-muted hover:text-white border border-gold-500/20' }}">
+               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? '') === 'main' ? 'bg-[#174D35] text-white border border-[#174D35] shadow-sm font-bold' : 'bg-white text-[#292D27] hover:text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5]' }}">
                 Main Ranges ({{ $mainCount ?? 0 }})
             </a>
             <a href="{{ route('admin.categories.index', array_merge(request()->except(['page', 'type']), ['type' => 'sub'])) }}"
-               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? '') === 'sub' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-dark-surface/80 text-dark-muted hover:text-white border border-gold-500/20' }}">
+               class="px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition {{ ($type ?? '') === 'sub' ? 'bg-[#174D35] text-white border border-[#174D35] shadow-sm font-bold' : 'bg-white text-[#292D27] hover:text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5]' }}">
                 Subcategories ({{ $subCount ?? 0 }})
             </a>
         </div>
 
         <!-- Filter Bar -->
         <div class="glass-card p-4 rounded-xl border border-gold-500/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            <form method="GET" action="{{ route('admin.categories.index') }}" class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+            <form method="GET" action="{{ route('admin.categories.index') }}" class="admin-filter-form flex flex-wrap items-center gap-3 w-full lg:w-auto">
                 <input type="hidden" name="type" value="{{ $type ?? 'all' }}">
 
                 <div class="relative flex-1 sm:w-64">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search category name, slug..."
-                           class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400">
-                    <svg class="w-4 h-4 absolute left-3 top-2.5 text-dark-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                           class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">
+                    <svg class="w-4 h-4 absolute left-3 top-2.5 text-[#8F998A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
 
                 <div class="w-full sm:w-auto">
-                    <select name="parent_id" onchange="this.form.submit()" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
+                    <select name="parent_id" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                         <option value="">All Parent Ranges</option>
                         @foreach($parentCategories as $parent)
                             <option value="{{ $parent->id }}" {{ request('parent_id') == $parent->id ? 'selected' : '' }}>
@@ -74,29 +74,28 @@
                 </div>
 
                 <div class="w-full sm:w-auto">
-                    <select name="per_page" onchange="this.form.submit()" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white focus:outline-none focus:border-gold-400">
-                        <option value="25" {{ request('per_page', 50) == 25 ? 'selected' : '' }}>25 per page</option>
-                        <option value="50" {{ request('per_page', 50) == 50 ? 'selected' : '' }}>50 per page</option>
-                        <option value="100" {{ request('per_page', 50) == 100 ? 'selected' : '' }}>100 per page</option>
+                    <select name="per_page" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
+                        <option value="10" {{ request('per_page', 10) == 10 ? 'selected' : '' }}>10 per page</option>
+                        <option value="25" {{ request('per_page', 10) == 25 ? 'selected' : '' }}>25 per page</option>
+                        <option value="50" {{ request('per_page', 10) == 50 ? 'selected' : '' }}>50 per page</option>
                     </select>
                 </div>
 
-                <button type="submit" class="px-4 py-2 rounded-lg bg-gold-500/10 text-gold-300 text-xs font-semibold hover:bg-gold-500/20">Filter</button>
-                @if(request('search') || request('parent_id') || request('type') != 'all')
-                    <a href="{{ route('admin.categories.index') }}" class="text-xs text-dark-muted hover:text-white underline">Clear</a>
-                @endif
+                <div class="admin-filter-actions flex items-center gap-2 w-full sm:w-44 shrink-0">
+                    <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">Filter</button>
+                    <a href="{{ route('admin.categories.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
+                </div>
             </form>
-
-            <span class="text-xs text-dark-muted font-mono self-end lg:self-center">Showing {{ $categories->count() }} of {{ $categories->total() }} Categories</span>
         </div>
     </div>
 
-    <!-- Category Table -->
-    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+    <!-- Category Table Container -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden" id="admin-table-container">
         <div class="overflow-x-auto">
             <table class="admin-table">
                 <thead>
                     <tr>
+                        <th class="w-16 text-center">S.No</th>
                         <th>Category</th>
                         <th>Parent Group</th>
                         <th>Products</th>
@@ -108,28 +107,33 @@
                 <tbody>
                     @forelse($categories as $category)
                         <tr class="{{ $category->parent_id ? 'bg-dark-surface/30' : '' }}">
+                            <td class="text-center font-mono text-xs text-gold-400/80">
+                                {{ ($categories->currentPage() - 1) * $categories->perPage() + $loop->iteration }}
+                            </td>
                             <td>
                                 <div class="flex items-center gap-3 {{ $category->parent_id ? 'pl-4 sm:pl-6' : '' }}">
                                     @if($category->parent_id)
                                         <span class="text-gold-400/60 font-mono text-xs select-none">&#x2514;&#x2500;</span>
                                     @endif
-                                    <div class="w-10 h-10 rounded-lg bg-dark-surface/80 border border-gold-500/20 overflow-hidden flex items-center justify-center shrink-0">
+                                    <a href="{{ route('admin.categories.show', $category->id) }}" class="w-10 h-10 rounded-lg bg-dark-surface/80 border border-gold-500/20 overflow-hidden flex items-center justify-center shrink-0 hover:border-gold-400 transition" title="View Category Details">
                                         @if($category->image)
                                             <img src="{{ asset($category->image) }}" alt="{{ $category->name }}" class="w-full h-full object-cover">
                                         @else
                                             <span class="text-xs font-bold text-gold-400 font-heading">{{ substr($category->name, 0, 1) }}</span>
                                         @endif
-                                    </div>
+                                    </a>
                                     <div>
-                                        <div class="font-semibold text-white text-sm flex items-center gap-2">
-                                            <span>{{ $category->name }}</span>
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('admin.categories.show', $category->id) }}" class="font-semibold text-[#174D35] hover:text-[#376B48] text-sm hover:underline" title="View Category Details">
+                                                {{ $category->name }}
+                                            </a>
                                             @if($category->name_ta)
-                                                <span class="text-xs text-gold-300 font-normal">({{ $category->name_ta }})</span>
+                                                <span class="text-xs text-[#B28A36] font-normal">({{ $category->name_ta }})</span>
                                             @else
-                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">No Tamil</span>
+                                                <span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-700 border border-amber-500/20">No Tamil</span>
                                             @endif
                                         </div>
-                                        <div class="text-[11px] text-dark-muted font-mono">/{{ $category->slug }}</div>
+                                        <div class="text-[11px] text-[#5C6658] font-mono">/{{ $category->slug }}</div>
                                     </div>
                                 </div>
                             </td>
@@ -145,25 +149,28 @@
                                 @endif
                             </td>
                             <td>
-                                <span class="font-bold text-white text-xs">{{ $category->products_count }}</span>
-                                <span class="text-dark-muted text-[11px]">items</span>
+                                <span class="font-bold text-[#174D35] text-xs font-mono">{{ $category->products_count }}</span>
+                                <span class="text-[#5C6658] text-[11px]">items</span>
                             </td>
-                            <td class="font-mono text-xs text-dark-muted">
-                                {{ $category->sort_order }}
+                            <td class="text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-gold-500/10 text-gold-400 border border-gold-500/20">
+                                    #{{ $category->sort_order }}
+                                </span>
                             </td>
                             <td>
-                                @if($category->is_active)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-leaf-500/15 text-leaf-300 border border-leaf-500/30">
-                                        Active
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-300 border border-red-500/30">
-                                        Disabled
-                                    </span>
-                                @endif
+                                <button type="button" 
+                                        data-toggle-status="{{ route('admin.categories.toggle-status', $category->id) }}"
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition {{ $category->is_active ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25' : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' }}"
+                                        title="Click to toggle status">
+                                    {{ $category->is_active ? 'Active' : 'Inactive' }}
+                                </button>
                             </td>
                             <td class="text-right">
                                 <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.categories.show', $category->id) }}" class="p-1.5 rounded text-[#174D35] hover:text-[#376B48] hover:bg-[#EEF3ED] border border-transparent hover:border-[#E5D5A5] transition inline-flex items-center justify-center" title="View Category Details">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    </a>
+
                                     <button @click="openEdit({{ json_encode($category) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
@@ -180,7 +187,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-8 text-dark-muted text-xs">
+                            <td colspan="7" class="text-center py-8 text-dark-muted text-xs">
                                 No categories found. Click "Add Category" to create one.
                             </td>
                         </tr>
@@ -235,7 +242,7 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
-                        <x-global.components.input label="Sort Order" name="sort_order" type="number" value="0" />
+                        <x-global.components.input label="Sort Order" name="sort_order" type="number" :value="$nextSortOrder ?? 1" />
                         <div>
                             <label class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">Category Banner/Icon</label>
                             <input type="file" name="image" accept="image/*" class="text-xs text-dark-muted file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-gold-500/10 file:text-gold-300 hover:file:bg-gold-500/20">
@@ -243,12 +250,12 @@
                     </div>
 
                     <div class="flex items-center gap-2 pt-1">
-                        <input type="checkbox" name="is_active" value="1" id="create_active" checked class="rounded bg-dark-surface border-gold-500/40 text-gold-500 focus:ring-0">
-                        <label for="create_active" class="text-xs text-white cursor-pointer">Active and visible on storefront</label>
+                        <input type="checkbox" name="is_active" value="1" id="create_active" checked class="rounded border-[#E5D5A5] text-[#174D35] focus:ring-0">
+                        <label for="create_active" class="text-xs text-[#292D27] font-semibold cursor-pointer">Active and visible on storefront</label>
                     </div>
 
-                    <div class="pt-4 flex justify-end gap-3 border-t border-gold-500/15">
-                        <button type="button" @click="createModal = false" class="px-4 py-2 text-xs text-dark-muted hover:text-white">Cancel</button>
+                    <div class="pt-4 flex justify-end gap-3 border-t border-[#E5D5A5]">
+                        <button type="button" @click="createModal = false" class="px-4 py-2 text-xs text-[#5C6658] hover:text-[#174D35] border border-[#E5D5A5] rounded-lg">Cancel</button>
                         <x-global.components.button type="submit" variant="gold" size="md">Save Category</x-global.components.button>
                     </div>
                 </form>
@@ -314,12 +321,12 @@
                     </div>
 
                     <div class="flex items-center gap-2 pt-1">
-                        <input type="checkbox" name="is_active" value="1" id="edit_active" :checked="editCategory.is_active" class="rounded bg-dark-surface border-gold-500/40 text-gold-500 focus:ring-0">
-                        <label for="edit_active" class="text-xs text-white cursor-pointer">Active and visible on storefront</label>
+                        <input type="checkbox" name="is_active" value="1" id="edit_active" :checked="editCategory.is_active" class="rounded border-[#E5D5A5] text-[#174D35] focus:ring-0">
+                        <label for="edit_active" class="text-xs text-[#292D27] font-semibold cursor-pointer">Active and visible on storefront</label>
                     </div>
 
-                    <div class="pt-4 flex justify-end gap-3 border-t border-gold-500/15">
-                        <button type="button" @click="editModal = false" class="px-4 py-2 text-xs text-dark-muted hover:text-white">Cancel</button>
+                    <div class="pt-4 flex justify-end gap-3 border-t border-[#E5D5A5]">
+                        <button type="button" @click="editModal = false" class="px-4 py-2 text-xs text-[#5C6658] hover:text-[#174D35] border border-[#E5D5A5] rounded-lg">Cancel</button>
                         <x-global.components.button type="submit" variant="gold" size="md">Update Category</x-global.components.button>
                     </div>
                 </form>

@@ -10,10 +10,10 @@
 
 <div class="w-full">
     @if ($label)
-        <label for="{{ $name }}" class="block text-xs uppercase tracking-wider text-gold-400 font-heading mb-1.5 font-semibold">
+        <label for="{{ $name }}" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
             {{ $label }}
             @if ($required)
-                <span class="text-red-400">*</span>
+                <span class="text-red-500">*</span>
             @endif
         </label>
     @endif
@@ -30,9 +30,9 @@
             placeholder="{{ $placeholder }}"
             {{ $required ? 'required' : '' }}
             {{ $attributes->merge([
-                'class' => 'w-full px-4 py-2.5 rounded-lg bg-dark-surface/80 border ' . 
-                           ($error ? 'border-red-500/80 focus:border-red-500' : 'border-gold-500/30 focus:border-gold-400') . 
-                           ' text-dark-text placeholder-dark-muted/60 text-sm focus:outline-none focus:ring-1 focus:ring-gold-400/50 backdrop-blur-md transition-all' .
+                'class' => 'w-full px-4 py-2.5 rounded-lg bg-white border ' . 
+                           ($error ? 'border-red-500/80 focus:border-red-500' : 'border-[#E5D5A5] focus:border-[#174D35]') . 
+                           ' text-[#292D27] placeholder-[#8F998A] text-sm focus:outline-none focus:ring-1 focus:ring-[#174D35] transition-all' .
                            ($type === 'password' ? ' pr-11' : '')
             ]) }}
         />
@@ -41,7 +41,7 @@
             <button 
                 type="button" 
                 @click="show = !show" 
-                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-dark-muted hover:text-gold-400 transition-colors focus:outline-none cursor-pointer"
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5C6658] hover:text-[#174D35] transition-colors focus:outline-none cursor-pointer"
                 tabindex="-1"
                 aria-label="Toggle password visibility"
                 title="Toggle password visibility"

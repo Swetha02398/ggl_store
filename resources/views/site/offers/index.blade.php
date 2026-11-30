@@ -14,10 +14,10 @@
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6">
         
         <!-- Breadcrumbs -->
-        <nav class="flex items-center gap-2 text-xs text-dark-muted mb-6">
-            <a href="{{ route('site.home') }}" class="hover:text-gold-400 transition">{{ __('Home') }}</a>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            <span class="text-gold-300 font-semibold">{{ __('Special Offers') }}</span>
+        <nav class="flex items-center gap-2 text-xs text-[#5C6658] mb-6">
+            <a href="{{ route('site.home') }}" class="hover:text-[#174D35] transition">{{ __('Home') }}</a>
+            <svg class="w-3.5 h-3.5 text-[#5C6658]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <span class="text-[#174D35] font-semibold">{{ __('Special Offers') }}</span>
         </nav>
 
         <!-- Hero Deals Banner Header -->
@@ -25,23 +25,23 @@
             <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-gradient-to-br from-amber-500/20 to-gold-500/5 rounded-full blur-3xl pointer-events-none"></div>
             
             <div class="max-w-2xl relative z-10">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono uppercase tracking-widest font-bold mb-3">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF3ED] border border-[#174D35]/30 text-[#174D35] text-xs font-mono uppercase tracking-widest font-bold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-[#174D35] animate-ping"></span>
                     <span>{{ __('Direct Farm Savings') }}</span>
                 </div>
-                <h1 class="text-2xl sm:text-4xl font-heading font-extrabold gold-gradient-text tracking-tight leading-tight">
+                <h1 class="text-2xl sm:text-4xl font-heading font-extrabold text-[#174D35] tracking-tight leading-tight">
                     {{ __('Exclusive Product Offers & Deals') }}
                 </h1>
-                <p class="text-xs sm:text-sm text-dark-muted mt-2 leading-relaxed">
+                <p class="text-xs sm:text-sm text-[#5C6658] mt-2 leading-relaxed">
                     {{ __('Enjoy pure wood-pressed chekku oils and natural harvest selections at special promotional prices. Limited quantities harvested fresh directly from our estates.') }}
                 </p>
                 <div class="mt-4 flex flex-wrap items-center gap-4 text-xs font-mono">
-                    <div class="flex items-center gap-1.5 text-amber-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div class="flex items-center gap-1.5 text-[#174D35] font-semibold">
+                        <svg class="w-4 h-4 text-[#376B48]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>{{ __('100% Cold-Pressed Pure') }}</span>
                     </div>
-                    <div class="flex items-center gap-1.5 text-emerald-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div class="flex items-center gap-1.5 text-emerald-800 font-semibold">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>{{ __('Direct Price Cuts Applied') }}</span>
                     </div>
                 </div>
@@ -55,15 +55,15 @@
                 <!-- Filter Pills: All, Percentage, Fixed -->
                 <div class="flex items-center gap-2 overflow-x-auto scrollbar-none w-full md:w-auto pb-2 md:pb-0">
                     <a href="{{ route('site.offers', array_merge(request()->except('type', 'page'))) }}" 
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ !request('type') ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
+                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ !request('type') ? 'bg-[#174D35] text-white border border-[#174D35] shadow-sm' : 'bg-white text-[#292D27] hover:bg-[#EEF3ED] hover:text-[#174D35] border border-[#E5D5A5]' }}">
                         {{ __('All Deals') }} ({{ $totalOffersCount }})
                     </a>
                     <a href="{{ route('site.offers', array_merge(request()->except('page'), ['type' => 'percentage'])) }}" 
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ request('type') === 'percentage' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
+                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ request('type') === 'percentage' ? 'bg-[#174D35] text-white border border-[#174D35] shadow-sm' : 'bg-white text-[#292D27] hover:bg-[#EEF3ED] hover:text-[#174D35] border border-[#E5D5A5]' }}">
                         {{ __('Percentage Discounts (%)') }}
                     </a>
                     <a href="{{ route('site.offers', array_merge(request()->except('page'), ['type' => 'fixed'])) }}" 
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ request('type') === 'fixed' ? 'bg-gold-500 text-black shadow-gold-sm' : 'bg-surface-elevated text-dark-muted hover:text-dark-text border border-gold-500/20' }}">
+                       class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 {{ request('type') === 'fixed' ? 'bg-[#174D35] text-white border border-[#174D35] shadow-sm' : 'bg-white text-[#292D27] hover:bg-[#EEF3ED] hover:text-[#174D35] border border-[#E5D5A5]' }}">
                         {{ __('Flat Price Cuts (₹)') }}
                     </a>
                 </div>
@@ -76,12 +76,12 @@
                                name="search" 
                                value="{{ request('search') }}" 
                                placeholder="{{ __('Search offers...') }}" 
-                               class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-xl pl-8 pr-3 py-1.5 text-xs text-dark-text placeholder-dark-muted/60 focus:border-gold-400 focus:outline-none">
-                        <svg class="w-3.5 h-3.5 text-dark-muted absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                               class="w-full bg-white border border-[#E5D5A5] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#292D27] placeholder-[#8F998A] focus:border-[#174D35] focus:outline-none">
+                        <svg class="w-3.5 h-3.5 text-[#8F998A] absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
 
                     <!-- Sort Select -->
-                    <select name="sort" onchange="this.form.submit()" class="bg-surface-elevated/70 border border-gold-500/20 rounded-xl px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none cursor-pointer">
+                    <select name="sort" onchange="this.form.submit()" class="bg-white border border-[#E5D5A5] rounded-xl px-3 py-1.5 text-xs text-[#292D27] focus:border-[#174D35] focus:outline-none cursor-pointer">
                         <option value="featured" {{ request('sort') == 'featured' ? 'selected' : '' }}>{{ __('Featured') }}</option>
                         <option value="discount_desc" {{ request('sort') == 'discount_desc' ? 'selected' : '' }}>{{ __('Highest Discount') }}</option>
                         <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>{{ __('Price: Low to High') }}</option>
@@ -90,7 +90,7 @@
                     </select>
 
                     @if(request()->hasAny(['type', 'search', 'sort']))
-                        <a href="{{ route('site.offers') }}" class="px-2.5 py-1.5 text-xs text-dark-muted hover:text-dark-text border border-gold-500/20 rounded-xl">
+                        <a href="{{ route('site.offers') }}" class="px-2.5 py-1.5 text-xs text-[#5C6658] hover:text-[#174D35] border border-[#E5D5A5] rounded-xl bg-white hover:bg-[#EEF3ED] transition">
                             {{ __('Reset') }}
                         </a>
                     @endif
@@ -240,22 +240,22 @@
                                 </div>
 
                                 <!-- Product Title -->
-                                <h3 class="font-heading font-bold text-sm sm:text-base text-dark-text group-hover:text-gold-300 transition line-clamp-1">
+                                <h3 class="font-heading font-bold text-sm sm:text-base text-[#174D35] group-hover:text-[#9A6B15] transition line-clamp-1">
                                     <a href="{{ route('site.product.show', $product->slug) }}">
                                         {{ $product->display_name }}
                                     </a>
                                 </h3>
 
                                 <!-- Offer Title / Highlights -->
-                                <div class="text-xs text-amber-400 font-medium mt-0.5 line-clamp-1">
+                                <div class="text-xs text-[#9A6B15] font-semibold mt-0.5 line-clamp-1">
                                     {{ $offer->display_title }}
                                 </div>
 
                                 <!-- Price Display -->
                                 <div class="mt-2.5 flex items-baseline gap-2">
-                                    <span class="text-xs text-dark-muted line-through font-mono" x-text="`₹${currentComparePrice}`"></span>
-                                    <span class="text-lg font-heading font-black text-gold-400" x-text="`₹${currentPrice}`"></span>
-                                    <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 rounded" x-text="`Save ₹${savingsAmount}`"></span>
+                                    <span class="text-xs text-[#5C6658] line-through font-mono" x-text="`₹${currentComparePrice}`"></span>
+                                    <span class="text-lg font-heading font-black text-[#174D35]" x-text="`₹${currentPrice}`"></span>
+                                    <span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 rounded" x-text="`Save ₹${savingsAmount}`"></span>
                                 </div>
 
                                 <!-- Variants (if more than 1) -->
@@ -264,7 +264,7 @@
                                         <template x-for="v in variants" :key="v.id">
                                             <button type="button" 
                                                     @click="setVariant(v)" 
-                                                    :class="selectedVariant && selectedVariant.id === v.id ? 'border-amber-400 bg-amber-500/20 text-white font-bold' : 'border-white/10 text-dark-muted hover:border-gold-500/30'"
+                                                    :class="selectedVariant && selectedVariant.id === v.id ? 'border-[#174D35] bg-[#174D35] text-white font-bold shadow-sm' : 'border-[#E5D5A5] bg-white text-[#292D27] hover:border-[#174D35] hover:bg-[#EEF3ED]'"
                                                     class="px-2 py-0.5 rounded text-[10px] border transition cursor-pointer" 
                                                     x-text="v.display_label || v.label">
                                             </button>
@@ -274,15 +274,15 @@
                             </div>
 
                             <!-- Quantity and Add to Cart Section -->
-                            <div class="space-y-2 pt-2 border-t border-gold-500/10">
+                            <div class="space-y-2 pt-2 border-t border-[#E5D5A5]">
                                 
                                 @if($product->in_stock)
                                     <div class="flex items-center gap-2">
                                         <!-- Quantity Stepper -->
-                                        <div class="inline-flex items-center rounded-lg border border-gold-500/20 bg-surface-elevated">
-                                            <button type="button" @click="decrement()" class="px-2 py-1 text-xs text-dark-muted hover:text-white cursor-pointer">-</button>
-                                            <span class="px-2 py-1 text-xs font-mono font-bold text-dark-text min-w-[24px] text-center" x-text="quantity"></span>
-                                            <button type="button" @click="increment()" class="px-2 py-1 text-xs text-dark-muted hover:text-white cursor-pointer">+</button>
+                                        <div class="inline-flex items-center rounded-lg border border-[#E5D5A5] bg-[#F8F7F1]">
+                                            <button type="button" @click="decrement()" class="px-2 py-1 text-xs text-[#174D35] hover:bg-[#EEF3ED] rounded-l-lg cursor-pointer font-bold">-</button>
+                                            <span class="px-2 py-1 text-xs font-mono font-bold text-[#292D27] min-w-[24px] text-center" x-text="quantity"></span>
+                                            <button type="button" @click="increment()" class="px-2 py-1 text-xs text-[#174D35] hover:bg-[#EEF3ED] rounded-r-lg cursor-pointer font-bold">+</button>
                                         </div>
 
                                         <!-- Add to Cart Button -->
@@ -299,7 +299,7 @@
                                     <button type="button" 
                                             @click="buyNow()" 
                                             :disabled="buying || !isAvailable"
-                                            class="w-full py-1.5 px-3 rounded-lg text-xs font-bold border border-gold-500/40 text-gold-300 hover:bg-gold-500/10 transition cursor-pointer text-center">
+                                            class="w-full py-1.5 px-3 rounded-lg text-xs font-bold border border-[#174D35] text-[#174D35] hover:bg-[#174D35] hover:text-white transition cursor-pointer text-center">
                                         <span x-text="buying ? '{{ __('Processing...') }}' : '{{ __('Buy Now') }}'"></span>
                                     </button>
                                 @else

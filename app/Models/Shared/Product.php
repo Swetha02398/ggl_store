@@ -28,6 +28,7 @@ class Product extends Model
         'shelf_life',
         'hsn_code',
         'mrp',
+        'selling_price',
         'sku',
         'is_featured',
         'is_new',
@@ -43,10 +44,11 @@ class Product extends Model
 
     protected array $translatableAttributes = ['name', 'description'];
 
-    protected $appends = ['display_price', 'display_name', 'in_stock'];
+    protected $appends = ['display_price', 'display_name', 'in_stock', 'effective_compare_price', 'discount_percent'];
 
     protected $casts = [
         'mrp' => 'decimal:2',
+        'selling_price' => 'decimal:2',
         'is_featured' => 'boolean',
         'is_new' => 'boolean',
         'is_best_seller' => 'boolean',
@@ -126,10 +128,35 @@ class Product extends Model
 
     public function getDisplayPriceAttribute(): float
     {
-        if ($this->defaultVariant) {
+        if ($this->defaultVariant && (float)$this->defaultVariant->price > 0) {
             return (float)$this->defaultVariant->price;
         }
+        if ($this->selling_price !== null && (float)$this->selling_price > 0) {
+            return (float)$this->selling_price;
+        }
         return (float)$this->mrp;
+    }
+
+    public function getEffectiveComparePriceAttribute(): ?float
+    {
+        if ($this->defaultVariant) {
+            return $this->defaultVariant->effective_compare_price;
+        }
+        if ($this->selling_price !== null && (float)$this->mrp > (float)$this->selling_price) {
+            return (float)$this->mrp;
+        }
+        return null;
+    }
+
+    public function getDiscountPercentAttribute(): int
+    {
+        if ($this->defaultVariant) {
+            return $this->defaultVariant->discount_percent;
+        }
+        if ($this->selling_price !== null && (float)$this->mrp > (float)$this->selling_price) {
+            return (int) round((((float)$this->mrp - (float)$this->selling_price) / (float)$this->mrp) * 100);
+        }
+        return 0;
     }
 
     public function getImageUrlAttribute(): string

@@ -73,16 +73,31 @@
             <!-- Financial Breakdown & Shipping Details -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-gold-500/15">
                 
-                <!-- Shipping Address -->
-                <div class="space-y-1.5 text-xs text-dark-muted">
-                    <h4 class="font-heading font-bold text-dark-text uppercase tracking-wider text-[11px] mb-2">{{ __('Delivery Address') }}</h4>
-                    <p class="font-semibold text-dark-text">{{ $order->customer_name }}</p>
-                    <p>{{ $order->shipping_address_line1 }}</p>
-                    @if($order->shipping_address_line2)
-                        <p>{{ $order->shipping_address_line2 }}</p>
+                <!-- Shipping & Billing Address -->
+                <div class="space-y-3 text-xs text-dark-muted">
+                    <div class="space-y-1.5">
+                        <h4 class="font-heading font-bold text-dark-text uppercase tracking-wider text-[11px] mb-2 flex items-center gap-2">
+                            <span>{{ __('Delivery Address') }}</span>
+                        </h4>
+                        <p class="font-semibold text-dark-text">{{ $order->customer_name }}</p>
+                        <p>{{ $order->shipping_address_line1 }}</p>
+                        @if($order->shipping_address_line2)
+                            <p>{{ $order->shipping_address_line2 }}</p>
+                        @endif
+                        <p>{{ $order->shipping_city }}, {{ $order->shipping_state }} - {{ $order->shipping_pincode }}</p>
+                        <p class="font-mono pt-1 text-gold-400/90">{{ __('Phone Number') }}: +91 {{ $order->customer_phone }}</p>
+                    </div>
+
+                    @if($order->billing_address_line1 && ($order->billing_address_line1 !== $order->shipping_address_line1 || $order->billing_pincode !== $order->shipping_pincode))
+                        <div class="space-y-1.5 pt-3 border-t border-gold-500/10">
+                            <h4 class="font-heading font-bold text-gold-400 uppercase tracking-wider text-[10px]">{{ __('Billing Address') }}</h4>
+                            <p>{{ $order->billing_address_line1 }}</p>
+                            @if($order->billing_address_line2)
+                                <p>{{ $order->billing_address_line2 }}</p>
+                            @endif
+                            <p>{{ $order->billing_city }}, {{ $order->billing_state }} - {{ $order->billing_pincode }}</p>
+                        </div>
                     @endif
-                    <p>{{ $order->shipping_city }}, {{ $order->shipping_state }} - {{ $order->shipping_pincode }}</p>
-                    <p class="font-mono pt-1 text-gold-400/90">{{ __('Phone Number') }}: +91 {{ $order->customer_phone }}</p>
                 </div>
 
                 <!-- Payment & Order Totals -->
@@ -113,13 +128,25 @@
                         <span class="font-mono text-gold-400 text-base">₹{{ number_format($order->total, 2) }}</span>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-between">
-                        <span class="text-[10px] text-dark-muted">{{ __('Payment Status') }}:</span>
+                    <div class="pt-2 flex items-center justify-between border-t border-gold-500/10">
+                        <span class="text-[10px] text-dark-muted">{{ __('Payment Method') }}:</span>
                         @php
                             $latestPayment = $order->payments()->latest()->first();
+                            $payGateway = $order->payment_method ?? $latestPayment?->payment_gateway ?? 'razorpay';
                             $payStatus = $latestPayment?->status ?? 'pending';
                         @endphp
-                        @if($payStatus === 'paid')
+                        @if($payGateway === 'cash')
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/30">{{ __('Cash on Delivery') }}</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/30">{{ __('Online (Razorpay)') }}</span>
+                        @endif
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] text-dark-muted">{{ __('Payment Status') }}:</span>
+                        @if($payGateway === 'cash')
+                            <span class="text-[10px] font-mono text-gold-400/90 font-medium">{{ __('Pay ₹:total on delivery', ['total' => number_format($order->total, 2)]) }}</span>
+                        @elseif($payStatus === 'paid')
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/30">{{ __('Paid') }}</span>
                         @else
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/30">{{ __($payStatus) }}</span>

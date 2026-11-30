@@ -30,6 +30,17 @@ class AuthController extends Controller
 
         if (Auth::guard('web')->attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::guard('web')->user();
+
+            if (!$user->is_active) {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Your account has been deactivated. Please contact support.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
             // Merge guest session cart & wishlist into permanent customer account

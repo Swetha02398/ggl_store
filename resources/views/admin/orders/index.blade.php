@@ -16,40 +16,41 @@
 
     <!-- Quick Stat Cards -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div class="glass-card p-4 rounded-xl border border-gold-500/20 text-center">
-            <span class="text-[10px] font-mono uppercase text-dark-muted block">All Orders</span>
-            <span class="text-xl font-bold font-mono text-dark-text mt-1 block">{{ $stats['total_orders'] }}</span>
+        <div class="glass-card p-4 rounded-xl border border-[#E5D5A5] text-center bg-white">
+            <span class="text-[10px] font-mono uppercase text-[#5C6658] font-semibold block">All Orders</span>
+            <span class="text-xl font-bold font-mono text-[#174D35] mt-1 block">{{ $stats['total_orders'] }}</span>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gold-500/20 text-center">
-            <span class="text-[10px] font-mono uppercase text-gold-400 block">Confirmed</span>
-            <span class="text-xl font-bold font-mono text-gold-400 mt-1 block">{{ $stats['confirmed'] }}</span>
+        <div class="glass-card p-4 rounded-xl border border-[#E5D5A5] text-center bg-white">
+            <span class="text-[10px] font-mono uppercase text-[#9A6B15] font-semibold block">Confirmed</span>
+            <span class="text-xl font-bold font-mono text-[#9A6B15] mt-1 block">{{ $stats['confirmed'] }}</span>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-blue-500/20 text-center">
-            <span class="text-[10px] font-mono uppercase text-blue-400 block">Packed</span>
-            <span class="text-xl font-bold font-mono text-blue-400 mt-1 block">{{ $stats['packed'] }}</span>
+        <div class="glass-card p-4 rounded-xl border border-blue-200 text-center bg-white">
+            <span class="text-[10px] font-mono uppercase text-[#1E40AF] font-semibold block">Packed</span>
+            <span class="text-xl font-bold font-mono text-[#1E40AF] mt-1 block">{{ $stats['packed'] }}</span>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-purple-500/20 text-center">
-            <span class="text-[10px] font-mono uppercase text-purple-400 block">Shipped</span>
-            <span class="text-xl font-bold font-mono text-purple-400 mt-1 block">{{ $stats['shipped'] }}</span>
+        <div class="glass-card p-4 rounded-xl border border-purple-200 text-center bg-white">
+            <span class="text-[10px] font-mono uppercase text-[#6B21A8] font-semibold block">Shipped</span>
+            <span class="text-xl font-bold font-mono text-[#6B21A8] mt-1 block">{{ $stats['shipped'] }}</span>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-green-500/20 text-center">
-            <span class="text-[10px] font-mono uppercase text-green-400 block">Delivered</span>
-            <span class="text-xl font-bold font-mono text-green-400 mt-1 block">{{ $stats['delivered'] }}</span>
+        <div class="glass-card p-4 rounded-xl border border-emerald-200 text-center bg-white">
+            <span class="text-[10px] font-mono uppercase text-[#174D35] font-semibold block">Delivered</span>
+            <span class="text-xl font-bold font-mono text-[#174D35] mt-1 block">{{ $stats['delivered'] }}</span>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gold-500/30 text-center bg-gold-500/5">
-            <span class="text-[10px] font-mono uppercase text-gold-300 block">Paid Revenue</span>
-            <span class="text-base font-bold font-mono text-gold-400 mt-1 block truncate">₹{{ number_format($stats['total_revenue'], 2) }}</span>
+        <div class="glass-card p-4 rounded-xl border border-[#E5D5A5] text-center bg-[#FAF4E5]">
+            <span class="text-[10px] font-mono uppercase text-[#8A641A] font-bold block">Paid Revenue</span>
+            <span class="text-base font-bold font-mono text-[#174D35] mt-1 block truncate">₹{{ number_format($stats['total_revenue'], 2) }}</span>
         </div>
     </div>
 
     <!-- Filters Bar -->
-    <div class="glass-card p-4 rounded-xl border border-gold-500/10">
-        <form method="GET" action="{{ route('admin.orders.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Order #, name, phone..." class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text placeholder-dark-muted/60 focus:border-gold-400 focus:outline-none">
+    <div class="glass-card p-4 rounded-xl border border-gold-500/20">
+        <form method="GET" action="{{ route('admin.orders.index') }}" class="admin-filter-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="lg:col-span-2 relative">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Order #, name, phone..." class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-dark-surface border border-gold-500/30 text-white placeholder-dark-muted focus:outline-none focus:border-gold-400">
+                <svg class="w-4 h-4 absolute left-3 top-2.5 text-dark-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
             <div>
-                <select name="status" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                <select name="status" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Fulfillment Statuses</option>
                     <option value="Confirmed" {{ request('status') === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
                     <option value="Packed" {{ request('status') === 'Packed' ? 'selected' : '' }}>Packed</option>
@@ -59,7 +60,7 @@
                 </select>
             </div>
             <div>
-                <select name="payment_status" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                <select name="payment_status" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Payment Statuses</option>
                     <option value="paid" {{ request('payment_status') === 'paid' ? 'selected' : '' }}>Paid</option>
                     <option value="pending" {{ request('payment_status') === 'pending' ? 'selected' : '' }}>Pending</option>
@@ -67,56 +68,58 @@
                 </select>
             </div>
             <div>
-                <input type="date" name="from_date" value="{{ request('from_date') }}" title="From Date" class="w-full bg-surface-elevated/70 border border-gold-500/20 rounded-lg px-3 py-1.5 text-xs text-dark-text focus:border-gold-400 focus:outline-none">
+                <input type="date" name="from_date" value="{{ request('from_date') }}" title="From Date" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
             </div>
-            <div class="flex items-center gap-2">
-                <button type="submit" class="w-full btn-gold px-3 py-1.5 text-xs font-semibold rounded-lg text-center">Filter</button>
-                @if(request()->hasAny(['search', 'status', 'payment_status', 'from_date', 'to_date']))
-                    <a href="{{ route('admin.orders.index') }}" class="px-3 py-1.5 text-xs text-dark-muted hover:text-dark-text border border-gold-500/20 rounded-lg text-center">Clear</a>
-                @endif
+            <div class="admin-filter-actions flex items-center gap-2">
+                <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">Filter</button>
+                <a href="{{ route('admin.orders.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
             </div>
         </form>
     </div>
 
-    <!-- Orders Table -->
-    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+    <!-- Orders Table Container -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden" id="admin-table-container">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-surface-elevated/80 border-b border-gold-500/20 text-dark-muted uppercase font-mono text-[10px] tracking-wider">
+            <table class="admin-table">
+                <thead>
                     <tr>
-                        <th class="p-3.5">Order Number</th>
-                        <th class="p-3.5">Customer</th>
-                        <th class="p-3.5">Items</th>
-                        <th class="p-3.5">Total Amount</th>
-                        <th class="p-3.5 text-center">Payment</th>
-                        <th class="p-3.5 text-center">Status</th>
-                        <th class="p-3.5 text-right">Actions</th>
+                        <th class="w-16 text-center">S.No</th>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total Amount</th>
+                        <th class="text-center">Payment</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gold-500/10">
+                <tbody>
                     @forelse($orders as $order)
-                        <tr class="hover:bg-surface-elevated/40 transition">
+                        <tr>
+                            <td class="text-center font-mono text-xs text-gold-400/80">
+                                {{ ($orders->currentPage() - 1) * $orders->perPage() + $loop->iteration }}
+                            </td>
                             <td class="p-3.5">
-                                <a href="{{ route('admin.orders.show', $order->id) }}" class="font-mono font-bold text-gold-400 hover:underline block">
+                                <a href="{{ route('admin.orders.show', $order->id) }}" class="font-mono font-bold text-[#B28A36] hover:underline block">
                                     {{ $order->order_number }}
                                 </a>
-                                <span class="text-[10px] text-dark-muted font-mono block mt-0.5">{{ $order->created_at->format('d M Y, h:i A') }}</span>
+                                <span class="text-[10px] text-[#5C6658] font-mono block mt-0.5">{{ $order->created_at->format('d M Y, h:i A') }}</span>
                             </td>
                             <td class="p-3.5">
-                                <span class="font-semibold text-dark-text block">{{ $order->customer_name }}</span>
-                                <span class="text-[10px] text-dark-muted font-mono">{{ $order->customer_phone }}</span>
+                                <span class="font-semibold text-[#174D35] block">{{ $order->customer_name }}</span>
+                                <span class="text-[10px] text-[#5C6658] font-mono">{{ $order->customer_phone }}</span>
                                 @if($order->is_guest)
-                                    <span class="inline-block text-[9px] px-1.5 py-0.2 rounded bg-surface border border-gold-500/20 text-gold-400 font-mono ml-1">Guest</span>
+                                    <span class="inline-block text-[9px] px-1.5 py-0.2 rounded bg-[#EEF3ED] border border-[#E5D5A5] text-[#174D35] font-mono ml-1">Guest</span>
                                 @endif
                             </td>
-                            <td class="p-3.5 text-dark-muted">
-                                <span class="text-dark-text font-medium">{{ $order->items->count() }} line items</span>
+                            <td class="p-3.5 text-[#5C6658]">
+                                <span class="text-[#292D27] font-medium">{{ $order->items->count() }} line items</span>
                                 <span class="text-[10px] block">({{ $order->items->sum('quantity') }} units)</span>
                             </td>
                             <td class="p-3.5">
-                                <span class="font-mono font-bold text-dark-text">₹{{ number_format($order->total, 2) }}</span>
+                                <span class="font-mono font-bold text-[#174D35]">₹{{ number_format($order->total, 2) }}</span>
                                 @if($order->discount > 0)
-                                    <span class="text-[10px] text-green-400 block font-mono">Saved ₹{{ number_format($order->discount, 2) }}</span>
+                                    <span class="text-[10px] text-green-700 block font-mono">Saved ₹{{ number_format($order->discount, 2) }}</span>
                                 @endif
                             </td>
                             <td class="p-3.5 text-center">
@@ -160,7 +163,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="p-8 text-center text-dark-muted">
+                            <td colspan="8" class="p-8 text-center text-dark-muted">
                                 No orders matching the selected criteria.
                             </td>
                         </tr>

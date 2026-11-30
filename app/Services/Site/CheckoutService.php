@@ -62,6 +62,9 @@ class CheckoutService
             $shippingFee = $cart->shipping_fee;
             $total = $cart->total;
 
+            $paymentMethod = $data['payment_method'] ?? 'razorpay';
+            $isCash = ($paymentMethod === 'cash');
+
             $order = Order::create([
                 'order_number' => Order::generateOrderNumber(),
                 'user_id' => $user?->id,
@@ -69,11 +72,17 @@ class CheckoutService
                 'customer_name' => $data['name'],
                 'customer_email' => $data['email'],
                 'customer_phone' => $data['phone'],
-                'shipping_address_line1' => $data['address_line1'],
-                'shipping_address_line2' => $data['address_line2'] ?? null,
-                'shipping_city' => $data['city'],
-                'shipping_state' => $data['state'],
-                'shipping_pincode' => $data['pincode'],
+                'shipping_address_line1' => $data['shipping_address_line1'] ?? $data['address_line1'],
+                'shipping_address_line2' => $data['shipping_address_line2'] ?? ($data['address_line2'] ?? null),
+                'shipping_city' => $data['shipping_city'] ?? $data['city'],
+                'shipping_state' => $data['shipping_state'] ?? $data['state'],
+                'shipping_pincode' => $data['shipping_pincode'] ?? $data['pincode'],
+                'billing_address_line1' => $data['billing_address_line1'] ?? ($data['address_line1'] ?? null),
+                'billing_address_line2' => $data['billing_address_line2'] ?? ($data['address_line2'] ?? null),
+                'billing_city' => $data['billing_city'] ?? ($data['city'] ?? null),
+                'billing_state' => $data['billing_state'] ?? ($data['state'] ?? null),
+                'billing_pincode' => $data['billing_pincode'] ?? ($data['pincode'] ?? null),
+                'payment_method' => $paymentMethod,
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'shipping_fee' => $shippingFee,
@@ -116,7 +125,7 @@ class CheckoutService
             // Create Pending Payment Record
             Payment::create([
                 'order_id' => $order->id,
-                'payment_gateway' => 'razorpay',
+                'payment_gateway' => $paymentMethod,
                 'amount' => $total,
                 'currency' => 'INR',
                 'status' => 'pending',
@@ -126,7 +135,9 @@ class CheckoutService
             OrderStatusHistory::create([
                 'order_id' => $order->id,
                 'status' => 'Confirmed',
-                'comment' => 'Order placed successfully by customer.',
+                'comment' => $isCash
+                    ? 'Order placed successfully by customer via Cash on Delivery (COD).'
+                    : 'Order placed successfully by customer.',
             ]);
 
             // Clear Cart

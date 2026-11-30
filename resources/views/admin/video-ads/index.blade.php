@@ -78,74 +78,79 @@
 
     <!-- Quick Stat Cards -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="glass-card p-4 rounded-xl border border-gold-500/20">
-            <div class="text-[10px] font-mono uppercase tracking-wider text-dark-muted">Total Ads</div>
-            <div class="text-2xl font-bold font-heading text-white mt-1">{{ $counts['total'] }}</div>
+        <div class="glass-card p-4 rounded-xl border border-[#E5D5A5] bg-white">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C6658] font-semibold">Total Ads</div>
+            <div class="text-2xl font-bold font-heading text-[#174D35] mt-1">{{ $counts['total'] }}</div>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-emerald-500/20">
-            <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Active Live Ads</div>
-            <div class="text-2xl font-bold font-heading text-emerald-300 mt-1">{{ $counts['active'] }}</div>
+        <div class="glass-card p-4 rounded-xl border border-emerald-200 bg-white">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-700 font-semibold">Active Live Ads</div>
+            <div class="text-2xl font-bold font-heading text-emerald-800 mt-1">{{ $counts['active'] }}</div>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gold-500/20">
-            <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400">Video Ads (MP4/WebM)</div>
-            <div class="text-2xl font-bold font-heading text-gold-300 mt-1">{{ $counts['video'] }}</div>
+        <div class="glass-card p-4 rounded-xl border border-[#E5D5A5] bg-white">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#9A6B15] font-semibold">Video Ads (MP4/WebM)</div>
+            <div class="text-2xl font-bold font-heading text-[#174D35] mt-1">{{ $counts['video'] }}</div>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-purple-500/20">
-            <div class="text-[10px] font-mono uppercase tracking-wider text-purple-400">Animated GIF Ads</div>
-            <div class="text-2xl font-bold font-heading text-purple-300 mt-1">{{ $counts['gif'] }}</div>
+        <div class="glass-card p-4 rounded-xl border border-purple-200 bg-white">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-purple-700 font-semibold">Animated GIF Ads</div>
+            <div class="text-2xl font-bold font-heading text-purple-800 mt-1">{{ $counts['gif'] }}</div>
         </div>
     </div>
 
     <!-- Filters & Search Toolbar -->
     <div class="glass-card p-4 rounded-xl border border-gold-500/20">
-        <form method="GET" action="{{ route('admin.video-ads.index') }}" class="flex flex-col sm:flex-row items-center gap-3">
+        <form method="GET" action="{{ route('admin.video-ads.index') }}" class="admin-filter-form flex flex-col sm:flex-row items-center gap-3">
             <div class="relative flex-1 w-full">
                 <input type="text" 
                        name="search" 
                        value="{{ request('search') }}" 
                        placeholder="Search ads by title, badge..." 
-                       class="w-full bg-dark-bg/80 border border-gold-500/20 rounded-lg px-3 py-2 text-xs text-dark-text placeholder-dark-muted focus:outline-none focus:border-gold-500/50">
+                       class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">
+                <svg class="w-4 h-4 absolute left-3 top-2.5 text-[#8F998A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
 
-            <div class="flex items-center gap-3 w-full sm:w-auto">
-                <select name="type" class="bg-dark-bg/80 border border-gold-500/20 rounded-lg px-3 py-2 text-xs text-dark-text focus:outline-none focus:border-gold-500/50">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <select name="type" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Formats</option>
                     <option value="video" {{ request('type') === 'video' ? 'selected' : '' }}>Video Ads</option>
                     <option value="gif" {{ request('type') === 'gif' ? 'selected' : '' }}>GIF Ads</option>
                 </select>
 
-                <select name="status" class="bg-dark-bg/80 border border-gold-500/20 rounded-lg px-3 py-2 text-xs text-dark-text focus:outline-none focus:border-gold-500/50">
+                <select name="status" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                     <option value="">All Statuses</option>
                     <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
                     <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
                 </select>
 
-                <button type="submit" class="btn-gold px-4 py-2 text-xs font-semibold rounded-lg shrink-0">Filter</button>
-                @if(request()->hasAny(['search', 'type', 'status']))
-                    <a href="{{ route('admin.video-ads.index') }}" class="px-3 py-2 text-xs text-dark-muted hover:text-gold-400">Clear</a>
-                @endif
+                <div class="admin-filter-actions flex items-center gap-2 w-full sm:w-44 shrink-0">
+                    <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">Filter</button>
+                    <a href="{{ route('admin.video-ads.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
+                </div>
             </div>
         </form>
     </div>
 
-    <!-- Ads Table -->
-    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden">
+    <!-- Ads Table Container -->
+    <div class="glass-card rounded-2xl border border-gold-500/20 overflow-hidden" id="admin-table-container">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-surface-elevated/80 border-b border-gold-500/20 text-dark-muted uppercase font-mono text-[10px] tracking-wider">
+            <table class="admin-table">
+                <thead>
                     <tr>
-                        <th class="p-3.5 w-14 text-center">Order</th>
-                        <th class="p-3.5 w-28">Ad Media</th>
-                        <th class="p-3.5">Headline &amp; Details</th>
-                        <th class="p-3.5">Type &amp; Placement</th>
-                        <th class="p-3.5">Call to Action</th>
-                        <th class="p-3.5 text-center">Status</th>
-                        <th class="p-3.5 text-right">Actions</th>
+                        <th class="w-16 text-center">S.No</th>
+                        <th class="w-14 text-center">Order</th>
+                        <th class="w-28">Ad Media</th>
+                        <th>Headline &amp; Details</th>
+                        <th>Type &amp; Placement</th>
+                        <th>Call to Action</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gold-500/10">
+                <tbody>
                     @forelse($videoAds as $ad)
-                        <tr class="hover:bg-surface-elevated/40 transition">
+                        <tr>
+                            <td class="text-center font-mono text-xs text-gold-400/80">
+                                {{ $loop->iteration }}
+                            </td>
                             <td class="p-3.5 text-center font-mono font-bold text-gold-400">
                                 #{{ $ad->sort_order }}
                             </td>
@@ -174,12 +179,12 @@
                                 @if($ad->badge_text)
                                     <span class="inline-block px-2 py-0.5 rounded text-[9px] uppercase tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/20 mb-1 font-mono font-bold">{{ $ad->badge_text }}</span>
                                 @endif
-                                <h3 class="font-bold text-dark-text text-xs leading-snug">{{ $ad->title }}</h3>
+                                <h3 class="font-bold text-[#174D35] text-xs leading-snug">{{ $ad->title }}</h3>
                                 @if($ad->title_ta)
-                                    <p class="text-[11px] text-gold-400/80">{{ $ad->title_ta }}</p>
+                                    <p class="text-[11px] text-[#B28A36]">{{ $ad->title_ta }}</p>
                                 @endif
                                 @if($ad->subtitle)
-                                    <p class="text-[11px] text-dark-muted line-clamp-1 mt-0.5">{{ $ad->subtitle }}</p>
+                                    <p class="text-[11px] text-[#5C6658] line-clamp-1 mt-0.5">{{ $ad->subtitle }}</p>
                                 @endif
                             </td>
                             <td class="p-3.5">
@@ -207,7 +212,7 @@
                             </td>
                             <td class="p-3.5">
                                 @if($ad->button_text)
-                                    <div class="font-semibold text-white text-[11px]">{{ $ad->button_text }}</div>
+                                    <div class="font-semibold text-[#174D35] text-[11px]">{{ $ad->button_text }}</div>
                                 @endif
                                 @if($ad->button_link)
                                     <a href="{{ $ad->button_link }}" target="_blank" class="text-[10px] text-gold-400 hover:underline line-clamp-1">
@@ -216,25 +221,24 @@
                                 @endif
                             </td>
                             <td class="p-3.5 text-center">
-                                <form method="POST" action="{{ route('admin.video-ads.toggle', $ad->id) }}">
-                                    @csrf
-                                    <button type="submit" 
-                                            class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase transition {{ $ad->is_active ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25' : 'bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25' }}">
-                                        {{ $ad->is_active ? 'Active' : 'Inactive' }}
-                                    </button>
-                                </form>
+                                <button type="button" 
+                                        data-toggle-status="{{ route('admin.video-ads.toggle', $ad->id) }}"
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer transition {{ $ad->is_active ? 'bg-leaf-500/15 text-leaf-300 border border-leaf-500/30 hover:bg-leaf-500/25' : 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' }}"
+                                        title="Click to toggle status">
+                                    {{ $ad->is_active ? 'Active' : 'Inactive' }}
+                                </button>
                             </td>
                             <td class="p-3.5 text-right">
                                 <div class="flex items-center justify-end gap-2">
                                     <button @click="openEdit({{ json_encode($ad) }})" 
-                                            class="p-1.5 rounded-lg text-dark-muted hover:text-gold-400 hover:bg-gold-500/10 transition" title="Edit Ad">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                            class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit Ad">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
                                     <form method="POST" action="{{ route('admin.video-ads.destroy', $ad->id) }}" onsubmit="return confirm('Are you sure you want to delete this ad? This action cannot be undone.')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 rounded-lg text-dark-muted hover:text-red-400 hover:bg-red-500/10 transition" title="Delete Ad">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        <button type="submit" class="p-1.5 rounded text-red-400 hover:text-red-300 hover:bg-red-500/10 transition" title="Delete Ad">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
                                     </form>
                                 </div>
@@ -242,7 +246,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="p-8 text-center text-dark-muted">
+                            <td colspan="8" class="p-8 text-center text-dark-muted">
                                 <div class="flex flex-col items-center justify-center gap-2">
                                     <svg class="w-8 h-8 text-gold-500/30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                                     <p class="font-medium text-xs">No video or GIF ads found.</p>
