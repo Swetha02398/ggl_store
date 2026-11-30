@@ -230,14 +230,14 @@
                     
                     <div class="flex items-center gap-3">
                         <!-- Quantity Stepper -->
-                        <div class="flex items-center border border-gold-500/30 rounded-lg bg-dark-surface overflow-hidden h-11 sm:h-10">
+                        <div class="flex items-center border border-[#E5D5A5] rounded-lg bg-white overflow-hidden h-11 sm:h-10 shadow-sm">
                             <button type="button" @click="decrement()" :disabled="!selectedVariant || selectedVariant.stock <= 0"
-                                    class="w-10 sm:w-9 h-full flex items-center justify-center text-gold-400 hover:bg-gold-500/10 font-bold text-base disabled:opacity-30 disabled:cursor-not-allowed">
+                                    class="w-10 sm:w-9 h-full flex items-center justify-center text-[#174D35] hover:bg-[#EEF3ED] font-bold text-base disabled:opacity-30 disabled:cursor-not-allowed transition">
                                 &minus;
                             </button>
-                            <span class="w-12 text-center text-xs font-mono font-bold text-white" x-text="quantity"></span>
+                            <span class="w-12 text-center text-xs font-mono font-bold text-[#292D27]" x-text="quantity"></span>
                             <button type="button" @click="increment()" :disabled="!selectedVariant || selectedVariant.stock <= 0"
-                                    class="w-10 sm:w-9 h-full flex items-center justify-center text-gold-400 hover:bg-gold-500/10 font-bold text-base disabled:opacity-30 disabled:cursor-not-allowed">
+                                    class="w-10 sm:w-9 h-full flex items-center justify-center text-[#174D35] hover:bg-[#EEF3ED] font-bold text-base disabled:opacity-30 disabled:cursor-not-allowed transition">
                                 &#43;
                             </button>
                         </div>
@@ -246,15 +246,18 @@
                         <button type="button" 
                                 @click="toggleWishlist()" 
                                 :disabled="wishlistLoading"
-                                class="h-11 sm:h-10 px-4 rounded-lg border text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shrink-0 sm:order-last"
+                                class="h-11 sm:h-10 px-4 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm shrink-0 sm:order-last cursor-pointer"
                                 :class="inWishlist 
-                                    ? 'border-red-500/40 bg-red-500/20 text-red-400 hover:bg-red-500/30' 
-                                    : 'border-gold-500/30 bg-dark-surface text-dark-muted hover:text-red-400 hover:border-red-400/40'"
+                                    ? 'border-2 border-red-500 bg-red-50 text-red-600 hover:bg-red-100 shadow-sm' 
+                                    : 'border-2 border-[#174D35] bg-white text-[#174D35] hover:bg-red-50 hover:text-red-600 hover:border-red-400'"
+                                :style="inWishlist 
+                                    ? 'background-color: #FEF2F2 !important; color: #DC2626 !important; border: 2px solid #DC2626 !important;' 
+                                    : 'background-color: #FFFFFF !important; color: #174D35 !important; border: 2px solid #174D35 !important;'"
                                 :title="inWishlist ? '{{ __('Remove from Wishlist') }}' : '{{ __('Add to Wishlist') }}'">
-                            <svg class="w-4 h-4 transition-transform" :class="{ 'scale-115 text-red-400': inWishlist }" :fill="inWishlist ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 transition-transform shrink-0" :class="{ 'scale-115 text-red-600': inWishlist, 'text-[#174D35]': !inWishlist }" :fill="inWishlist ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                             </svg>
-                            <span class="hidden sm:inline" x-text="inWishlist ? '{{ __('Wishlisted') }}' : '{{ __('Wishlist') }}'"></span>
+                            <span class="font-bold tracking-wider" x-text="inWishlist ? '{{ __('Wishlisted') }}' : '{{ __('Wishlist') }}'"></span>
                         </button>
                     </div>
 
@@ -264,16 +267,19 @@
                         <button type="button" 
                                 @click="addToCart()" 
                                 :disabled="!selectedVariant || selectedVariant.stock <= 0 || adding"
-                                class="h-11 sm:h-10 px-3 rounded-lg font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-md whitespace-nowrap"
+                                class="h-11 sm:h-10 px-3 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-md whitespace-nowrap cursor-pointer active:scale-98"
                                 :class="selectedVariant && selectedVariant.stock > 0 
-                                    ? 'border border-gold-500/40 bg-gold-500/10 text-gold-300 hover:bg-gold-500/20 hover:border-gold-400 cursor-pointer active:scale-98' 
-                                    : 'bg-dark-surface border border-red-500/30 text-red-400 cursor-not-allowed opacity-60'">
-                            <svg x-show="adding" class="animate-spin h-4 w-4 text-gold-400" fill="none" viewBox="0 0 24 24">
+                                    ? 'bg-[#174D35] hover:bg-[#103B29] text-white border-2 border-[#174D35] shadow-md' 
+                                    : 'bg-stone-200 border-2 border-stone-300 text-stone-400 cursor-not-allowed opacity-60'"
+                                :style="selectedVariant && selectedVariant.stock > 0 
+                                    ? 'background-color: #174D35 !important; color: #FFFFFF !important; border: 2px solid #174D35 !important;' 
+                                    : 'background-color: #E5E7EB !important; color: #9CA3AF !important; border: 2px solid #D1D5DB !important;'">
+                            <svg x-show="adding" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                             </svg>
-                            <svg x-show="!adding" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-                            <span class="truncate" x-text="adding ? '{{ __('Adding...') }}' : (selectedVariant && selectedVariant.stock > 0 ? '{{ __('Add to Cart') }}' : '{{ __('Out of Stock') }}')"></span>
+                            <svg x-show="!adding" class="w-4 h-4 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                            <span class="truncate text-white font-bold tracking-wider" x-text="adding ? '{{ __('Adding...') }}' : (selectedVariant && selectedVariant.stock > 0 ? '{{ __('Add to Cart') }}' : '{{ __('Out of Stock') }}')"></span>
                         </button>
 
                         <!-- Buy Now Button -->
@@ -281,8 +287,16 @@
                                 x-show="selectedVariant && selectedVariant.stock > 0"
                                 @click="buyNow()" 
                                 :disabled="!selectedVariant || selectedVariant.stock <= 0 || buying"
-                                class="h-11 sm:h-10 px-3 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-gold btn-gold cursor-pointer hover:shadow-gold-glow active:scale-98 whitespace-nowrap"
+                                class="h-11 sm:h-10 px-3 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-md btn-gold cursor-pointer hover:brightness-105 active:scale-98 whitespace-nowrap !text-white"
+                                style="background: linear-gradient(135deg, #D5A52B 0%, #B8861B 100%) !important; color: #FFFFFF !important; border: 2px solid #B8861B !important;"
                                 title="{{ __('Buy Now') }}">
+                            <svg x-show="buying" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                            <svg x-show="!buying" class="w-4 h-4 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            <span class="truncate text-white font-bold tracking-wider" x-text="buying ? '{{ __('Processing...') }}' : '{{ __('Buy Now') }}'"></span>
+                        </button>
                             <svg x-show="buying" class="animate-spin h-4 w-4 text-black" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -358,7 +372,7 @@
                 <h2 class="font-heading text-2xl font-bold text-white mt-1">Related Authentic Products</h2>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
                 @foreach($relatedProducts as $rel)
                     @include('site.products.card', ['product' => $rel])
                 @endforeach
@@ -382,7 +396,7 @@
             </span>
         </div>
         <div class="flex items-center gap-2 flex-1 max-w-[240px]">
-            <button type="button" @click="addToCart()" :disabled="adding" class="flex-1 py-2 px-2 rounded-lg border border-gold-500/40 bg-gold-500/10 text-gold-300 text-[11px] font-bold uppercase tracking-wider text-center cursor-pointer active:scale-95 transition">
+            <button type="button" @click="addToCart()" :disabled="adding" class="flex-1 py-2 px-2 rounded-lg bg-[#B28A36] hover:bg-[#8F6D26] text-white border border-[#B28A36] text-[11px] font-bold uppercase tracking-wider text-center cursor-pointer active:scale-95 transition shadow-sm">
                 <span x-text="adding ? '...' : '{{ __('Add') }}'"></span>
             </button>
             <button type="button" @click="buyNow()" :disabled="buying" class="flex-1 py-2 px-2 rounded-lg btn-gold text-[11px] font-bold uppercase tracking-wider text-center cursor-pointer active:scale-95 transition shadow-gold">

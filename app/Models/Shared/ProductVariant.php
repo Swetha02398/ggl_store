@@ -34,12 +34,58 @@ class ProductVariant extends Model
     protected static function boot()
     {
         parent::boot();
+        static::saving(function ($variant) {
+            if (empty($variant->label_ta) || $variant->label_ta === $variant->label) {
+                $variant->label_ta = static::translateLabelToTamil($variant->label);
+            }
+        });
         static::saved(function () {
             \App\Services\Site\HomeService::clearCache();
         });
         static::deleted(function () {
             \App\Services\Site\HomeService::clearCache();
         });
+    }
+
+    public static function translateLabelToTamil(?string $label): string
+    {
+        if (empty($label)) {
+            return '';
+        }
+
+        $replacements = [
+            '/\b(grams?|gms?|g)\b/iu' => 'கிராம்',
+            '/\b(kilograms?|kgs?|kg)\b/iu' => 'கிலோ',
+            '/\b(milliliters?|millilitres?|mls?|ml)\b/iu' => 'மி.லி',
+            '/\b(liters?|litres?|ltrs?|ltr|l)\b/iu' => 'லிட்டர்',
+            '/\b(pieces?|pcs?|pc)\b/iu' => 'எண்ணிக்கை',
+            '/\b(packets?|packs?|pkts?|pkt)\b/iu' => 'பாக்கெட்',
+            '/\b(bottles?|btls?|btl)\b/iu' => 'பாட்டில்',
+            '/\b(boxes?|box)\b/iu' => 'பெட்டி',
+        ];
+
+        $translated = $label;
+        foreach ($replacements as $pattern => $replacement) {
+            $translated = preg_replace($pattern, $replacement, $translated);
+        }
+
+        return trim($translated);
+    }
+
+    public function getDisplayLabelAttribute(): string
+    {
+        $locale = app()->getLocale();
+        if ($locale === 'ta') {
+            if (!empty($this->label_ta) && preg_match('/[\x{0B80}-\x{0BFF}]/u', $this->label_ta)) {
+                return $this->label_ta;
+            }
+            if (!empty($this->label_ta)) {
+                return static::translateLabelToTamil($this->label_ta);
+            }
+            return static::translateLabelToTamil($this->label);
+        }
+
+        return $this->label ?? '';
     }
 
     public function product(): BelongsTo

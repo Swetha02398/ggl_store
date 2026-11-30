@@ -100,7 +100,7 @@
 
         <!-- Offers Cards Grid -->
         @if($offers->count() > 0)
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 perspective-1000">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 perspective-1000">
                 @foreach($offers as $offer)
                     @php
                         $product = $offer->product;
@@ -145,6 +145,12 @@
                         get maxStock() {
                             return this.selectedVariant ? parseInt(this.selectedVariant.stock) : 0;
                         },
+                        validateQty() {
+                            let q = parseInt(this.quantity);
+                            if (isNaN(q) || q < 1) q = 1;
+                            if (this.maxStock && q > this.maxStock) q = this.maxStock;
+                            this.quantity = q;
+                        },
                         increment() {
                             if (this.isAvailable && this.quantity < this.maxStock) {
                                 this.quantity++;
@@ -188,84 +194,82 @@
                             this.wishlistLoading = false;
                         }
                     }"
-                    class="glass-card card-3d-tilt rounded-2xl border border-gold-500/20 overflow-hidden flex flex-col justify-between group relative transition-all duration-300 hover:border-gold-400 hover:shadow-gold-glow">
+                    class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg-white overflow-hidden flex flex-col justify-between group relative transition-all duration-300 hover:border-[#C5A04A] hover:shadow-md">
                         
                         <!-- Top Offer Badge / Discount Ribbon -->
-                        <div class="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1 items-start">
+                        <div class="absolute top-2 left-2 z-20 flex flex-col gap-1 items-start">
                             @if($offer->badge_text)
-                                <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-black text-[10px] font-extrabold uppercase tracking-wider shadow-md border border-amber-300 animate-pulse">
+                                <span class="px-2 py-0.5 rounded-full bg-[#D5A52B] text-white text-[9px] font-bold uppercase tracking-wider shadow">
                                     {{ $offer->badge_text }}
                                 </span>
                             @endif
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/90 text-white text-[9px] font-bold uppercase tracking-wider shadow">
+                            <span class="px-1.5 py-0.5 rounded-md bg-[#174D35] text-white text-[8px] font-bold uppercase tracking-wider shadow">
                                 <span x-text="`${discountPercent}% OFF`"></span>
                             </span>
                         </div>
 
                         <!-- Wishlist Button -->
-                        <button type="button" 
-                                @click.prevent="toggleWishlist()" 
-                                :disabled="wishlistLoading"
-                                class="absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-dark-muted hover:text-red-400 transition cursor-pointer">
-                            <svg class="w-4 h-4" :class="inWishlist ? 'text-red-400 fill-current' : 'text-white'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                            </svg>
-                        </button>
+                        <div class="absolute top-2 right-2 z-20">
+                            <button type="button" 
+                                    @click.prevent="toggleWishlist()" 
+                                    :disabled="wishlistLoading"
+                                    class="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 backdrop-blur-md shadow-sm border cursor-pointer"
+                                    :class="inWishlist ? 'bg-red-50 text-red-500 border-red-300' : 'bg-white/90 text-[#5C6658] border-[#E5D5A5] hover:text-red-500 hover:border-red-300'"
+                                    :title="inWishlist ? '{{ __('Remove from Wishlist') }}' : '{{ __('Add to Wishlist') }}'">
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="{ 'scale-110': inWishlist }" :fill="inWishlist ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </button>
+                        </div>
 
                         <!-- Product Thumbnail Image -->
-                        <div class="relative w-full aspect-square bg-dark-bg/80 overflow-hidden">
-                            <a href="{{ route('site.product.show', $product->slug) }}" class="block w-full h-full">
-                                <img src="{{ $product->image_url }}" 
-                                     alt="{{ $product->name }}" 
-                                     loading="lazy" 
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            </a>
+                        @php
+                            $imgUrl = $product->primaryImage?->url ?? $product->image_url ?? asset('images/products/placeholder.svg');
+                            $isPlaceholder = str_contains($imgUrl, 'placeholder');
+                        @endphp
+                        <a href="{{ route('site.product.show', $product->slug) }}" class="block relative w-full h-36 sm:h-40 bg-[#EEF3ED] border-b border-[#E5D5A5]/60 overflow-hidden">
+                            <img src="{{ $imgUrl }}" 
+                                 alt="{{ $product->display_name }}" 
+                                 loading="lazy" 
+                                 class="w-full h-full {{ $isPlaceholder ? 'object-contain p-3' : 'object-cover object-center' }} group-hover:scale-105 transition-transform duration-500">
 
                             <!-- Out of Stock Ribbon if applicable -->
                             @if(!$product->in_stock)
-                                <div class="absolute inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center">
-                                    <span class="px-3 py-1 rounded bg-red-600 text-white text-xs font-bold uppercase tracking-wider">{{ __('Out of Stock') }}</span>
-                                </div>
+                                <div class="out-of-stock-ribbon">{{ __('Out of Stock') }}</div>
                             @endif
-                        </div>
+                        </a>
 
                         <!-- Card Content Body -->
-                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                        <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2 bg-white">
                             
                             <div>
-                                <!-- Category & SKU -->
-                                <div class="flex items-center justify-between text-[10px] text-dark-muted font-mono uppercase tracking-wider mb-1">
-                                    <span>{{ $product->category?->name ?? 'Pure Harvest' }}</span>
-                                    <span>{{ $product->sku }}</span>
-                                </div>
+                                <!-- Category -->
+                                <span class="text-[9px] font-heading uppercase tracking-widest text-[#174D35] font-semibold block">
+                                    {{ $product->category?->display_name ?? $product->category?->name ?? __('Natural') }}
+                                </span>
 
                                 <!-- Product Title -->
-                                <h3 class="font-heading font-bold text-sm sm:text-base text-[#174D35] group-hover:text-[#9A6B15] transition line-clamp-1">
+                                <h3 class="font-heading text-xs sm:text-[13px] font-bold text-[#292D27] mt-0.5 group-hover:text-[#174D35] transition line-clamp-2 leading-snug">
                                     <a href="{{ route('site.product.show', $product->slug) }}">
                                         {{ $product->display_name }}
                                     </a>
                                 </h3>
 
                                 <!-- Offer Title / Highlights -->
-                                <div class="text-xs text-[#9A6B15] font-semibold mt-0.5 line-clamp-1">
-                                    {{ $offer->display_title }}
-                                </div>
-
-                                <!-- Price Display -->
-                                <div class="mt-2.5 flex items-baseline gap-2">
-                                    <span class="text-xs text-[#5C6658] line-through font-mono" x-text="`₹${currentComparePrice}`"></span>
-                                    <span class="text-lg font-heading font-black text-[#174D35]" x-text="`₹${currentPrice}`"></span>
-                                    <span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 rounded" x-text="`Save ₹${savingsAmount}`"></span>
-                                </div>
+                                @if($offer->display_title)
+                                    <div class="text-[10px] text-[#B28A36] font-semibold mt-0.5 line-clamp-1">
+                                        {{ $offer->display_title }}
+                                    </div>
+                                @endif
 
                                 <!-- Variants (if more than 1) -->
                                 @if($product->variants->count() > 1)
-                                    <div class="mt-3 flex flex-wrap gap-1.5">
+                                    <div class="mt-1.5 flex flex-wrap gap-1">
                                         <template x-for="v in variants" :key="v.id">
                                             <button type="button" 
                                                     @click="setVariant(v)" 
-                                                    :class="selectedVariant && selectedVariant.id === v.id ? 'border-[#174D35] bg-[#174D35] text-white font-bold shadow-sm' : 'border-[#E5D5A5] bg-white text-[#292D27] hover:border-[#174D35] hover:bg-[#EEF3ED]'"
-                                                    class="px-2 py-0.5 rounded text-[10px] border transition cursor-pointer" 
+                                                    :class="selectedVariant && selectedVariant.id === v.id ? 'border-[#174D35] bg-[#174D35] text-white font-bold shadow-xs' : 'border-[#E5D5A5] bg-[#EEF3ED] text-[#292D27] hover:border-[#174D35]'"
+                                                    class="px-2 py-0.5 rounded text-[9px] sm:text-[10px] border transition cursor-pointer" 
                                                     x-text="v.display_label || v.label">
                                             </button>
                                         </template>
@@ -273,45 +277,116 @@
                                 @endif
                             </div>
 
-                            <!-- Quantity and Add to Cart Section -->
-                            <div class="space-y-2 pt-2 border-t border-[#E5D5A5]">
-                                
-                                @if($product->in_stock)
-                                    <div class="flex items-center gap-2">
-                                        <!-- Quantity Stepper -->
-                                        <div class="inline-flex items-center rounded-lg border border-[#E5D5A5] bg-[#F8F7F1]">
-                                            <button type="button" @click="decrement()" class="px-2 py-1 text-xs text-[#174D35] hover:bg-[#EEF3ED] rounded-l-lg cursor-pointer font-bold">-</button>
-                                            <span class="px-2 py-1 text-xs font-mono font-bold text-[#292D27] min-w-[24px] text-center" x-text="quantity"></span>
-                                            <button type="button" @click="increment()" class="px-2 py-1 text-xs text-[#174D35] hover:bg-[#EEF3ED] rounded-r-lg cursor-pointer font-bold">+</button>
+                            <!-- Price and Details Link Row -->
+                            <div class="pt-2 border-t border-[#E5D5A5]/60 space-y-1.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1 leading-tight mb-0.5 flex-wrap">
+                                            <span class="text-[8px] text-[#5C6658] font-mono uppercase">{{ __('MRP') }}</span>
+                                            <span class="text-[10px] sm:text-[11px] text-red-500 line-through font-mono" x-text="`₹${currentComparePrice}`"></span>
+                                            <span class="text-[8px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-300 px-1 py-0.2 rounded" x-text="`Save ₹${savingsAmount}`"></span>
                                         </div>
-
-                                        <!-- Add to Cart Button -->
-                                        <button type="button" 
-                                                @click="addToCart()" 
-                                                :disabled="adding || !isAvailable"
-                                                class="flex-1 btn-gold py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-gold-sm transition">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                            <span x-text="adding ? '{{ __('Adding...') }}' : '{{ __('Add to Cart') }}'"></span>
-                                        </button>
+                                        <div class="flex items-baseline gap-1">
+                                            <span class="text-[9px] text-[#174D35] font-mono font-semibold">{{ __('Deal') }}:</span>
+                                            <span class="font-bold text-sm sm:text-base text-[#B28A36] font-mono" x-text="`₹${currentPrice}`"></span>
+                                        </div>
                                     </div>
 
-                                    <!-- Buy Now Button -->
-                                    <button type="button" 
-                                            @click="buyNow()" 
-                                            :disabled="buying || !isAvailable"
-                                            class="w-full py-1.5 px-3 rounded-lg text-xs font-bold border border-[#174D35] text-[#174D35] hover:bg-[#174D35] hover:text-white transition cursor-pointer text-center">
-                                        <span x-text="buying ? '{{ __('Processing...') }}' : '{{ __('Buy Now') }}'"></span>
-                                    </button>
+                                    <a href="{{ route('site.product.show', $product->slug) }}" 
+                                       class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#174D35] hover:text-[#376B48] transition inline-flex items-center gap-0.5 group/details py-0.5 shrink-0"
+                                       title="{{ __('Details') }}">
+                                        <span>{{ __('Details') }}</span>
+                                        <svg class="w-3 h-3 transition-transform group-hover/details:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                    </a>
+                                </div>
+
+                                <!-- Quantity and Add to Cart Section -->
+                                @if($product->in_stock)
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center gap-1.5">
+                                            <!-- Quantity Stepper -->
+                                            <div class="flex items-center border border-[#E5D5A5] rounded-lg bg-[#EEF3ED] overflow-hidden shrink-0 h-8">
+                                                <button type="button" 
+                                                        @click.stop.prevent="decrement()" 
+                                                        :disabled="!isAvailable || quantity <= 1"
+                                                        class="w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
+                                                        title="{{ __('Decrease Quantity') }}">
+                                                    &minus;
+                                                </button>
+                                                <input type="number" 
+                                                       x-model.number="quantity"
+                                                       @change="validateQty()"
+                                                       @blur="validateQty()"
+                                                       @click.stop
+                                                       min="1" 
+                                                       :max="maxStock"
+                                                       :disabled="!isAvailable"
+                                                       class="w-7 h-full text-center text-xs font-mono font-bold text-[#292D27] bg-transparent border-0 focus:ring-0 focus:outline-none p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none select-none">
+                                                <button type="button" 
+                                                        @click.stop.prevent="increment()" 
+                                                        :disabled="!isAvailable || quantity >= maxStock"
+                                                        class="w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
+                                                        title="{{ __('Increase Quantity') }}">
+                                                    &#43;
+                                                </button>
+                                            </div>
+
+                                            <!-- Add to Cart Button -->
+                                            <button type="button" 
+                                                    @click.stop.prevent="addToCart()" 
+                                                    :disabled="!isAvailable || adding"
+                                                    class="flex-1 min-w-0 h-8 px-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow-xs"
+                                                    :class="isAvailable 
+                                                        ? 'border border-[#174D35] bg-white text-[#174D35] hover:bg-[#EEF3ED] cursor-pointer active:scale-98' 
+                                                        : 'bg-neutral-100 border border-neutral-300 text-neutral-400 cursor-not-allowed opacity-60'">
+                                                
+                                                <!-- Spinner while adding -->
+                                                <svg x-show="adding" class="animate-spin h-3.5 w-3.5 text-[#174D35] shrink-0" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                                </svg>
+
+                                                <!-- Cart icon -->
+                                                <svg x-show="!adding" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                                                </svg>
+
+                                                <span class="truncate" x-text="adding ? '{{ __('Adding...') }}' : (isAvailable ? '{{ __('Add Cart') }}' : '{{ __('Out of Stock') }}')"></span>
+                                            </button>
+                                        </div>
+
+                                        <!-- Buy Now Button -->
+                                        <button type="button" 
+                                                x-show="isAvailable"
+                                                @click.stop.prevent="buyNow()" 
+                                                :disabled="!isAvailable || buying"
+                                                class="w-full h-8 px-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow-xs btn-gold cursor-pointer text-white active:scale-98"
+                                                title="{{ __('Buy Now') }}">
+                                            
+                                            <!-- Spinner while buying -->
+                                            <svg x-show="buying" class="animate-spin h-3.5 w-3.5 text-white shrink-0" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                            </svg>
+
+                                            <!-- Buy icon -->
+                                            <svg x-show="!buying" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                            </svg>
+
+                                            <span class="truncate" x-text="buying ? '{{ __('Wait...') }}' : '{{ __('Buy Now') }}'"></span>
+                                        </button>
+                                    </div>
                                 @else
-                                    <button type="button" disabled class="w-full py-2 px-3 rounded-lg text-xs font-bold bg-dark-bg/60 text-dark-muted border border-white/5 cursor-not-allowed">
+                                    <button type="button" disabled class="w-full h-8 px-3 rounded-lg text-[11px] font-bold bg-neutral-100 text-neutral-400 border border-neutral-300 cursor-not-allowed">
                                         {{ __('Currently Out of Stock') }}
                                     </button>
                                 @endif
 
                                 <!-- Expiry hint if set -->
                                 @if($offer->expires_at)
-                                    <div class="text-[10px] text-dark-muted/80 text-center font-mono pt-1">
-                                        {{ __('Deal valid until :date', ['date' => $offer->expires_at->format('d M Y')]) }}
+                                    <div class="text-[9px] text-[#5C6658] text-center font-mono pt-0.5">
+                                        {{ __('Valid until :date', ['date' => $offer->expires_at->format('d M Y')]) }}
                                     </div>
                                 @endif
 

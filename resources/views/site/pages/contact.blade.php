@@ -10,14 +10,6 @@
         <p class="text-xs sm:text-sm text-[#5C6658] mt-2 leading-relaxed">{{ __('Have a question regarding our traditional wood chekku oils, Nilgiri teas, or delivery timelines? Our team in Pudukkottai is ready to assist you.') }}</p>
     </div>
 
-    <!-- Success Message -->
-    @if(session('success'))
-        <div class="max-w-4xl mx-auto mb-8 p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-700 text-xs flex items-center justify-between shadow-sm">
-            <span>{{ session('success') }}</span>
-            <button onclick="this.parentElement.remove()" class="text-green-700 font-bold ml-4">&times;</button>
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-5xl mx-auto">
         
         <!-- Left Column: Business Details & Contact Channels (5 cols) -->

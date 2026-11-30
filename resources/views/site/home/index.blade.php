@@ -3,7 +3,7 @@
 ])
 
 @section('content')
-<div class="relative overflow-hidden pb-6 sm:pb-8 md:pb-10">
+<div class="relative overflow-hidden pb-0">
     
     <!-- Hero Ambient Gradients with 3D Depth Parallax -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -88,7 +88,7 @@
     @touchend.passive="handleTouchEnd($event)">
         
         <!-- Main Slide Viewport -->
-        <div class="relative min-h-[420px] sm:min-h-[460px] md:min-h-[500px] lg:min-h-[520px] flex items-center overflow-hidden border-b border-gold-500/20 bg-dark-bg">
+        <div class="relative min-h-[300px] sm:min-h-[340px] md:min-h-[370px] lg:min-h-[390px] flex items-center overflow-hidden border-b border-gold-500/20 bg-dark-bg">
             
             @forelse($banners as $index => $banner)
                 <div x-show="activeSlide === {{ $index }}" 
@@ -99,7 +99,7 @@
                      x-transition:leave="transition ease-in duration-500"
                      x-transition:leave-start="opacity-100 scale-100 translate-x-0"
                      x-transition:leave-end="opacity-0 scale-[1.02] -translate-x-12"
-                     class="absolute inset-0 flex items-center px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-6 sm:py-8 md:py-10 overflow-hidden"
+                     class="absolute inset-0 flex items-center px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-4 sm:py-6 md:py-7 overflow-hidden"
                      @if(!$banner->is_video && $banner->image_url)
                      style="background-image: linear-gradient(to right, rgba(23,77,53,0.92) 0%, rgba(49,92,54,0.85) 45%, rgba(49,92,54,0.50) 75%, rgba(23,77,53,0.65) 100%), url('{{ $banner->image_url }}'); background-size: cover; background-position: center right;"
                      @endif>
@@ -114,54 +114,54 @@
                         <div class="absolute inset-0 bg-gradient-to-r from-[#174D35]/95 via-[#315C36]/85 md:via-[#315C36]/70 to-[#315C36]/40 z-[1] pointer-events-none"></div>
                     @endif
                     
-                    <div class="max-w-3xl space-y-3 sm:space-y-4 md:space-y-5 text-left z-10">
+                    <div class="max-w-2xl lg:max-w-3xl space-y-2 sm:space-y-2.5 md:space-y-3 text-left z-10">
                         
                         <!-- Badge Chip with live pulsating glow -->
                         @if($banner->badge_text)
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E5D5A5]/60 bg-[#C5A04A]/30 backdrop-blur-md shadow-sm">
-                                <span class="relative flex h-2 w-2">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#E5D5A5]/60 bg-[#C5A04A]/30 backdrop-blur-md shadow-sm">
+                                <span class="relative flex h-1.5 w-1.5">
                                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#A4C639] opacity-75"></span>
-                                  <span class="relative inline-flex rounded-full h-2 w-2 bg-[#8AB45B]"></span>
+                                  <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#8AB45B]"></span>
                                 </span>
-                                <span class="text-[10px] sm:text-[11px] uppercase tracking-widest text-white font-heading font-bold font-mono" style="color: #FFFFFF !important;">{{ $banner->badge_text }}</span>
+                                <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-white font-heading font-bold font-mono" style="color: #FFFFFF !important;">{{ $banner->badge_text }}</span>
                             </div>
                         @endif
 
                         <!-- Slide Main Headline (High-Contrast Pure White with Shadow) -->
-                        <h1 class="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight leading-[1.18] hero-banner-title" style="color: #FFFFFF !important; text-shadow: 0 2px 10px rgba(0,0,0,0.75);">
+                        <h1 class="font-heading text-xl sm:text-2xl md:text-3xl lg:text-[2.25rem] font-black tracking-tight leading-[1.2] hero-banner-title" style="color: #FFFFFF !important; text-shadow: 0 2px 10px rgba(0,0,0,0.75);">
                             {{ $banner->display_title }}
                         </h1>
 
                         <!-- Subtitle Description -->
                         @if($banner->subtitle || $banner->subtitle_ta)
-                            <p class="text-xs sm:text-sm md:text-base text-white/95 max-w-xl leading-relaxed hero-banner-subtitle" style="color: #F8F7F1 !important; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
+                            <p class="text-xs sm:text-xs md:text-sm text-white/95 max-w-xl leading-relaxed hero-banner-subtitle line-clamp-2" style="color: #F8F7F1 !important; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
                                 {{ $banner->display_subtitle }}
                             </p>
                         @endif
 
                         <!-- Key USP Pills -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-medium">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
-                                <svg class="w-3.5 h-3.5 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] sm:text-[11px] font-medium">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
+                                <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 {{ __('100% Traditional Purity') }}
                             </span>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
-                                <svg class="w-3.5 h-3.5 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
+                                <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 {{ __('Pudukkottai Harvests') }}
                             </span>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs hidden sm:inline-flex" style="color: #FFFFFF !important;">
-                                <svg class="w-3.5 h-3.5 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs hidden sm:inline-flex" style="color: #FFFFFF !important;">
+                                <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 {{ __('Direct MRP Storefront') }}
                             </span>
                         </div>
 
                         <!-- CTA Buttons -->
-                        <div class="pt-2 sm:pt-3 flex flex-wrap items-center gap-3">
-                            <a href="{{ $banner->button_link }}" class="btn-gold px-6 py-2.5 sm:py-3 rounded-xl font-bold shadow-md text-xs sm:text-sm tracking-wide flex items-center gap-2 group !text-white" style="color: #FFFFFF !important;">
+                        <div class="pt-1.5 sm:pt-2 flex flex-wrap items-center gap-2.5">
+                            <a href="{{ $banner->button_link }}" class="btn-gold px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold shadow-md text-xs tracking-wide flex items-center gap-1.5 group !text-white" style="color: #FFFFFF !important;">
                                 <span>{{ $banner->display_button_text }}</span>
-                                <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </a>
-                            <a href="{{ route('site.products.index') }}" class="px-5 py-2.5 sm:py-3 rounded-xl font-semibold border border-white/60 text-white hover:bg-white/15 backdrop-blur-md transition text-xs sm:text-sm flex items-center gap-1.5" style="color: #FFFFFF !important;">
+                            <a href="{{ route('site.products.index') }}" class="px-4 py-2 sm:py-2.5 rounded-xl font-semibold border border-white/60 text-white hover:bg-white/15 backdrop-blur-md transition text-xs flex items-center gap-1" style="color: #FFFFFF !important;">
                                 <span>{{ __('Explore All Products') }}</span>
                             </a>
                         </div>
@@ -390,7 +390,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 perspective-1000">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 perspective-1000">
             @forelse($offerProducts as $product)
                 @include('site.products.card', ['product' => $product])
             @empty
@@ -557,7 +557,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 perspective-1000">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 perspective-1000">
             @forelse($featuredProducts->take(4) as $product)
                 @include('site.products.card', ['product' => $product])
             @empty
@@ -837,8 +837,8 @@
     @endif
 
     <!-- 6. Brand Story Strip with Leaf Motif & Gold Dividers -->
-    <section class="container mx-auto px-4 sm:px-6 lg:px-8 !mt-8 sm:!mt-10 md:!mt-12 lg:!mt-14 !mb-10 sm:!mb-12 md:!mb-16">
-        <div class="rounded-3xl border border-[#E5D5A5] bg-[#F8F7F1] p-5 sm:p-12 relative overflow-hidden shadow-sm">
+    <section class="container mx-auto px-4 sm:px-6 lg:px-8 !mt-8 sm:!mt-10 md:!mt-12 lg:!mt-14 !mb-2 sm:!mb-3">
+        <div class="rounded-3xl border border-[#E5D5A5] bg-[#F8F7F1] p-5 sm:p-8 md:p-10 relative overflow-hidden shadow-sm">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div class="lg:col-span-8 space-y-4 scroll-3d-left">
                     <div class="inline-flex items-center gap-2">

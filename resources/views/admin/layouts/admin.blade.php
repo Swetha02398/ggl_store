@@ -1,7 +1,9 @@
 @extends('global.layouts.base', ['title' => $title ?? 'GGL Admin Panel'])
 
 @section('assets')
-    @vite(['resources/css/global.css', 'resources/css/admin.css', 'resources/js/global.js', 'resources/js/admin.js'])
+    @if(file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/global.css', 'resources/css/admin.css', 'resources/js/global.js', 'resources/js/admin.js'])
+    @endif
 @endsection
 
 @section('body')
@@ -42,7 +44,7 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                         GGL Admin
                     </span>
                     <span class="text-[9px] tracking-widest text-[#EEF3ED]/80 uppercase font-semibold">
-                        Management Hub
+                        {{ __('Management Hub') }}
                     </span>
                 </div>
             </a>
@@ -63,14 +65,14 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                 <svg class="w-3.5 h-3.5 shrink-0 text-[#E5D5A5]" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                 </svg>
-                <span>MAIN</span>
+                <span>{{ __('MAIN') }}</span>
             </div>
 
             <!-- Dashboard -->
             <a href="{{ route('admin.dashboard') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.dashboard') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Dashboard</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Dashboard') }}</span>
             </a>
 
             <!-- Divider -->
@@ -78,19 +80,19 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
 
             <!-- Section: CATALOG & INVENTORY -->
             <div x-show="sidebarOpen" class="pt-1 pb-1 px-3 text-[10px] uppercase tracking-wider font-heading text-[#E5D5A5] font-bold">
-                Catalog &amp; Inventory
+                {{ __('Catalog & Inventory') }}
             </div>
 
             <a href="{{ route('admin.categories.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.categories.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Categories</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Categories') }}</span>
             </a>
 
             <a href="{{ route('admin.products.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.products.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Products</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Products') }}</span>
             </a>
 
             <a href="{{ route('admin.stock.index') }}" 
@@ -106,7 +108,7 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                     </span>
                 </div>
                 <div x-show="sidebarOpen" class="flex-1 flex items-center justify-between min-w-0">
-                    <span class="whitespace-nowrap">Stock &amp; Inventory</span>
+                    <span class="whitespace-nowrap">{{ __('Stock & Inventory') }}</span>
                     <!-- Out of stock red count badge -->
                     <span x-show="outOfStockCount > 0" 
                           x-text="outOfStockCount"
@@ -123,25 +125,25 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
 
             <!-- Section: SALES & ORDERS -->
             <div x-show="sidebarOpen" class="pt-1 pb-1 px-3 text-[10px] uppercase tracking-wider font-heading text-[#E5D5A5] font-bold">
-                Sales &amp; Orders
+                {{ __('Sales & Orders') }}
             </div>
 
             <a href="{{ route('admin.orders.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.orders.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Orders &amp; Tracking</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Orders & Tracking') }}</span>
             </a>
 
             <a href="{{ route('admin.customers.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.customers.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Customers</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Customers') }}</span>
             </a>
 
             <a href="{{ route('admin.shipping.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.shipping.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Shipping Charges</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Shipping Charges') }}</span>
             </a>
 
             <!-- Divider -->
@@ -149,19 +151,19 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
 
             <!-- Section: MARKETING & PROMOTIONS -->
             <div x-show="sidebarOpen" class="pt-1 pb-1 px-3 text-[10px] uppercase tracking-wider font-heading text-[#E5D5A5] font-bold">
-                Marketing &amp; Promotions
+                {{ __('Marketing & Promotions') }}
             </div>
 
             <a href="{{ route('admin.coupons.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.coupons.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Coupons</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Coupons') }}</span>
             </a>
 
             <a href="{{ route('admin.offers.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.offers.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Offers</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Offers') }}</span>
             </a>
 
             <!-- Divider -->
@@ -169,25 +171,25 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
 
             <!-- Section: STOREFRONT & BRAND -->
             <div x-show="sidebarOpen" class="pt-1 pb-1 px-3 text-[10px] uppercase tracking-wider font-heading text-[#E5D5A5] font-bold">
-                Storefront &amp; Brand
+                {{ __('Storefront & Brand') }}
             </div>
 
             <a href="{{ route('admin.banners.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.banners.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Hero Banners</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Hero Banners') }}</span>
             </a>
 
             <a href="{{ route('admin.video-ads.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.video-ads.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Video Ads</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Video Ads') }}</span>
             </a>
 
             <a href="{{ route('admin.enquiries.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.enquiries.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Enquiries</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Enquiries') }}</span>
             </a>
 
             <!-- Divider -->
@@ -195,13 +197,52 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
 
             <!-- Section: ANALYTICS -->
             <div x-show="sidebarOpen" class="pt-1 pb-1 px-3 text-[10px] uppercase tracking-wider font-heading text-[#E5D5A5] font-bold">
-                Analytics
+                {{ __('Analytics') }}
             </div>
 
             <a href="{{ route('admin.reports.index') }}" 
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.reports.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                <span x-show="sidebarOpen" class="whitespace-nowrap">Reports</span>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Reports') }}</span>
+            </a>
+
+            <!-- Divider -->
+            <div class="my-2 border-t border-white/10"></div>
+
+            <!-- Section: SYSTEM & SETTINGS -->
+            <div x-show="sidebarOpen" class="pt-1 pb-1 px-3 text-[10px] uppercase tracking-wider font-heading text-[#E5D5A5] font-bold">
+                {{ __('System & Settings') }}
+            </div>
+
+            <!-- Store & System Settings -->
+            <a href="{{ route('admin.settings.index') }}" 
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.settings.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}"
+               title="Store, Payments, SMS &amp; SMTP Settings">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('Settings') }}</span>
+            </a>
+
+            <!-- SEO Settings -->
+            <a href="{{ route('admin.seo.index') }}" 
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.seo.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}"
+               title="SEO &amp; Search Engine Directives">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('SEO & Sitemaps') }}</span>
+            </a>
+
+            <!-- CMS Pages -->
+            <a href="{{ route('admin.pages.index') }}" 
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition {{ request()->routeIs('admin.pages.*') ? 'bg-[#376B48] text-white border border-[#E5D5A5]/40 shadow-sm font-semibold' : 'text-[#EEF3ED]/85 hover:text-white hover:bg-[#376B48]/50' }}"
+               title="Static CMS Pages">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <span x-show="sidebarOpen" class="whitespace-nowrap">{{ __('CMS Pages') }}</span>
             </a>
 
         </div>
@@ -212,7 +253,7 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                 @csrf
                 <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-red-200 hover:text-white hover:bg-red-500/20 transition">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                    <span x-show="sidebarOpen">Sign Out</span>
+                    <span x-show="sidebarOpen">{{ __('Sign Out') }}</span>
                 </button>
             </form>
         </div>
@@ -228,7 +269,7 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
                 <h1 class="font-heading text-lg font-bold text-[#174D35] uppercase tracking-wide">
-                    @yield('title', 'Overview')
+                    {{ __(trim($__env->yieldContent('title')) ?: ($title ?? 'Overview')) }}
                 </h1>
             </div>
 
@@ -273,10 +314,10 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                         <div class="px-4 py-3 bg-[#F8F7F1] border-b border-[#E5D5A5] flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                                <span class="text-xs font-bold font-heading text-[#174D35] uppercase tracking-wider">Live Order Alerts</span>
+                                <span class="text-xs font-bold font-heading text-[#174D35] uppercase tracking-wider">{{ __('Live Order Alerts') }}</span>
                             </div>
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#174D35]/10 text-[#174D35] border border-[#174D35]/20 font-mono">
-                                {{ $adminPendingOrdersCount ?? 0 }} Pending
+                                {{ $adminPendingOrdersCount ?? 0 }} {{ __('Pending') }}
                             </span>
                         </div>
 
@@ -302,7 +343,7 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                                 </a>
                             @empty
                                 <div class="p-6 text-center text-xs text-[#768071]">
-                                    No recent orders found.
+                                    {{ __('No recent orders found.') }}
                                 </div>
                             @endforelse
                         </div>
@@ -311,7 +352,7 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                             <a href="{{ route('admin.orders.index') }}" 
                                @click="notifOpen = false" 
                                class="text-xs font-bold text-[#174D35] hover:text-[#B28A36] transition">
-                                View All Orders &rarr;
+                                {{ __('View All Orders') }} &rarr;
                             </a>
                         </div>
                     </div>
@@ -322,6 +363,18 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                      x-data="{ 
                          profileOpen: false,
                          cacheClearing: false,
+                         darkMode: localStorage.getItem('ggl_admin_dark') === 'true',
+                         toggleDark() {
+                             this.darkMode = !this.darkMode;
+                             localStorage.setItem('ggl_admin_dark', this.darkMode ? 'true' : 'false');
+                             if (this.darkMode) {
+                                 document.documentElement.classList.add('dark');
+                                 document.documentElement.classList.remove('light');
+                             } else {
+                                 document.documentElement.classList.remove('dark');
+                                 document.documentElement.classList.add('light');
+                             }
+                         },
                          async clearCache() {
                              if (this.cacheClearing) return;
                              this.cacheClearing = true;
@@ -413,25 +466,27 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                                     <div class="w-7 h-7 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#174D35] group-hover:bg-[#174D35] group-hover:text-white transition">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                                     </div>
-                                    <span class="font-medium">Edit Profile</span>
+                                    <span class="font-medium">{{ __('Edit Profile') }}</span>
                                 </div>
                                 <svg class="w-3.5 h-3.5 text-[#5C6658] group-hover:text-[#174D35] group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                             </a>
 
                             <!-- 2. Dark Mode Toggle -->
                             <button type="button" 
-                                    @click="toggle()" 
+                                    @click="toggleDark()" 
                                     class="admin-dropdown-item w-full flex items-center justify-between px-4 py-2.5 text-xs text-[#292D27] hover:text-[#174D35] hover:bg-[#EEF3ED] transition group cursor-pointer">
                                 <div class="flex items-center gap-3">
                                     <div class="w-7 h-7 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#174D35] group-hover:bg-[#174D35] group-hover:text-white transition">
-                                        <template x-if="darkMode">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-                                        </template>
-                                        <template x-if="!darkMode">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                        </template>
+                                        <!-- Moon icon for light mode -->
+                                        <svg x-show="!darkMode" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                                        </svg>
+                                        <!-- Sun icon for dark mode -->
+                                        <svg x-show="darkMode" x-cloak class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                        </svg>
                                     </div>
-                                    <span class="font-medium" x-text="darkMode ? 'Dark Mode' : 'Light Mode'">Theme</span>
+                                    <span class="font-medium">{{ __('Dark Mode') }}</span>
                                 </div>
                                 
                                 <!-- Toggle pill switch -->
@@ -452,10 +507,10 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                                         <svg class="w-3.5 h-3.5" :class="{ 'animate-spin': cacheClearing }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                     </div>
                                     <div class="text-left">
-                                        <span class="font-medium block" x-text="cacheClearing ? 'Clearing Cache...' : 'Cache Clear'">Cache Clear</span>
+                                        <span class="font-medium block" x-text="cacheClearing ? '{{ __('Clearing Cache...') }}' : '{{ __('Cache Clear') }}'">{{ __('Cache Clear') }}</span>
                                     </div>
                                 </div>
-                                <span class="text-[9px] uppercase tracking-wider font-mono px-1.5 py-0.5 rounded bg-[#EEF3ED] text-[#174D35] border border-[#E5D5A5]" x-show="!cacheClearing">Purge</span>
+                                <span class="text-[9px] uppercase tracking-wider font-mono px-1.5 py-0.5 rounded bg-[#EEF3ED] text-[#174D35] border border-[#E5D5A5]" x-show="!cacheClearing">{{ __('Purge') }}</span>
                             </button>
 
                         </div>
@@ -471,7 +526,7 @@ class="flex h-screen overflow-hidden bg-[#F8F7F1] text-[#292D27]">
                                 <div class="w-7 h-7 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                                 </div>
-                                <span class="font-semibold">Logout</span>
+                                <span class="font-semibold">{{ __('Logout') }}</span>
                             </button>
                         </form>
 

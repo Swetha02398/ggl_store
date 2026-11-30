@@ -13,8 +13,14 @@
                 // Clear any stored dark/alternate theme preference to ensure pristine signature brand theme
                 localStorage.removeItem('ggl_theme');
                 localStorage.removeItem('ggl_theme_color');
-                document.documentElement.classList.remove('dark', 'theme-gold', 'theme-green', 'theme-ivory', 'theme-navy');
-                document.documentElement.classList.add('light');
+                document.documentElement.classList.remove('theme-gold', 'theme-green', 'theme-ivory', 'theme-navy');
+                if (window.location.pathname.indexOf('/admin') !== -1 && localStorage.getItem('ggl_admin_dark') === 'true') {
+                    document.documentElement.classList.add('dark');
+                    document.documentElement.classList.remove('light');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.add('light');
+                }
             } catch (e) {}
         })();
         window.APP_URL = "{{ rtrim(url('/'), '/') }}";

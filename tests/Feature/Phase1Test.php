@@ -84,9 +84,9 @@ class Phase1Test extends TestCase
             'password_confirmation' => 'SecurePass@123',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
         $this->assertDatabaseHas('users', ['email' => $email]);
-        $this->assertAuthenticated('web');
+        $this->assertGuest('web');
     }
 
     public function test_customer_can_login(): void

@@ -43,9 +43,12 @@
                     <option value="Cancelled" {{ request('status') === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
                 </select>
             </div>
-            <div class="admin-filter-actions flex items-end gap-2">
-                <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">Filter</button>
-                <a href="{{ route('admin.reports.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
+            <div>
+                <span class="hidden lg:block text-[10px] font-semibold mb-1 invisible">&nbsp;</span>
+                <div class="admin-filter-actions flex items-center gap-1.5 w-full min-w-0">
+                    <button type="submit" class="admin-filter-btn flex-1 min-w-0 py-2 px-2 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition text-center">Filter</button>
+                    <a href="{{ route('admin.reports.index') }}" class="admin-filter-reset flex-1 min-w-0 py-2 px-2 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
+                </div>
             </div>
         </form>
     </div>

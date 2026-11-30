@@ -11,7 +11,7 @@
 <div class="w-full">
     @if ($label)
         <label for="{{ $name }}" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
-            {{ $label }}
+            {{ __($label) }}
             @if ($required)
                 <span class="text-red-500">*</span>
             @endif

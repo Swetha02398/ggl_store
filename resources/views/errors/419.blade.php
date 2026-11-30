@@ -1,7 +1,9 @@
 @extends('global.layouts.base', ['title' => '419 - Page Expired'])
 
 @section('assets')
-    @vite(['resources/css/global.css', 'resources/css/site.css', 'resources/js/global.js'])
+    @if(file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/global.css', 'resources/css/site.css', 'resources/js/global.js'])
+    @endif
 @endsection
 
 @section('body')

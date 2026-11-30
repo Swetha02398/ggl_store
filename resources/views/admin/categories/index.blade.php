@@ -52,18 +52,20 @@
         </div>
 
         <!-- Filter Bar -->
-        <div class="glass-card p-4 rounded-xl border border-gold-500/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            <form method="GET" action="{{ route('admin.categories.index') }}" class="admin-filter-form flex flex-wrap items-center gap-3 w-full lg:w-auto">
+        <div class="glass-card p-4 rounded-xl border border-gold-500/20">
+            <form method="GET" action="{{ route('admin.categories.index') }}" class="admin-filter-form grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <input type="hidden" name="type" value="{{ $type ?? 'all' }}">
 
-                <div class="relative flex-1 sm:w-64">
+                <!-- Search -->
+                <div class="lg:col-span-2 relative">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Search category name, slug..."
                            class="w-full pl-9 pr-4 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] placeholder-[#8F998A] focus:outline-none focus:border-[#174D35]">
                     <svg class="w-4 h-4 absolute left-3 top-2.5 text-[#8F998A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
 
-                <div class="w-full sm:w-auto">
-                    <select name="parent_id" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
+                <!-- Parent Group -->
+                <div>
+                    <select name="parent_id" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                         <option value="">All Parent Ranges</option>
                         @foreach($parentCategories as $parent)
                             <option value="{{ $parent->id }}" {{ request('parent_id') == $parent->id ? 'selected' : '' }}>
@@ -73,17 +75,23 @@
                     </select>
                 </div>
 
-                <div class="w-full sm:w-auto">
-                    <select name="per_page" class="w-full sm:w-auto px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
+                <!-- Per Page -->
+                <div>
+                    <select name="per_page" class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] focus:outline-none focus:border-[#174D35]">
                         <option value="10" {{ request('per_page', 10) == 10 ? 'selected' : '' }}>10 per page</option>
                         <option value="25" {{ request('per_page', 10) == 25 ? 'selected' : '' }}>25 per page</option>
                         <option value="50" {{ request('per_page', 10) == 50 ? 'selected' : '' }}>50 per page</option>
                     </select>
                 </div>
 
-                <div class="admin-filter-actions flex items-center gap-2 w-full sm:w-44 shrink-0">
-                    <button type="submit" class="admin-filter-btn flex-1 py-2 px-3 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition">Filter</button>
-                    <a href="{{ route('admin.categories.index') }}" class="admin-filter-reset py-2 px-3 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">Clear</a>
+                <!-- Buttons -->
+                <div class="admin-filter-actions flex items-center gap-1.5 w-full min-w-0">
+                    <button type="submit" class="admin-filter-btn flex-1 min-w-0 py-2 px-2 rounded-lg bg-[#174D35] text-white hover:bg-[#376B48] border border-[#174D35] text-xs font-semibold transition text-center">
+                        Filter
+                    </button>
+                    <a href="{{ route('admin.categories.index') }}" class="admin-filter-reset flex-1 min-w-0 py-2 px-2 rounded-lg bg-white text-[#174D35] hover:bg-[#EEF3ED] border border-[#E5D5A5] text-xs font-medium transition text-center">
+                        Clear
+                    </a>
                 </div>
             </form>
         </div>
@@ -167,10 +175,6 @@
                             </td>
                             <td class="text-right">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('admin.categories.show', $category->id) }}" class="p-1.5 rounded text-[#174D35] hover:text-[#376B48] hover:bg-[#EEF3ED] border border-transparent hover:border-[#E5D5A5] transition inline-flex items-center justify-center" title="View Category Details">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                    </a>
-
                                     <button @click="openEdit({{ json_encode($category) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>

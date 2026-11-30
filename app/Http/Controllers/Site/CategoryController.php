@@ -86,7 +86,17 @@ class CategoryController extends Controller
             $query->latest();
         }
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(6)->withQueryString();
+
+        if ($request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest' || $request->has('ajax')) {
+            return response()->json([
+                'html' => view('site.products.grid', [
+                    'products' => $products,
+                    'gridClass' => 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 sm:gap-5',
+                ])->render(),
+                'total' => $products->total(),
+            ]);
+        }
 
         return view('site.products.category', compact('category', 'products'));
     }

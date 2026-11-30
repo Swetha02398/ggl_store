@@ -25,7 +25,7 @@ Route::middleware(['web', \App\Http\Middleware\SetLocale::class, \App\Http\Middl
 Route::get('/login-redirect', fn () => redirect()->route('site.login'))->name('login');
 
 // Admin Panel routes
-Route::middleware(['web', \App\Http\Middleware\ShareSettings::class])
+Route::middleware(['web', \App\Http\Middleware\SetLocale::class, \App\Http\Middleware\ShareSettings::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(base_path('routes/admin.php'));

@@ -34,6 +34,11 @@
                 name="phone" 
                 type="tel" 
                 placeholder="9876543210"
+                maxlength="10"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                title="{{ __('Please enter a valid 10-digit mobile number') }}"
                 :error="$errors->first('phone')"
             />
 

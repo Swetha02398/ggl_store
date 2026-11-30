@@ -14,6 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
+        $middleware->validateCsrfTokens(except: [
+            'logout',
+            '*/logout',
+            'admin/logout',
+            '*/admin/logout',
+        ]);
+
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin*') ? route('admin.login') : route('site.login'));
 
         $middleware->alias([
@@ -25,9 +32,24 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+            if ($request->is('*logout*')) {
+                return redirect()->route('site.home')->with('success', 'Logged out successfully.');
+            }
             if ($request->is('admin*')) {
                 return redirect()->route('admin.login')->with('error', 'Your session has expired. Please sign in again.');
             }
-            return redirect()->back()->withInput($request->except(['password', '_token']))->with('error', 'Your session has expired. Please try again.');
+            return redirect()->route('site.home')->with('error', 'Your session has expired. Please try again.');
+        });
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, Request $request) {
+            if ($e->getStatusCode() === 419) {
+                if ($request->is('*logout*')) {
+                    return redirect()->route('site.home')->with('success', 'Logged out successfully.');
+                }
+                if ($request->is('admin*')) {
+                    return redirect()->route('admin.login')->with('error', 'Your session has expired. Please sign in again.');
+                }
+                return redirect()->route('site.home')->with('error', 'Your session has expired. Please try again.');
+            }
         });
     })->create();

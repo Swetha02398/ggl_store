@@ -1,7 +1,9 @@
 @extends('global.layouts.base')
 
 @section('assets')
-    @vite(['resources/css/global.css', 'resources/css/site.css', 'resources/js/global.js', 'resources/js/site.js'])
+    @if(file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/global.css', 'resources/css/site.css', 'resources/js/global.js', 'resources/js/site.js'])
+    @endif
 @endsection
 
 @php
@@ -401,7 +403,7 @@ class="flex flex-col min-h-screen">
     </div>
 
     <!-- Main Storefront Body Content -->
-    <main class="flex-grow pb-16 lg:pb-12 bg-white">
+    <main class="flex-grow pb-2 lg:pb-3 bg-white">
         @yield('content')
     </main>
 

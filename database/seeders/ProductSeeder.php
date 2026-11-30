@@ -246,11 +246,7 @@ class ProductSeeder extends Seeder
                 $vSku = $product->sku . '-' . strtoupper(Str::slug($v['label']));
 
                 // Translate variant label to Tamil
-                $labelTa = str_replace(
-                    ['ml', 'L', 'g', 'kg'],
-                    ['மி.லி', 'லிட்டர்', 'கிராம்', 'கிலோ'],
-                    $v['label']
-                );
+                $labelTa = ProductVariant::translateLabelToTamil($v['label']);
 
                 ProductVariant::updateOrCreate(
                     ['product_id' => $product->id, 'label' => $v['label']],

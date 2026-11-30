@@ -291,58 +291,114 @@ main [class*="bg-dark-surface"],
   color: #292D27 !important;
 }
 
-/* 8. Standardized Filter Action Buttons */
-.admin-filter-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+/* 8. Standardized Filter Bar & Action Buttons (Identical across all Admin Tables) */
+.admin-filter-form {
   width: 100%;
 }
 
-@media (min-width: 640px) {
-  .admin-filter-actions {
-    width: 11rem;
-    max-width: 11rem;
-    flex-shrink: 0;
-  }
+.admin-filter-form input[type="text"],
+.admin-filter-form input[type="search"],
+.admin-filter-form input[type="date"],
+.admin-filter-form select {
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  font-size: 0.75rem !important; /* 12px / text-xs */
+  line-height: 1.25rem !important;
+  border-radius: 0.5rem !important;
+  background-color: #FFFFFF !important;
+  color: #292D27 !important;
+  border: 1px solid #E5D5A5 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.admin-filter-form input[type="text"]::placeholder,
+.admin-filter-form input[type="search"]::placeholder {
+  color: #8F998A !important;
+  opacity: 1 !important;
+}
+
+.admin-filter-form input[type="text"]:focus,
+.admin-filter-form input[type="search"]:focus,
+.admin-filter-form input[type="date"]:focus,
+.admin-filter-form select:focus {
+  background-color: #FFFFFF !important;
+  border-color: #174D35 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(23, 77, 53, 0.15) !important;
+}
+
+.admin-filter-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.375rem !important; /* 6px */
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .admin-filter-actions .admin-filter-btn {
-  flex: 1 1 0%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 0 0.5rem !important;
+  border-radius: 0.5rem !important;
   background-color: #174D35 !important;
   color: #FFFFFF !important;
   border: 1px solid #174D35 !important;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 600;
-  text-align: center;
-  white-space: nowrap;
-  transition: all 0.2s;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(23, 77, 53, 0.2);
+  font-size: 0.75rem !important;
+  line-height: 1rem !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  transition: all 0.2s ease-in-out !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 1px 3px rgba(23, 77, 53, 0.18) !important;
+  box-sizing: border-box !important;
+  text-decoration: none !important;
 }
 
 .admin-filter-actions .admin-filter-btn:hover {
   background-color: #376B48 !important;
   border-color: #376B48 !important;
   color: #FFFFFF !important;
+  box-shadow: 0 2px 6px rgba(23, 77, 53, 0.25) !important;
 }
 
 .admin-filter-actions .admin-filter-reset {
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 0 0.5rem !important;
+  border-radius: 0.5rem !important;
   background-color: #FFFFFF !important;
   color: #174D35 !important;
   border: 1px solid #E5D5A5 !important;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 500;
-  text-align: center;
-  white-space: nowrap;
-  transition: all 0.2s;
-  text-decoration: none;
+  font-size: 0.75rem !important;
+  line-height: 1rem !important;
+  font-weight: 500 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  transition: all 0.2s ease-in-out !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
 }
 
 .admin-filter-actions .admin-filter-reset:hover {
@@ -509,4 +565,92 @@ a[class*="bg-dark-surface"][class*="text-dark-muted"]:hover {
   background-color: #174D35 !important;
   color: #FFFFFF !important;
   border-color: #174D35 !important;
+}
+
+/* ==========================================================================
+   Admin Dark Theme Support
+   ========================================================================== */
+html.dark .admin-topbar {
+  background: #112019 !important;
+  border-bottom-color: rgba(229, 213, 165, 0.25) !important;
+}
+
+html.dark .admin-topbar h1 {
+  color: #E5D5A5 !important;
+}
+
+html.dark main {
+  background-color: #0E1612 !important;
+  color: #E2E8F0 !important;
+}
+
+html.dark .admin-dropdown-menu {
+  background: #14241C !important;
+  border-color: rgba(229, 213, 165, 0.3) !important;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark .admin-dropdown-menu .admin-dropdown-header {
+  border-bottom-color: rgba(229, 213, 165, 0.2) !important;
+  background: #0D1A14 !important;
+}
+
+html.dark .admin-dropdown-menu .admin-dropdown-header div:first-child {
+  color: #E5D5A5 !important;
+}
+
+html.dark .admin-dropdown-menu .admin-dropdown-header div:nth-child(2) {
+  color: #9CA898 !important;
+}
+
+html.dark .admin-dropdown-menu .admin-dropdown-item {
+  color: #E2E8F0 !important;
+}
+
+html.dark .admin-dropdown-menu .admin-dropdown-item:hover {
+  background: #1E3328 !important;
+  color: #E5D5A5 !important;
+}
+
+html.dark .admin-dropdown-divider {
+  border-color: rgba(229, 213, 165, 0.2) !important;
+}
+
+html.dark .glass-card {
+  background-color: #14241C !important;
+  border-color: rgba(229, 213, 165, 0.25) !important;
+  color: #E2E8F0 !important;
+}
+
+html.dark .glass-card label {
+  color: #E5D5A5 !important;
+}
+
+html.dark .glass-card p.text-dark-muted,
+html.dark .glass-card span.text-dark-muted,
+html.dark .glass-card div.text-dark-muted {
+  color: #9CA898 !important;
+}
+
+html.dark .admin-table th {
+  background: #0D1A14 !important;
+  color: #E5D5A5 !important;
+  border-bottom-color: rgba(229, 213, 165, 0.25) !important;
+}
+
+html.dark .admin-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  color: #E2E8F0 !important;
+}
+
+html.dark .admin-table tbody tr:hover {
+  background-color: #1B2F24 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), 
+html.dark select, 
+html.dark textarea {
+  background-color: #0E1A14 !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(229, 213, 165, 0.3) !important;
 }

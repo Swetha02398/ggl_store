@@ -12,15 +12,28 @@
     $weightLabel = $defaultVariant ? ($defaultVariant->display_label ?? $defaultVariant->label) : null;
 @endphp
 
-<article class="product-row-compact group relative flex items-center justify-between gap-3 p-2.5 sm:p-3 rounded-xl bg-white border border-[#E5D5A5] hover:border-[#C5A04A] hover:bg-[#F8F7F1] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(23,77,53,0.08)] shadow-sm"
+<article class="product-row-compact group relative flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-white border border-[#E5D5A5] hover:border-[#C5A04A] hover:bg-[#F8F7F1] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(23,77,53,0.08)] shadow-sm"
          x-data="{
              adding: false,
+             buying: false,
+             quantity: 1,
+             maxStock: {{ (int) ($defaultVariant?->stock ?? 99) }},
+             increment() {
+                 if (this.quantity < this.maxStock) this.quantity++;
+             },
+             decrement() {
+                 if (this.quantity > 1) this.quantity--;
+             },
+             validateQty() {
+                 if (isNaN(this.quantity) || this.quantity < 1) this.quantity = 1;
+                 if (this.quantity > this.maxStock) this.quantity = this.maxStock;
+             },
              async addToCart(id) {
                  if (this.adding || !{{ $inStock ? 'true' : 'false' }}) return;
                  this.adding = true;
                  try {
                      if (window.addToCartAjax) {
-                         const res = await window.addToCartAjax(id, 1);
+                         const res = await window.addToCartAjax(id, this.quantity);
                          if (res && res.success) {
                              const count = res.count || res.cart_count;
                              document.querySelectorAll('.cart-count-badge').forEach(b => {
@@ -37,12 +50,25 @@
                  } finally {
                      this.adding = false;
                  }
+             },
+             async buyNow(id) {
+                 if (this.buying || !{{ $inStock ? 'true' : 'false' }}) return;
+                 this.buying = true;
+                 try {
+                     if (window.buyNowAjax) {
+                         await window.buyNowAjax(id, this.quantity);
+                     }
+                 } catch (err) {
+                     console.error('Buy now error:', err);
+                 } finally {
+                     this.buying = false;
+                 }
              }
          }">
 
     <!-- Left: 64px x 64px Square Product Image -->
     <a href="{{ $productUrl }}"
-       class="relative w-16 h-16 min-w-16 max-w-16 min-h-16 max-h-16 rounded-lg overflow-hidden bg-[#EEF3ED] border border-[#E5D5A5]/60 shrink-0 block group/img"
+       class="relative w-14 h-14 sm:w-16 sm:h-16 min-w-14 sm:min-w-16 max-w-14 sm:max-w-16 min-h-14 sm:min-h-16 max-h-14 sm:max-h-16 rounded-lg overflow-hidden bg-[#EEF3ED] border border-[#E5D5A5]/60 shrink-0 block group/img"
        title="{{ $product->display_name }}">
         <img src="{{ $imageUrl }}"
              alt="{{ $product->display_name }}"
@@ -67,7 +93,7 @@
             </a>
         </h4>
 
-        <div class="mt-1 flex items-center gap-2 flex-wrap">
+        <div class="mt-1 flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <span class="font-mono font-bold text-xs sm:text-sm text-[#B28A36]">
                 ₹{{ number_format($price, 2) }}
             </span>
@@ -86,35 +112,91 @@
         </div>
     </div>
 
-    <!-- Right: Compact Forest Green Add Cart Button -->
-    <div class="shrink-0">
+    <!-- Right: Quantity Stepper, Add Cart & Buy Now Buttons -->
+    <div class="shrink-0 flex flex-col items-center gap-1.5 justify-center">
         @if($inStock)
-            <button type="button"
-                    @click.stop.prevent="addToCart({{ $variantId }})"
-                    :disabled="adding"
-                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#174D35] hover:bg-[#376B48] text-white font-bold text-[11px] sm:text-xs transition-all duration-200 shadow-sm hover:shadow-[0_2px_10px_rgba(23,77,53,0.3)] flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-50 cursor-pointer"
-                    title="{{ __('Add Cart') }}">
-                <template x-if="!adding">
-                    <span class="flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                        </svg>
-                        <span class="font-bold tracking-tight">{{ __('Add Cart') }}</span>
-                    </span>
-                </template>
-                <template x-if="adding">
-                    <span class="flex items-center gap-1">
-                        <svg class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                        </svg>
-                    </span>
-                </template>
-            </button>
+            <!-- Top Row: Stepper & Add Cart Button -->
+            <div class="flex items-center gap-1 sm:gap-1.5 justify-center w-full">
+                <!-- Quantity Box (Stepper) -->
+                <div class="flex items-center border border-[#E5D5A5] rounded-lg bg-[#EEF3ED] overflow-hidden shrink-0 h-7 shadow-xs">
+                    <button type="button" 
+                            @click.stop.prevent="decrement()" 
+                            :disabled="quantity <= 1"
+                            class="w-5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer select-none"
+                            title="{{ __('Decrease Quantity') }}">
+                        &minus;
+                    </button>
+                    <input type="number" 
+                           x-model.number="quantity"
+                           @change="validateQty()"
+                           @blur="validateQty()"
+                           @click.stop
+                           min="1" 
+                           :max="maxStock"
+                           class="w-6 h-full text-center text-xs font-mono font-bold text-[#292D27] bg-transparent border-0 focus:ring-0 focus:outline-none p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none select-none">
+                    <button type="button" 
+                            @click.stop.prevent="increment()" 
+                            :disabled="quantity >= maxStock"
+                            class="w-5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer select-none"
+                            title="{{ __('Increase Quantity') }}">
+                        &#43;
+                    </button>
+                </div>
+
+                <!-- Add Cart Button (Matching 2nd Image: White background, #174D35 border & text) -->
+                <button type="button"
+                        @click.stop.prevent="addToCart({{ $variantId }})"
+                        :disabled="adding"
+                        class="flex-1 min-w-[74px] sm:min-w-[80px] px-2 py-1 h-7 rounded-lg border border-[#174D35] bg-white hover:bg-[#EEF3ED] text-[#174D35] font-semibold text-[10px] sm:text-[11px] uppercase tracking-wider transition-all duration-200 shadow-2xs flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
+                        title="{{ __('Add Cart') }}">
+                    <template x-if="!adding">
+                        <span class="flex items-center gap-1">
+                            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                            </svg>
+                            <span class="font-bold tracking-tight whitespace-nowrap">{{ __('Add Cart') }}</span>
+                        </span>
+                    </template>
+                    <template x-if="adding">
+                        <span class="flex items-center gap-1">
+                            <svg class="animate-spin w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#174D35] shrink-0" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                        </span>
+                    </template>
+                </button>
+            </div>
+
+            <!-- Bottom Row: Buy Now Button (Centered under Qty Stepper & Add Cart, slightly smaller) -->
+            <div class="w-full flex justify-center">
+                <button type="button"
+                        @click.stop.prevent="buyNow({{ $variantId }})"
+                        :disabled="buying"
+                        class="w-auto px-3 sm:px-3.5 h-6 rounded-md sm:rounded-lg bg-[#174D35] hover:bg-[#376B48] text-white font-bold text-[9px] sm:text-[10px] uppercase tracking-wider transition-all duration-200 shadow-xs hover:shadow-[0_2px_8px_rgba(23,77,53,0.3)] flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
+                        title="{{ __('Buy Now') }}">
+                    <template x-if="!buying">
+                        <span class="flex items-center gap-1">
+                            <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <span class="font-bold tracking-tight whitespace-nowrap">{{ __('Buy Now') }}</span>
+                        </span>
+                    </template>
+                    <template x-if="buying">
+                        <span class="flex items-center gap-1">
+                            <svg class="animate-spin w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                        </span>
+                    </template>
+                </button>
+            </div>
         @else
             <button type="button"
                     disabled
-                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-neutral-100 text-neutral-400 border border-neutral-300 font-semibold text-[11px] cursor-not-allowed uppercase tracking-wider text-center">
+                    class="w-full px-2.5 sm:px-3 py-1.5 h-8 rounded-lg bg-neutral-100 text-neutral-400 border border-neutral-300 font-semibold text-[11px] cursor-not-allowed uppercase tracking-wider text-center">
                 {{ __('Sold Out') }}
             </button>
         @endif

@@ -40,7 +40,7 @@ Route::middleware('guest:admin')->group(function () {
 
 // Protected Admin Panel
 Route::middleware(['auth:admin', EnsureAdmin::class])->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [DashboardController::class, 'index']);
 

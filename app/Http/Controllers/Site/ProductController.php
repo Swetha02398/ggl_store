@@ -74,13 +74,23 @@ class ProductController extends Controller
             $query->latest();
         }
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(6)->withQueryString();
         $categories = Category::whereNull('parent_id')
             ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->orderBy('name')])
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
+
+        if ($request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest' || $request->has('ajax')) {
+            return response()->json([
+                'html' => view('site.products.grid', [
+                    'products' => $products,
+                    'gridClass' => 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5',
+                ])->render(),
+                'total' => $products->total(),
+            ]);
+        }
 
         return view('site.products.index', compact('products', 'categories'));
     }

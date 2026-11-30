@@ -31,7 +31,8 @@ class CustomerController extends Controller
             }
         }
 
-        $customers = $query->latest()->paginate(10)->withQueryString();
+        $perPage = in_array((int)$request->input('per_page'), [10, 25, 50, 100]) ? (int)$request->input('per_page') : 10;
+        $customers = $query->latest()->paginate($perPage)->withQueryString();
 
         return view('admin.customers.index', compact('customers'));
     }
