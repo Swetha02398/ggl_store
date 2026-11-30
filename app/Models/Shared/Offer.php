@@ -131,8 +131,13 @@ class Offer extends Model
 
         $this->update(['original_variant_prices' => $newBackup]);
 
-        // Keep product flag in sync
-        $product->update(['is_offer' => true]);
+        // Keep product flag and sell price in sync
+        $defaultPrice = $product->variants()->where('is_default', true)->value('price') 
+            ?? $product->variants()->first()?->price;
+        $product->update([
+            'is_offer' => true,
+            'selling_price' => $defaultPrice,
+        ]);
     }
 
     /**
@@ -161,7 +166,12 @@ class Offer extends Model
             ->exists();
 
         if (!$otherActiveOffers) {
-            $product->update(['is_offer' => false]);
+            $defaultPrice = $product->variants()->where('is_default', true)->value('price') 
+                ?? $product->variants()->first()?->price;
+            $product->update([
+                'is_offer' => false,
+                'selling_price' => $defaultPrice,
+            ]);
         }
     }
 }

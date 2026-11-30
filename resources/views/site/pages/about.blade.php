@@ -6,35 +6,35 @@
 <div class="w-full overflow-hidden" style="background-color: #FAF9F5; color: #111827;">
 
     <!-- 1. FULL-WIDTH HERO BANNER SECTION (Deep Forest Green Background, Crisp White & Gold Text) -->
-    <section class="relative py-16 sm:py-20 lg:py-24 overflow-hidden" style="background: #174D35; background: linear-gradient(135deg, #0A2618 0%, #174D35 50%, #0A2618 100%); color: #ffffff; border-bottom: 4px solid #C5A04A;">
+    <section class="relative py-8 sm:py-10 lg:py-12 overflow-hidden" style="background: #174D35; background: linear-gradient(135deg, #0A2618 0%, #174D35 50%, #0A2618 100%); color: #ffffff; border-bottom: 2px solid #C5A04A;">
         
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
             <!-- Breadcrumbs -->
-            <nav class="flex items-center gap-2 text-sm mb-6 font-mono font-semibold" style="color: #F3E5AB;">
+            <nav class="flex items-center gap-2 text-xs mb-3 font-mono font-semibold" style="color: #F3E5AB;">
                 <a href="{{ route('site.home') }}" class="hover:underline transition-colors" style="color: #F3E5AB;">{{ __('Home') }}</a>
                 <span style="color: rgba(255, 255, 255, 0.6);">/</span>
                 <span style="color: #ffffff; font-weight: bold;">{{ __('About Us') }}</span>
             </nav>
 
-            <div class="max-w-4xl">
+            <div class="max-w-3xl">
                 <!-- Eyebrow Badge -->
-                <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full mb-6 shadow-md" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid #F3E5AB;">
-                    <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background-color: #F3E5AB;"></span>
-                    <span class="text-xs sm:text-sm uppercase font-mono tracking-widest font-bold" style="color: #F3E5AB;">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full mb-3 shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid #F3E5AB;">
+                    <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: #F3E5AB;"></span>
+                    <span class="text-[10px] sm:text-xs uppercase font-mono tracking-widest font-bold" style="color: #F3E5AB;">
                         {{ app()->getLocale() === 'ta' ? 'பாரம்பரியம் • தூய்மை • நல்வாழ்வு' : 'HERITAGE • PURITY • WELLNESS' }}
                     </span>
                 </div>
 
                 <!-- Main Hero Heading -->
-                <h1 class="font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight" style="color: #ffffff;">
+                <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug" style="color: #ffffff;">
                     {{ app()->getLocale() === 'ta' ? 'பாரம்பரியத்தின் வேர்கள்,' : 'Rooted in Tradition,' }}
-                    <span class="block mt-2" style="color: #F3E5AB;">
+                    <span class="block mt-1" style="color: #F3E5AB;">
                         {{ app()->getLocale() === 'ta' ? 'தூய நல்வாழ்வின் தொடக்கம்.' : 'Crafted for Pure Living.' }}
                     </span>
                 </h1>
 
                 <!-- Subtitle Description -->
-                <p class="mt-6 text-base sm:text-lg leading-relaxed font-normal max-w-3xl" style="color: #F9FAFB;">
+                <p class="mt-3 sm:mt-4 text-xs sm:text-sm leading-relaxed font-normal max-w-2xl" style="color: #F9FAFB;">
                     @if(app()->getLocale() === 'ta')
                         <strong style="color: #F3E5AB;">கோல்டன் கிரீன் லீப் (GGL™)</strong> - தமிழ்நாடு புதுக்கோட்டையில் <strong>ஸ்ரீ காற்குவேல் ஏஜென்ஸீஸ்</strong> மூலம் இயங்கும் முதன்மை இயற்கை உணவு நிறுவனம். பாரம்பரிய மரச்செக்கு எண்ணெய்கள், நீலகிரி மலைத் தேநீர், இயற்கை தேன் மற்றும் பாரம்பரிய சிறுதானியங்களை கலப்படமின்றி உங்கள் இல்லத்திற்கு கொண்டு சேர்க்கிறோம்.
                     @else
@@ -43,21 +43,21 @@
                 </p>
 
                 <!-- Quick Highlights Row -->
-                <div class="mt-8 flex flex-wrap items-center gap-3 text-xs sm:text-sm font-semibold">
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
-                        <svg class="w-4 h-4 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <div class="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-semibold">
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
+                        <svg class="w-3.5 h-3.5 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                         <span>{{ app()->getLocale() === 'ta' ? '100% மரச்செக்கு முறை' : '100% Cold-Pressed' }}</span>
                     </div>
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
-                        <svg class="w-4 h-4 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
+                        <svg class="w-3.5 h-3.5 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                         <span>{{ app()->getLocale() === 'ta' ? 'ரசாயனம் அற்ற தூய்மை' : 'Zero Chemicals & Preservatives' }}</span>
                     </div>
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
-                        <svg class="w-4 h-4 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
+                        <svg class="w-3.5 h-3.5 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                         <span>{{ app()->getLocale() === 'ta' ? 'நேரடி விவசாய பங்களிப்பு' : 'Direct Farmer Sourcing' }}</span>
                     </div>
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
-                        <svg class="w-4 h-4 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg shadow-sm" style="background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff;">
+                        <svg class="w-3.5 h-3.5 flex-shrink-0" style="color: #F3E5AB;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                         <span>{{ app()->getLocale() === 'ta' ? 'புதுக்கோட்டை தயாரிப்பு' : 'Pudukkottai Registered Facility' }}</span>
                     </div>
                 </div>
@@ -557,32 +557,32 @@
     <!-- 7. NUMERICAL HIGHLIGHTS STRIP -->
     <section class="py-12 sm:py-14" style="background-color: #103B29; color: #FFFFFF; border-bottom: 2px solid rgba(197, 160, 74, 0.4);">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 text-center items-center">
                 
                 <div class="space-y-1">
-                    <span class="font-heading text-4xl sm:text-5xl font-extrabold" style="color: #F3E5AB;">100%</span>
-                    <p class="text-xs sm:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
+                    <span class="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold" style="color: #F3E5AB;">100%</span>
+                    <p class="text-[11px] sm:text-xs md:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
                         {{ app()->getLocale() === 'ta' ? 'இயற்கை மரச்செக்கு' : 'Pure Wood-Pressed' }}
                     </p>
                 </div>
 
                 <div class="space-y-1">
-                    <span class="font-heading text-4xl sm:text-5xl font-extrabold" style="color: #F3E5AB;">0%</span>
-                    <p class="text-xs sm:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
+                    <span class="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold" style="color: #F3E5AB;">0%</span>
+                    <p class="text-[11px] sm:text-xs md:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
                         {{ app()->getLocale() === 'ta' ? 'ரசாயனம் & பிரிசர்வேடிவ்' : 'Zero Chemicals / Solvents' }}
                     </p>
                 </div>
 
                 <div class="space-y-1">
-                    <span class="font-heading text-4xl sm:text-5xl font-extrabold" style="color: #F3E5AB;">500+</span>
-                    <p class="text-xs sm:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
+                    <span class="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold" style="color: #F3E5AB;">500+</span>
+                    <p class="text-[11px] sm:text-xs md:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
                         {{ app()->getLocale() === 'ta' ? 'விவசாய குடும்பங்கள்' : 'Farm Families Supported' }}
                     </p>
                 </div>
 
                 <div class="space-y-1">
-                    <span class="font-heading text-3xl sm:text-4xl font-extrabold" style="color: #F3E5AB;">Pudukkottai</span>
-                    <p class="text-xs sm:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
+                    <span class="font-heading text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight sm:tracking-normal" style="color: #F3E5AB;">Pudukkottai</span>
+                    <p class="text-[11px] sm:text-xs md:text-sm font-mono uppercase tracking-wider font-bold" style="color: #FFFFFF;">
                         {{ app()->getLocale() === 'ta' ? 'பதிவு செய்யப்பட்ட ஆலை' : 'Registered Facility' }}
                     </p>
                 </div>

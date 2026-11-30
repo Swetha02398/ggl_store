@@ -4,6 +4,8 @@
 <div x-data="{
     createModal: false,
     editModal: false,
+    viewModal: false,
+    viewCoupon: null,
     activeCoupon: {
         id: null,
         code: '',
@@ -14,6 +16,10 @@
         usage_limit: '',
         expires_at: '',
         is_active: 1
+    },
+    openView(coupon) {
+        this.viewCoupon = coupon;
+        this.viewModal = true;
     },
     openEdit(coupon) {
         this.activeCoupon = {
@@ -147,8 +153,11 @@
                                 </button>
                             </td>
                             <td class="text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    <button @click="openEdit({{ json_encode($coupon) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit Coupon">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" @click="openView({{ json_encode($coupon) }})" class="p-1.5 rounded-lg text-[#174D35] hover:text-[#376B48] hover:bg-[#EEF3ED] border border-transparent hover:border-[#E5D5A5] transition cursor-pointer" title="View Coupon Details">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    </button>
+                                    <button @click="openEdit({{ json_encode($coupon) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition cursor-pointer" title="Edit Coupon">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
                                     <form action="{{ route('admin.coupons.destroy', $coupon->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete coupon {{ $coupon->code }}?');" class="inline">
@@ -293,6 +302,105 @@
                 </div>
             </form>
         </div>
+    </div>
+
+    <!-- Single Data View Modal for Coupon -->
+    <div x-show="viewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.away="viewModal = false" class="glass-card max-w-xl w-full rounded-2xl border border-gold-500/30 p-6 shadow-gold space-y-5 bg-white text-[#292D27]">
+            <div class="flex items-center justify-between border-b border-[#E5D5A5] pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#174D35]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="font-heading font-bold text-sm text-[#174D35]">Coupon Voucher Details</h3>
+                        <p class="text-[11px] text-[#5C6658] font-mono">Coupon ID #<span x-text="viewCoupon?.id"></span></p>
+                    </div>
+                </div>
+                <button type="button" @click="viewModal = false" class="p-1 rounded-lg text-[#5C6658] hover:text-[#174D35] hover:bg-[#EEF3ED] transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <template x-if="viewCoupon">
+                <div class="space-y-4 text-xs">
+                    <!-- Code Banner Card -->
+                    <div class="p-4 rounded-xl bg-[#EEF3ED] border border-[#A4D678] flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold tracking-wider block mb-1">Promo Voucher Code</span>
+                            <span class="font-mono text-xl font-extrabold text-[#174D35] tracking-widest select-all" x-text="viewCoupon.code"></span>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
+                                  :class="viewCoupon.is_active ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'"
+                                  x-text="viewCoupon.is_active ? 'Active Voucher' : 'Inactive / Paused'">
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Discount Specs Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1]">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Discount Type</span>
+                            <span class="text-xs font-bold text-[#174D35] capitalize" x-text="viewCoupon.type === 'percentage' ? 'Percentage (%)' : 'Flat Amount (₹)'"></span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1]">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Discount Value</span>
+                            <span class="text-xs font-bold text-[#174D35]" x-text="viewCoupon.type === 'percentage' ? (viewCoupon.value + '% Off') : ('₹' + Number(viewCoupon.value).toFixed(2) + ' Flat Off')"></span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1]">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Max Discount Cap</span>
+                            <span class="text-xs font-semibold text-[#292D27]" x-text="(viewCoupon.max_discount || viewCoupon.max_discount_amount) ? ('₹' + Number(viewCoupon.max_discount || viewCoupon.max_discount_amount).toFixed(2)) : 'No limit'"></span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1]">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Min Order Amount</span>
+                            <span class="text-xs font-semibold text-[#292D27]" x-text="(viewCoupon.min_order_value || viewCoupon.min_order_amount) ? ('₹' + Number(viewCoupon.min_order_value || viewCoupon.min_order_amount).toFixed(2)) : 'No minimum'"></span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1]">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Redemptions Used</span>
+                            <span class="text-xs font-mono font-bold text-[#174D35]" x-text="(viewCoupon.used_count || 0) + ' / ' + (viewCoupon.usage_limit || 'Unlimited')"></span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1]">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Expiry Date</span>
+                            <span class="text-xs font-mono font-semibold" 
+                                  :class="(viewCoupon.expires_at && new Date(viewCoupon.expires_at) < new Date()) ? 'text-red-600' : 'text-[#292D27]'"
+                                  x-text="viewCoupon.expires_at ? new Date(viewCoupon.expires_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Never Expires'">
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Description / Terms -->
+                    <template x-if="viewCoupon.description || viewCoupon.description_ta">
+                        <div class="p-3.5 rounded-xl border border-[#E5D5A5] bg-white space-y-2">
+                            <template x-if="viewCoupon.description">
+                                <div>
+                                    <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Description (English)</span>
+                                    <p class="text-xs text-[#292D27] mt-0.5" x-text="viewCoupon.description"></p>
+                                </div>
+                            </template>
+                            <template x-if="viewCoupon.description_ta">
+                                <div>
+                                    <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Description (Tamil)</span>
+                                    <p class="text-xs text-[#292D27] mt-0.5 font-tamil" x-text="viewCoupon.description_ta"></p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <!-- Footer Action Bar -->
+                    <div class="pt-3 border-t border-[#E5D5A5] flex items-center justify-between">
+                        <button type="button" @click="openEdit(viewCoupon); viewModal = false;" class="btn-gold px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Edit Coupon</span>
+                        </button>
+                        <button type="button" @click="viewModal = false" class="px-4 py-1.5 rounded-lg bg-white border border-[#E5D5A5] text-[#5C6658] hover:bg-[#EEF3ED] text-xs font-medium cursor-pointer">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
     </div>
 </div>
 @endsection

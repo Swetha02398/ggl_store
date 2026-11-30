@@ -1,5 +1,5 @@
 @extends('site.layouts.app', [
-    'title' => ($page->display_meta_title ?? $page->display_title ?? __('Refund Policy')) . ' | Golden Green Leaf (GGL™)'
+    'title' => ($page->display_meta_title ?? $page->display_title ?? __('Refund and Return Policy')) . ' | Golden Green Leaf (GGL™)'
 ])
 
 @section('content')
@@ -11,7 +11,7 @@
             <span class="text-xs uppercase tracking-widest font-mono text-[#174D35] font-bold">{{ __('Policy & Care') }}</span>
         </div>
 
-        <h1 class="font-heading text-3xl sm:text-4xl font-bold text-[#174D35]">{{ $page->display_title ?? __('Refund Policy') }}</h1>
+        <h1 class="font-heading text-3xl sm:text-4xl font-bold text-[#174D35]">{{ $page->display_title ?? __('Refund and Return Policy') }}</h1>
 
         <div class="prose max-w-none text-[#292D27] prose-headings:text-[#174D35] prose-headings:font-heading prose-headings:font-bold prose-p:text-[#292D27] prose-strong:text-[#174D35] prose-li:text-[#292D27] text-xs sm:text-sm leading-relaxed space-y-4">
             @if($page && ($page->display_content || $page->content))

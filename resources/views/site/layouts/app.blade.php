@@ -105,13 +105,13 @@ class="flex flex-col min-h-screen">
             <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
                 
                 <!-- Brand Logo (Uploaded Official Logo on White Background) -->
-                <a href="{{ route('site.home') }}" class="flex items-center gap-2 sm:gap-3 group py-1 min-w-0">
+                <a href="{{ route('site.home') }}" class="flex items-center gap-1.5 sm:gap-3 group py-1 min-w-0">
                     <img src="{{ asset('assets/logo/ggl-logo-white-gold.jpg') }}" 
                          alt="{{ config('brand.name') }}" 
-                         class="h-10 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105 shrink-0"
+                         class="h-9 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105 shrink-0"
                          style="aspect-ratio: 598 / 1024;">
                     <div class="flex flex-col min-w-0">
-                        <span class="font-heading text-sm sm:text-lg md:text-xl font-bold tracking-wider text-[#174D35] uppercase truncate">
+                        <span class="font-heading text-xs sm:text-lg md:text-xl font-bold tracking-tight sm:tracking-wider text-[#174D35] uppercase truncate">
                             {{ config('brand.name') }}
                         </span>
                         <span class="text-[8px] sm:text-[9px] tracking-widest text-[#376B48] uppercase -mt-0.5 sm:-mt-1 font-semibold truncate">
@@ -146,10 +146,10 @@ class="flex flex-col min-h-screen">
                 </nav>
 
                 <!-- Actions: Search, Cart, Account, Mobile Hamburger -->
-                <div class="flex items-center gap-1 sm:gap-3 shrink-0">
+                <div class="flex items-center gap-0.5 sm:gap-3 shrink-0">
                     
                     <!-- Search Icon -->
-                    <a href="{{ route('site.search') }}" class="p-1.5 sm:p-2 text-[#174D35] hover:text-[#C5A04A] transition" title="{{ __('Search catalog') }}">
+                    <a href="{{ route('site.search') }}" class="p-1 sm:p-2 text-[#174D35] hover:text-[#C5A04A] transition" title="{{ __('Search catalog') }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
@@ -408,9 +408,9 @@ class="flex flex-col min-h-screen">
     </main>
 
     <!-- Storefront Luxury Footer (Deep Forest Green #174D35) -->
-    <footer class="bg-[#174D35] border-t border-[#E5D5A5]/30 text-white pt-16 pb-20 lg:pb-0 relative overflow-hidden">
+    <footer class="bg-[#174D35] border-t border-[#E5D5A5]/30 text-white pt-12 pb-16 lg:pb-0 relative overflow-hidden">
         <div class="w-full px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#E5D5A5]/25">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10 pb-9 border-b border-[#E5D5A5]/25">
                 
                 <!-- Col 1: Brand Info & Larger Logo -->
                 <div class="lg:col-span-2 space-y-4">
@@ -447,6 +447,7 @@ class="flex flex-col min-h-screen">
                         <li><a href="{{ route('site.pages.about') }}" class="hover:text-[#E5D5A5] transition">{{ __('About') }}</a></li>
                         <li><a href="{{ route('site.categories.index') }}" class="hover:text-[#E5D5A5] transition">{{ __('Categories') }}</a></li>
                         <li><a href="{{ route('site.products.index') }}" class="hover:text-[#E5D5A5] transition">{{ __('Shop') }}</a></li>
+                        <li><a href="{{ route('site.offers') }}" class="hover:text-[#E5D5A5] transition">{{ __('Offers') }}</a></li>
                         <li><a href="{{ route('site.contact') }}" class="hover:text-[#E5D5A5] transition">{{ __('Contact') }}</a></li>
                     </ul>
                 </div>
@@ -457,9 +458,9 @@ class="flex flex-col min-h-screen">
                     <ul class="space-y-2.5 text-xs text-white/85">
                         <li><a href="{{ route('site.pages.privacy') }}" class="hover:text-[#E5D5A5] transition">{{ __('Privacy Policy') }}</a></li>
                         <li><a href="{{ route('site.pages.terms') }}" class="hover:text-[#E5D5A5] transition">{{ __('Terms and Conditions') }}</a></li>
-                        <li><a href="{{ route('site.pages.refund') }}" class="hover:text-[#E5D5A5] transition">{{ __('Refund') }}</a></li>
+                        <li><a href="{{ route('site.pages.refund') }}" class="hover:text-[#E5D5A5] transition">{{ __('Refund and Return Policy') }}</a></li>
                         <li><a href="{{ route('site.orders.track') }}" class="hover:text-[#E5D5A5] transition">{{ __('Order Track') }}</a></li>
-                        <li><a href="{{ route('site.pages.shipping') }}" class="hover:text-[#E5D5A5] transition">{{ __('Shipping') }}</a></li>
+                        <li><a href="{{ route('site.pages.shipping') }}" class="hover:text-[#E5D5A5] transition">{{ __('Shipping and Delivery') }}</a></li>
                     </ul>
                 </div>
 
@@ -484,12 +485,12 @@ class="flex flex-col min-h-screen">
         </div>
 
         <!-- Footer Bottom: Dark Green #103B29, Text Pure White #FFFFFF -->
-        <div class="bg-[#103B29] py-4 border-t border-white/10 mt-6">
+        <div class="bg-[#103B29] py-3.5 border-t border-white/10 mt-5">
             <div class="w-full px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-white gap-4">
                 <p class="text-white">&copy; {{ date('Y') }} {{ config('brand.name') }} ({{ config('brand.trademark') }}). {{ __('All rights reserved.') }} Sree Karkuvel Agencies.</p>
                 <div class="flex items-center gap-4">
                     @include('site.components.language-switcher')
-                    <p class="text-[11px] text-[#E5D5A5]">{{ __('Crafted with precision & purity • MRP Only Storefront') }}</p>
+                    <p class="text-[11px] text-[#E5D5A5]">{{ __('Crafted with precision & purity • Pure Nature & Tradition') }}</p>
                 </div>
             </div>
         </div>

@@ -94,14 +94,19 @@
         </h4>
 
         <div class="mt-1 flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span class="font-mono font-bold text-xs sm:text-sm text-[#B28A36]">
+            <span class="font-mono font-bold text-xs sm:text-sm text-[#174D35]">
                 ₹{{ number_format($price, 2) }}
             </span>
 
             @if($hasDiscount)
-                <span class="font-mono text-[10px] sm:text-xs text-[#5C6658] line-through opacity-75">
+                <span class="font-mono text-[10px] sm:text-xs text-[#8F998A] line-through">
                     ₹{{ number_format($mrp, 2) }}
                 </span>
+                @if($mrp > 0)
+                    <span class="text-[9px] font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 px-1 py-0.2 rounded">
+                        {{ (int) round((($mrp - $price) / $mrp) * 100) }}% {{ __('OFF') }}
+                    </span>
+                @endif
             @endif
 
             @if($weightLabel)
@@ -113,41 +118,41 @@
     </div>
 
     <!-- Right: Quantity Stepper, Add Cart & Buy Now Buttons -->
-    <div class="shrink-0 flex flex-col items-center gap-1.5 justify-center">
+    <div class="shrink-0 flex items-center gap-1.5 sm:gap-2">
         @if($inStock)
-            <!-- Top Row: Stepper & Add Cart Button -->
-            <div class="flex items-center gap-1 sm:gap-1.5 justify-center w-full">
-                <!-- Quantity Box (Stepper) -->
-                <div class="flex items-center border border-[#E5D5A5] rounded-lg bg-[#EEF3ED] overflow-hidden shrink-0 h-7 shadow-xs">
-                    <button type="button" 
-                            @click.stop.prevent="decrement()" 
-                            :disabled="quantity <= 1"
-                            class="w-5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer select-none"
-                            title="{{ __('Decrease Quantity') }}">
-                        &minus;
-                    </button>
-                    <input type="number" 
-                           x-model.number="quantity"
-                           @change="validateQty()"
-                           @blur="validateQty()"
-                           @click.stop
-                           min="1" 
-                           :max="maxStock"
-                           class="w-6 h-full text-center text-xs font-mono font-bold text-[#292D27] bg-transparent border-0 focus:ring-0 focus:outline-none p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none select-none">
-                    <button type="button" 
-                            @click.stop.prevent="increment()" 
-                            :disabled="quantity >= maxStock"
-                            class="w-5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer select-none"
-                            title="{{ __('Increase Quantity') }}">
-                        &#43;
-                    </button>
-                </div>
+            <!-- Quantity Box (Stepper) -->
+            <div class="flex items-center border border-[#E5D5A5] rounded-lg bg-[#EEF3ED] overflow-hidden shrink-0 h-7 shadow-xs">
+                <button type="button" 
+                        @click.stop.prevent="decrement()" 
+                        :disabled="quantity <= 1"
+                        class="w-5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer select-none"
+                        title="{{ __('Decrease Quantity') }}">
+                    &minus;
+                </button>
+                <input type="number" 
+                       x-model.number="quantity"
+                       @change="validateQty()"
+                       @blur="validateQty()"
+                       @click.stop
+                       min="1" 
+                       :max="maxStock"
+                       class="w-6 h-full text-center text-xs font-mono font-bold text-[#292D27] bg-transparent border-0 focus:ring-0 focus:outline-none p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none select-none">
+                <button type="button" 
+                        @click.stop.prevent="increment()" 
+                        :disabled="quantity >= maxStock"
+                        class="w-5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer select-none"
+                        title="{{ __('Increase Quantity') }}">
+                    &#43;
+                </button>
+            </div>
 
-                <!-- Add Cart Button (Matching 2nd Image: White background, #174D35 border & text) -->
+            <!-- Buttons: Add Cart on top, Buy Now directly below it -->
+            <div class="flex flex-col gap-1 w-[76px] sm:w-[82px] shrink-0">
+                <!-- Add Cart Button -->
                 <button type="button"
                         @click.stop.prevent="addToCart({{ $variantId }})"
                         :disabled="adding"
-                        class="flex-1 min-w-[74px] sm:min-w-[80px] px-2 py-1 h-7 rounded-lg border border-[#174D35] bg-white hover:bg-[#EEF3ED] text-[#174D35] font-semibold text-[10px] sm:text-[11px] uppercase tracking-wider transition-all duration-200 shadow-2xs flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
+                        class="w-full px-1.5 py-0.5 h-6.5 sm:h-7 rounded-md sm:rounded-lg border border-[#174D35] bg-white hover:bg-[#EEF3ED] text-[#174D35] font-semibold text-[9px] sm:text-[10px] uppercase tracking-wider transition-all duration-200 shadow-2xs flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
                         title="{{ __('Add Cart') }}">
                     <template x-if="!adding">
                         <span class="flex items-center gap-1">
@@ -166,14 +171,12 @@
                         </span>
                     </template>
                 </button>
-            </div>
 
-            <!-- Bottom Row: Buy Now Button (Centered under Qty Stepper & Add Cart, slightly smaller) -->
-            <div class="w-full flex justify-center">
+                <!-- Buy Now Button (Directly under Add Cart) -->
                 <button type="button"
                         @click.stop.prevent="buyNow({{ $variantId }})"
                         :disabled="buying"
-                        class="w-auto px-3 sm:px-3.5 h-6 rounded-md sm:rounded-lg bg-[#174D35] hover:bg-[#376B48] text-white font-bold text-[9px] sm:text-[10px] uppercase tracking-wider transition-all duration-200 shadow-xs hover:shadow-[0_2px_8px_rgba(23,77,53,0.3)] flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
+                        class="w-full px-1.5 py-0.5 h-6 sm:h-6.5 rounded-md sm:rounded-lg bg-[#174D35] hover:bg-[#376B48] text-white font-bold text-[9px] sm:text-[10px] uppercase tracking-wider transition-all duration-200 shadow-xs hover:shadow-[0_2px_8px_rgba(23,77,53,0.3)] flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 cursor-pointer"
                         title="{{ __('Buy Now') }}">
                     <template x-if="!buying">
                         <span class="flex items-center gap-1">

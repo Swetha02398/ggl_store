@@ -42,7 +42,6 @@ class CollectionShowcaseTest extends TestCase
         // Section Heading & Top-right View All Products
         $response->assertSee('OUR COLLECTIONS');
         $response->assertSee('View All Products');
-        $response->assertSee('gold-gradient-text');
 
         // Column 1: Best Sellers
         $response->assertSee('BEST SELLERS');
@@ -52,14 +51,14 @@ class CollectionShowcaseTest extends TestCase
         $response->assertSee('NEW ARRIVALS');
         $response->assertSee('Freshly Added');
 
-        // Column 3: Trending Products
-        $response->assertSee('TRENDING PRODUCTS');
+        // Column 3: Featured Products
+        $response->assertSee('FEATURED PRODUCTS');
         $response->assertSee('Most Loved');
 
         // View All links for each collection
         $response->assertSee('/products?filter=best_sellers');
         $response->assertSee('/products?filter=new');
-        $response->assertSee('/products?filter=trending');
+        $response->assertSee('/products?filter=featured');
 
         // Compact Product Row
         $response->assertSee('product-row-compact', false);
@@ -73,7 +72,7 @@ class CollectionShowcaseTest extends TestCase
         $response->assertSee('handleTouchEnd', false);
         $response->assertSee('Go to Best Sellers');
         $response->assertSee('Go to New Arrivals');
-        $response->assertSee('Go to Trending Products');
+        $response->assertSee('Go to Featured Products');
     }
 
     public function test_our_collections_renders_in_tamil(): void
@@ -88,7 +87,7 @@ class CollectionShowcaseTest extends TestCase
         $response->assertSee('வாடிக்கையாளர்களின் முதல் தேர்வு'); // Customer's Top Choice
         $response->assertSee('புதிய வரவுகள்'); // NEW ARRIVALS
         $response->assertSee('புதிதாக சேர்க்கப்பட்டவை'); // Freshly Added
-        $response->assertSee('பிரபலமானவை'); // TRENDING PRODUCTS
+        $response->assertSee('சிறப்புத் தயாரிப்புகள்'); // FEATURED PRODUCTS
         $response->assertSee('அனைவராலும் விரும்பப்படுபவை'); // Most Loved
         $response->assertSee('அனைத்தும் காண்க'); // View All
         $response->assertSee('கார்ட்டில் சேர்'); // Add Cart

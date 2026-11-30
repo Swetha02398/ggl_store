@@ -55,7 +55,19 @@ class CheckoutController extends Controller
         $isRazorpayEnabled = \App\Services\Site\PaymentService::isRazorpayEnabled();
         $isCodEnabled = \App\Services\Site\PaymentService::isCodEnabled();
 
-        return view('site.checkout.index', compact('cart', 'user', 'isRazorpayEnabled', 'isCodEnabled'));
+        $availableCoupons = \App\Models\Shared\Coupon::where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('usage_limit')->orWhereRaw('used_count < usage_limit');
+            })
+            ->get();
+
+        return view('site.checkout.index', compact('cart', 'user', 'isRazorpayEnabled', 'isCodEnabled', 'availableCoupons'));
     }
 
     /**

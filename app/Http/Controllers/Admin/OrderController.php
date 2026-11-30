@@ -9,6 +9,7 @@ use App\Services\Shared\SmsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -101,6 +102,14 @@ class OrderController extends Controller
             'comment' => $validated['comment'] ?? "Status updated from {$oldStatus} to {$validated['status']} by admin.",
         ]);
 
+        // Send Order Status Email to Customer (S.No 22)
+        try {
+            $orderNotif = app(\App\Services\Shared\OrderNotificationService::class);
+            $orderNotif->sendCustomerOrderStatusUpdate($order, $validated['status'], $validated['comment'] ?? null);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning("Status update Email failed for order {$order->order_number}: " . $e->getMessage());
+        }
+
         // Send Order Status SMS (S.No 21)
         try {
             $smsService = app(SmsService::class);
@@ -124,5 +133,30 @@ class OrderController extends Controller
         $order = Order::with(['items', 'payments'])->findOrFail($id);
 
         return view('admin.orders.print', compact('order'));
+    }
+
+    /**
+     * Permanently remove the order and its related records.
+     */
+    public function destroy(int $id, Request $request)
+    {
+        $order = Order::findOrFail($id);
+        $orderNumber = $order->order_number;
+
+        DB::transaction(function () use ($order) {
+            $order->items()->delete();
+            $order->statusHistory()->delete();
+            $order->payments()->delete();
+            $order->delete();
+        });
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "Order #{$orderNumber} has been deleted successfully.",
+            ]);
+        }
+
+        return redirect()->route('admin.orders.index')->with('success', "Order #{$orderNumber} has been deleted successfully.");
     }
 }

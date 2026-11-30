@@ -46,8 +46,15 @@ class TrackingController extends Controller
             'comment' => $comment,
         ]);
 
-        // Send Shipped SMS if marked as shipped
+        // Send Shipped Email & SMS if marked as shipped
         if ($order->status === 'Shipped') {
+            try {
+                $orderNotif = app(\App\Services\Shared\OrderNotificationService::class);
+                $orderNotif->sendCustomerOrderStatusUpdate($order, 'Shipped', $comment);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning("Tracking update email failed: " . $e->getMessage());
+            }
+
             try {
                 app(SmsService::class)->sendOrderShipped($order, $order->tracking_number, $order->courier_name);
             } catch (\Throwable $e) {

@@ -5,6 +5,12 @@
     createModal: false,
     editModal: false,
     previewModal: false,
+    viewModal: false,
+    viewAd: null,
+    openView(ad) {
+        this.viewAd = ad;
+        this.viewModal = true;
+    },
     activeAd: {
         id: null,
         title: '',
@@ -231,9 +237,12 @@
                                 </button>
                             </td>
                             <td class="p-3.5 text-right">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" @click="openView({{ json_encode($ad) }})" class="p-1.5 rounded-lg text-[#174D35] hover:text-[#376B48] hover:bg-[#EEF3ED] border border-transparent hover:border-[#E5D5A5] transition cursor-pointer" title="View Ad Details">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    </button>
                                     <button @click="openEdit({{ json_encode($ad) }})" 
-                                            class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit Ad">
+                                            class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition cursor-pointer" title="Edit Ad">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
                                     <form method="POST" action="{{ route('admin.video-ads.destroy', $ad->id) }}" onsubmit="return confirm('Are you sure you want to delete this ad? This action cannot be undone.')">
@@ -646,6 +655,116 @@
                     </a>
                 </template>
             </div>
+        </div>
+    </div>
+
+    <!-- Single Data View Modal for Video Ad -->
+    <div x-show="viewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.away="viewModal = false" class="glass-card max-w-xl w-full rounded-2xl border border-gold-500/30 p-6 shadow-gold space-y-5 bg-white text-[#292D27]">
+            <div class="flex items-center justify-between border-b border-[#E5D5A5] pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#174D35]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="font-heading font-bold text-sm text-[#174D35]">Video & GIF Ad Details</h3>
+                        <p class="text-[11px] text-[#5C6658] font-mono">Advertisement ID #<span x-text="viewAd?.id"></span></p>
+                    </div>
+                </div>
+                <button type="button" @click="viewModal = false" class="p-1 rounded-lg text-[#5C6658] hover:text-[#174D35] hover:bg-[#EEF3ED] transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <template x-if="viewAd">
+                <div class="space-y-4 text-xs">
+                    <!-- Media Player Box -->
+                    <div class="rounded-xl overflow-hidden border border-[#E5D5A5] bg-black aspect-video flex items-center justify-center relative">
+                        <template x-if="viewAd.is_gif">
+                            <img :src="viewAd.media_url" class="w-full h-full object-contain">
+                        </template>
+                        <template x-if="!viewAd.is_gif && viewAd.media_url">
+                            <video :src="viewAd.media_url" :poster="viewAd.poster_url" class="w-full h-full object-contain" controls playsinline></video>
+                        </template>
+                        <template x-if="!viewAd.is_gif && !viewAd.media_url && viewAd.external_url">
+                            <iframe :src="viewAd.external_url" class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+                        </template>
+                    </div>
+
+                    <!-- Header & Status Card -->
+                    <div class="p-3.5 rounded-xl bg-[#EEF3ED] border border-[#A4D678] flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <template x-if="viewAd.badge_text">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#174D35] text-white" x-text="viewAd.badge_text"></span>
+                            </template>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
+                                  :class="viewAd.is_gif ? 'bg-purple-100 text-purple-800 border border-purple-300' : 'bg-gold-100 text-amber-800 border border-amber-300'"
+                                  x-text="viewAd.is_gif ? 'GIF Animation' : 'Video Ad'"></span>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                                  :class="viewAd.is_active ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'"
+                                  x-text="viewAd.is_active ? 'Active Ad' : 'Inactive / Paused'">
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Ad Content & Titles -->
+                    <div class="p-3.5 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1] space-y-2">
+                        <div>
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Ad Headline</span>
+                            <h4 class="text-sm font-bold text-[#174D35]" x-text="viewAd.title"></h4>
+                            <template x-if="viewAd.title_ta">
+                                <p class="text-xs font-tamil text-[#5C6658] mt-0.5" x-text="viewAd.title_ta"></p>
+                            </template>
+                        </div>
+                        <template x-if="viewAd.subtitle">
+                            <div class="pt-2 border-t border-[#E5D5A5]">
+                                <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Subtitle / Description</span>
+                                <p class="text-xs text-[#292D27] mt-0.5" x-text="viewAd.subtitle"></p>
+                                <template x-if="viewAd.subtitle_ta">
+                                    <p class="text-xs font-tamil text-[#5C6658] mt-0.5" x-text="viewAd.subtitle_ta"></p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Configuration Specs Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-white">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Placement</span>
+                            <span class="text-xs font-bold text-[#174D35] capitalize" 
+                                  x-text="viewAd.placement === 'home_featured' ? 'Home Featured' : (viewAd.placement === 'floating_corner' ? 'Floating Corner PiP' : 'Both Locations')"></span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-white">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Display Order</span>
+                            <span class="text-xs font-mono font-bold text-[#292D27]" x-text="'#' + (viewAd.sort_order ?? 0)"></span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[#E5D5A5] bg-white">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Playback Flags</span>
+                            <span class="text-xs text-[#5C6658] font-mono block" x-text="'Autoplay: ' + (viewAd.is_autoplay ? 'Yes' : 'No') + ' | Loop: ' + (viewAd.is_loop ? 'Yes' : 'No')"></span>
+                        </div>
+                        <div class="col-span-2 sm:col-span-3 p-3 rounded-xl border border-[#E5D5A5] bg-white">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Call to Action Link</span>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-[#EEF3ED] text-[#174D35] font-semibold text-xs" x-text="viewAd.button_text || 'Visit'"></span>
+                                <a :href="viewAd.button_link" target="_blank" class="text-xs font-mono text-[#9A6B15] hover:underline truncate max-w-sm" x-text="viewAd.button_link"></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="pt-3 border-t border-[#E5D5A5] flex items-center justify-between">
+                        <button type="button" @click="openEdit(viewAd); viewModal = false;" class="btn-gold px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Edit Ad</span>
+                        </button>
+                        <button type="button" @click="viewModal = false" class="px-4 py-1.5 rounded-lg bg-white border border-[#E5D5A5] text-[#5C6658] hover:bg-[#EEF3ED] text-xs font-medium cursor-pointer">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </template>
         </div>
     </div>
 

@@ -83,7 +83,7 @@ class OrderNotificationService
             return $this->sendDirectSocketEmail(
                 $adminEmail,
                 $subject,
-                view('emails.admin-new-order', ['order' => $order])->render()
+                view('emails.admin-new-order', ['order' => $order, 'logoInlineCid' => 'ggl_brand_logo'])->render()
             );
         }
     }
@@ -120,7 +120,60 @@ class OrderNotificationService
             return $this->sendDirectSocketEmail(
                 $order->customer_email,
                 $subject,
-                view('emails.customer-order-confirmation', ['order' => $order])->render()
+                view('emails.customer-order-confirmation', ['order' => $order, 'logoInlineCid' => 'ggl_brand_logo'])->render()
+            );
+        }
+    }
+
+    /**
+     * Send order status update notification to customer (Confirmed, Packed, Shipped, Delivered, Cancelled).
+     */
+    public function sendCustomerOrderStatusUpdate(Order $order, string $newStatus, ?string $comment = null): bool
+    {
+        $enabled = (bool) Setting::get('customer_order_email_enabled', '1');
+        if (!$enabled || empty($order->customer_email)) {
+            return false;
+        }
+
+        $this->configureDynamicSmtp();
+        $order->loadMissing(['items', 'payments']);
+
+        // Determine status-specific email subject
+        $subject = match ($newStatus) {
+            'Packed' => "🎁 Your Order #{$order->order_number} is Packed & Ready - Golden Green Leaf",
+            'Shipped' => "🚚 Your Order #{$order->order_number} has been Shipped - Golden Green Leaf",
+            'Delivered' => "🎉 Your Order #{$order->order_number} has been Delivered! - Golden Green Leaf",
+            'Cancelled' => "⚠️ Important: Your Order #{$order->order_number} has been Cancelled - Golden Green Leaf",
+            default => "Order #{$order->order_number} Status Update: {$newStatus} - Golden Green Leaf",
+        };
+
+        try {
+            Mail::send('emails.customer-order-status-update', [
+                'order' => $order,
+                'status' => $newStatus,
+                'comment' => $comment,
+            ], function ($message) use ($order, $subject) {
+                $fromAddress = Config::get('mail.from.address', env('MAIL_FROM_ADDRESS', 'admin@doxainfoplus.com'));
+                $fromName = Config::get('mail.from.name', env('MAIL_FROM_NAME', 'Golden Green Leaf'));
+                $message->from($fromAddress, $fromName)
+                        ->to($order->customer_email, $order->customer_name)
+                        ->subject($subject);
+            });
+
+            Log::info("[CustomerStatusEmail] Status update ({$newStatus}) sent to {$order->customer_email} for order #{$order->order_number}");
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning("[CustomerStatusEmail] Mail::send failed: " . $e->getMessage() . ". Trying socket fallback.");
+
+            return $this->sendDirectSocketEmail(
+                $order->customer_email,
+                $subject,
+                view('emails.customer-order-status-update', [
+                    'order' => $order,
+                    'status' => $newStatus,
+                    'comment' => $comment,
+                    'logoInlineCid' => 'ggl_brand_logo',
+                ])->render()
             );
         }
     }
@@ -154,7 +207,7 @@ class OrderNotificationService
             $directSuccess = $this->sendDirectSocketEmail(
                 $recipientEmail,
                 $subject,
-                view('emails.test-mail')->render()
+                view('emails.test-mail', ['logoInlineCid' => 'ggl_brand_logo'])->render()
             );
 
             if ($directSuccess) {
@@ -233,24 +286,61 @@ class OrderNotificationService
             $send("RCPT TO: <{$toEmail}>");
             $send("DATA");
 
-            $boundary = "----=_Part_" . md5(uniqid());
+            $logoPath = public_path('assets/logo/ggl-logo.png');
+            if (!file_exists($logoPath)) {
+                $logoPath = public_path('images/brand/ggl-logo.png');
+            }
+            $hasLogo = file_exists($logoPath);
+            $logoCid = 'ggl_brand_logo';
 
-            $msg = "From: =?UTF-8?B?" . base64_encode($appName) . "?= <{$from}>\r\n" .
-                "To: <{$toEmail}>\r\n" .
-                "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n" .
-                "Date: " . date("r") . "\r\n" .
-                "MIME-Version: 1.0\r\n" .
-                "Content-Type: multipart/alternative; boundary=\"{$boundary}\"\r\n\r\n" .
-                "--{$boundary}\r\n" .
-                "Content-Type: text/plain; charset=UTF-8\r\n" .
-                "Content-Transfer-Encoding: 8bit\r\n\r\n" .
-                strip_tags($htmlBody) . "\r\n\r\n" .
-                "--{$boundary}\r\n" .
-                "Content-Type: text/html; charset=UTF-8\r\n" .
-                "Content-Transfer-Encoding: 8bit\r\n\r\n" .
-                $htmlBody . "\r\n\r\n" .
-                "--{$boundary}--\r\n" .
-                ".";
+            $boundaryRelated = "----=_Rel_" . md5(uniqid('rel_', true));
+            $boundaryAlt = "----=_Alt_" . md5(uniqid('alt_', true));
+
+            if ($hasLogo) {
+                $logoBase64 = chunk_split(base64_encode(file_get_contents($logoPath)));
+                $msg = "From: =?UTF-8?B?" . base64_encode($appName) . "?= <{$from}>\r\n" .
+                    "To: <{$toEmail}>\r\n" .
+                    "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n" .
+                    "Date: " . date("r") . "\r\n" .
+                    "MIME-Version: 1.0\r\n" .
+                    "Content-Type: multipart/related; boundary=\"{$boundaryRelated}\"\r\n\r\n" .
+                    "--{$boundaryRelated}\r\n" .
+                    "Content-Type: multipart/alternative; boundary=\"{$boundaryAlt}\"\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/plain; charset=UTF-8\r\n" .
+                    "Content-Transfer-Encoding: 8bit\r\n\r\n" .
+                    strip_tags($htmlBody) . "\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/html; charset=UTF-8\r\n" .
+                    "Content-Transfer-Encoding: 8bit\r\n\r\n" .
+                    $htmlBody . "\r\n\r\n" .
+                    "--{$boundaryAlt}--\r\n\r\n" .
+                    "--{$boundaryRelated}\r\n" .
+                    "Content-Type: image/png; name=\"ggl-logo.png\"\r\n" .
+                    "Content-Transfer-Encoding: base64\r\n" .
+                    "Content-ID: <{$logoCid}>\r\n" .
+                    "Content-Disposition: inline; filename=\"ggl-logo.png\"\r\n\r\n" .
+                    $logoBase64 . "\r\n\r\n" .
+                    "--{$boundaryRelated}--\r\n" .
+                    ".";
+            } else {
+                $msg = "From: =?UTF-8?B?" . base64_encode($appName) . "?= <{$from}>\r\n" .
+                    "To: <{$toEmail}>\r\n" .
+                    "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n" .
+                    "Date: " . date("r") . "\r\n" .
+                    "MIME-Version: 1.0\r\n" .
+                    "Content-Type: multipart/alternative; boundary=\"{$boundaryAlt}\"\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/plain; charset=UTF-8\r\n" .
+                    "Content-Transfer-Encoding: 8bit\r\n\r\n" .
+                    strip_tags($htmlBody) . "\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/html; charset=UTF-8\r\n" .
+                    "Content-Transfer-Encoding: 8bit\r\n\r\n" .
+                    $htmlBody . "\r\n\r\n" .
+                    "--{$boundaryAlt}--\r\n" .
+                    ".";
+            }
 
             $res = $send($msg);
             $send("QUIT");

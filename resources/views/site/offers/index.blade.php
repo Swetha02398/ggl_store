@@ -89,7 +89,15 @@
                         <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>{{ __('Newest Offers') }}</option>
                     </select>
 
-                    @if(request()->hasAny(['type', 'search', 'sort']))
+                    <!-- Per Page Select -->
+                    <select name="per_page" onchange="this.form.submit()" class="bg-white border border-[#E5D5A5] rounded-xl px-2.5 py-1.5 text-xs text-[#292D27] focus:border-[#174D35] focus:outline-none cursor-pointer" title="{{ __('Deals per page') }}">
+                        <option value="8" {{ request('per_page', 8) == 8 ? 'selected' : '' }}>8 {{ __('per page') }}</option>
+                        <option value="12" {{ request('per_page') == 12 ? 'selected' : '' }}>12 {{ __('per page') }}</option>
+                        <option value="16" {{ request('per_page') == 16 ? 'selected' : '' }}>16 {{ __('per page') }}</option>
+                        <option value="24" {{ request('per_page') == 24 ? 'selected' : '' }}>24 {{ __('per page') }}</option>
+                    </select>
+
+                    @if(request()->hasAny(['type', 'search', 'sort', 'per_page']))
                         <a href="{{ route('site.offers') }}" class="px-2.5 py-1.5 text-xs text-[#5C6658] hover:text-[#174D35] border border-[#E5D5A5] rounded-xl bg-white hover:bg-[#EEF3ED] transition">
                             {{ __('Reset') }}
                         </a>
@@ -281,14 +289,10 @@
                             <div class="pt-2 border-t border-[#E5D5A5]/60 space-y-1.5">
                                 <div class="flex items-center justify-between gap-1.5">
                                     <div class="min-w-0">
-                                        <div class="flex items-center gap-1 leading-tight mb-0.5 flex-wrap">
-                                            <span class="text-[8px] text-[#5C6658] font-mono uppercase">{{ __('MRP') }}</span>
-                                            <span class="text-[10px] sm:text-[11px] text-red-500 line-through font-mono" x-text="`₹${currentComparePrice}`"></span>
-                                            <span class="text-[8px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-300 px-1 py-0.2 rounded" x-text="`Save ₹${savingsAmount}`"></span>
-                                        </div>
-                                        <div class="flex items-baseline gap-1">
-                                            <span class="text-[9px] text-[#174D35] font-mono font-semibold">{{ __('Deal') }}:</span>
-                                            <span class="font-bold text-sm sm:text-base text-[#B28A36] font-mono" x-text="`₹${currentPrice}`"></span>
+                                        <div class="flex items-center gap-1.5 leading-tight flex-wrap">
+                                            <span class="font-bold text-sm sm:text-base text-[#174D35] font-mono" x-text="`₹${currentPrice}`"></span>
+                                            <span class="text-[10px] sm:text-[11px] text-[#8F998A] line-through font-mono" x-text="`₹${currentComparePrice}`"></span>
+                                            <span class="text-[8px] font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 px-1 py-0.2 rounded" x-text="`Save ₹${savingsAmount}`"></span>
                                         </div>
                                     </div>
 
@@ -399,8 +403,17 @@
 
             <!-- Pagination -->
             @if($offers->hasPages())
-                <div class="mt-10">
-                    {{ $offers->links() }}
+                <div class="mt-10 pt-6 border-t border-[#E5D5A5] flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-xs text-[#5C6658]">
+                        {{ __('Showing') }} <span class="font-bold text-[#174D35]">{{ $offers->firstItem() }}</span> - <span class="font-bold text-[#174D35]">{{ $offers->lastItem() }}</span> {{ __('of') }} <span class="font-bold text-[#174D35]">{{ $offers->total() }}</span> {{ __('deals') }}
+                    </div>
+                    <div>
+                        {{ $offers->links('global.components.pagination') }}
+                    </div>
+                </div>
+            @else
+                <div class="mt-10 pt-6 border-t border-[#E5D5A5]/60 text-center text-xs text-[#5C6658]">
+                    {{ __('Showing all :count available deals', ['count' => $offers->total()]) }}
                 </div>
             @endif
 

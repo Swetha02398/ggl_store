@@ -510,7 +510,7 @@ window.GGLValidator = {
 
         // 6. Email validation
         if (field.type === 'email' || field.name === 'email' || /email/i.test(field.name)) {
-            const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
             if (!emailRegex.test(val)) {
                 return { 
                     valid: false, 
@@ -526,7 +526,7 @@ window.GGLValidator = {
             if (!/^[6-9]\d{9}$/.test(finalDigits)) {
                 return { 
                     valid: false, 
-                    message: isTa ? 'சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.' : 'Please enter a valid 10-digit mobile number.' 
+                    message: isTa ? 'சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும் (6-9 இல் தொடங்கும்).' : 'Please enter a valid 10-digit mobile number starting with 6-9.' 
                 };
             }
         }

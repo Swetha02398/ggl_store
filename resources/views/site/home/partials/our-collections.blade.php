@@ -9,7 +9,7 @@
 
     $bestSellersUrl = route('site.products.index', ['filter' => 'best_sellers']);
     $newArrivalsUrl = route('site.products.index', ['filter' => 'new']);
-    $trendingUrl = route('site.products.index', ['filter' => 'trending']);
+    $trendingUrl = route('site.products.index', ['filter' => 'featured']);
     $allProductsUrl = route('site.products.index');
 @endphp
 
@@ -140,20 +140,20 @@
                 </div>
             </div>
 
-            <!-- Column 3: Trending Products -->
+            <!-- Column 3: Featured Products -->
             <div class="bg-white border border-[#E5D5A5] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm relative overflow-hidden group/col hover:border-[#C5A04A] transition-colors">
                 <!-- Column Header -->
                 <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-[#E5D5A5]">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#D5A52B] shrink-0 shadow-inner">
-                            <!-- Fire Icon -->
+                            <!-- Star Icon for Featured -->
                             <svg class="w-5 h-5 text-[#D5A52B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                             </svg>
                         </div>
                         <div>
                             <h3 class="font-heading font-bold text-sm sm:text-base text-[#174D35] tracking-wider uppercase">
-                                {{ __('TRENDING PRODUCTS') }}
+                                {{ __('FEATURED PRODUCTS') }}
                             </h3>
                             <p class="text-xs text-[#D5A52B] font-semibold">
                                 {{ __('Most Loved') }}
@@ -164,7 +164,7 @@
                     <!-- Column View All Link -->
                     <a href="{{ $trendingUrl }}"
                        class="text-xs text-[#174D35] hover:text-[#376B48] font-semibold inline-flex items-center gap-1 group/link transition-colors"
-                       title="{{ __('View All Trending Products') }}">
+                       title="{{ __('View All Featured Products') }}">
                         <span>{{ __('View All') }}</span>
                         <span class="transition-transform duration-200 group-hover/link:translate-x-0.5">&rarr;</span>
                     </a>
@@ -176,7 +176,7 @@
                         @include('site.products.card-row', ['product' => $product])
                     @empty
                         <div class="text-center py-10 text-[#5C6658] text-xs">
-                            {{ __('No trending products available.') }}
+                            {{ __('No featured products available.') }}
                         </div>
                     @endforelse
                 </div>
@@ -223,45 +223,26 @@
                  }
              }">
 
-            <!-- Mobile Navigation Bar: Quick Switch Pills & Prev/Next Arrows -->
-            <div class="flex items-center justify-between gap-2 mb-3.5">
-                <!-- Collection Switch Tabs -->
-                <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1 min-w-0">
-                    <button type="button"
-                            @click="goTo(0)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0"
-                            :class="activeCol === 0 ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'bg-white text-[#292D27] border border-[#E5D5A5] hover:bg-[#EEF3ED]'">
-                        {{ __('Best Sellers') }}
-                    </button>
-                    <button type="button"
-                            @click="goTo(1)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0"
-                            :class="activeCol === 1 ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'bg-white text-[#292D27] border border-[#E5D5A5] hover:bg-[#EEF3ED]'">
-                        {{ __('New Arrivals') }}
-                    </button>
-                    <button type="button"
-                            @click="goTo(2)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0"
-                            :class="activeCol === 2 ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'bg-white text-[#292D27] border border-[#E5D5A5] hover:bg-[#EEF3ED]'">
-                        {{ __('Trending') }}
-                    </button>
-                </div>
-
-                <!-- Prev / Next Arrow Controls -->
-                <div class="flex items-center gap-1 shrink-0">
-                    <button type="button"
-                            @click="prev()"
-                            class="w-7 h-7 rounded-lg bg-white border border-[#E5D5A5] text-[#174D35] hover:bg-[#EEF3ED] flex items-center justify-center transition active:scale-95"
-                            aria-label="{{ __('Previous Collection') }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-                    </button>
-                    <button type="button"
-                            @click="next()"
-                            class="w-7 h-7 rounded-lg bg-white border border-[#E5D5A5] text-[#174D35] hover:bg-[#EEF3ED] flex items-center justify-center transition active:scale-95"
-                            aria-label="{{ __('Next Collection') }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                </div>
+            <!-- Mobile Navigation Bar: Quick Switch Tabs -->
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-3.5">
+                <button type="button"
+                        @click="goTo(0)"
+                        class="w-full text-center px-1.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold leading-tight transition-colors"
+                        :class="activeCol === 0 ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'bg-white text-[#292D27] border border-[#E5D5A5] hover:bg-[#EEF3ED]'">
+                    {{ __('Best Sellers') }}
+                </button>
+                <button type="button"
+                        @click="goTo(1)"
+                        class="w-full text-center px-1.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold leading-tight transition-colors"
+                        :class="activeCol === 1 ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'bg-white text-[#292D27] border border-[#E5D5A5] hover:bg-[#EEF3ED]'">
+                    {{ __('New Arrivals') }}
+                </button>
+                <button type="button"
+                        @click="goTo(2)"
+                        class="w-full text-center px-1.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold leading-tight transition-colors"
+                        :class="activeCol === 2 ? 'bg-[#174D35] text-white font-bold shadow-sm' : 'bg-white text-[#292D27] border border-[#E5D5A5] hover:bg-[#EEF3ED]'">
+                    {{ __('Featured') }}
+                </button>
             </div>
 
             <!-- Horizontal Swipeable Track (Shows 1 collection panel at a time) -->
@@ -286,10 +267,10 @@
                                     </svg>
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-[#174D35] uppercase tracking-wider truncate">
+                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-[#174D35] uppercase tracking-wider leading-snug">
                                         {{ __('BEST SELLERS') }}
                                     </h3>
-                                    <p class="text-[10px] sm:text-[11px] text-[#C5A04A] font-medium truncate">
+                                    <p class="text-[10px] sm:text-[11px] text-[#C5A04A] font-medium leading-tight">
                                         {{ __("Customer's Top Choice") }}
                                     </p>
                                 </div>
@@ -324,10 +305,10 @@
                                     </svg>
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-[#174D35] uppercase tracking-wider truncate">
+                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-[#174D35] uppercase tracking-wider leading-snug">
                                         {{ __('NEW ARRIVALS') }}
                                     </h3>
-                                    <p class="text-[10px] sm:text-[11px] text-[#376B48] font-medium truncate">
+                                    <p class="text-[10px] sm:text-[11px] text-[#376B48] font-medium leading-tight">
                                         {{ __('Freshly Added') }}
                                     </p>
                                 </div>
@@ -351,20 +332,20 @@
                         </div>
                     </div>
 
-                    <!-- Mobile Panel 3: Trending Products -->
+                    <!-- Mobile Panel 3: Featured Products -->
                     <div class="w-full flex-shrink-0 bg-white border border-[#E5D5A5] rounded-2xl p-3.5 sm:p-4 shadow-sm">
                         <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#E5D5A5] gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-8 h-8 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#D5A52B] shrink-0">
                                     <svg class="w-4 h-4 text-[#D5A52B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                                     </svg>
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-[#174D35] uppercase tracking-wider truncate">
-                                        {{ __('TRENDING PRODUCTS') }}
+                                    <h3 class="font-heading font-bold text-xs sm:text-sm text-[#174D35] uppercase tracking-wider leading-snug">
+                                        {{ __('FEATURED PRODUCTS') }}
                                     </h3>
-                                    <p class="text-[10px] sm:text-[11px] text-[#D5A52B] font-medium truncate">
+                                    <p class="text-[10px] sm:text-[11px] text-[#D5A52B] font-medium leading-tight">
                                         {{ __('Most Loved') }}
                                     </p>
                                 </div>
@@ -407,7 +388,7 @@
                         @click="goTo(2)"
                         class="h-2 rounded-full transition-all duration-300"
                         :class="activeCol === 2 ? 'w-6 bg-[#174D35]' : 'w-2 bg-[#E5D5A5] hover:bg-[#174D35]/50'"
-                        aria-label="{{ __('Go to Trending Products') }}"></button>
+                        aria-label="{{ __('Go to Featured Products') }}"></button>
             </div>
 
         </div>

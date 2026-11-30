@@ -58,7 +58,11 @@ class OfferController extends Controller
                 break;
         }
 
-        $offers = $query->paginate(12)->withQueryString();
+        $perPage = in_array((int) $request->input('per_page'), [4, 8, 12, 16, 24]) 
+            ? (int) $request->input('per_page') 
+            : 8;
+
+        $offers = $query->paginate($perPage)->withQueryString();
         $totalOffersCount = Offer::active()->count();
 
         $wishlistProductIds = auth()->check()

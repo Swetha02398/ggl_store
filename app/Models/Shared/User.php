@@ -17,6 +17,7 @@ class User extends Authenticatable
         'password',
         'locale',
         'is_active',
+        'email_verified_at',
     ];
 
     protected $attributes = [

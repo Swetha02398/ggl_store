@@ -16,14 +16,14 @@
     --cat-card-border: {{ $theme['card_border'] }};
 }
 
-/* Category header dynamic styling */
+/* 1. Category Header Banner */
 .cat-header-themed {
     background: var(--cat-gradient) !important;
-    border-color: var(--cat-card-border) !important;
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--cat-card-border) !important;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05), 0 0 20px -5px var(--cat-tint);
 }
 
-/* Subcategory pill buttons */
+/* 2. Subcategory Pill Buttons */
 .cat-sub-pill {
     background-color: var(--cat-tint) !important;
     color: var(--cat-primary) !important;
@@ -34,18 +34,55 @@
     background-color: var(--cat-primary) !important;
     color: #ffffff !important;
     border-color: var(--cat-primary) !important;
-    box-shadow: 0 2px 8px -1px rgba(0,0,0,0.15);
+    box-shadow: 0 2px 8px -1px var(--cat-card-border);
+    transform: translateY(-1px);
+}
+.cat-sub-pill.cat-sub-pill-active {
+    background-color: var(--cat-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--cat-primary) !important;
+    box-shadow: 0 2px 8px -1px var(--cat-card-border);
 }
 
-/* Product cards within this category view */
-.cat-theme-container .product-card:hover {
+/* 3. Filter and Sort Bar */
+.cat-theme-container .glass-panel {
+    border-color: var(--cat-card-border) !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.03);
+}
+.cat-theme-container #category-filter-form input[type="checkbox"] {
+    accent-color: var(--cat-primary) !important;
+}
+.cat-theme-container #category-filter-form label,
+.cat-theme-container #category-filter-form > div,
+.cat-theme-container #category-filter-form select {
     border-color: var(--cat-border) !important;
-    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.06), 0 0 12px -2px var(--cat-card-border);
+}
+.cat-theme-container #category-filter-form select:focus,
+.cat-theme-container #category-filter-form input:focus {
+    border-color: var(--cat-primary) !important;
+}
+
+/* 4. Product Card Div Box & Container */
+.cat-theme-container .product-card {
+    border-color: var(--cat-border) !important;
+    background-color: #ffffff !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cat-theme-container .product-card:hover {
+    border-color: var(--cat-primary) !important;
+    box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.08), 0 0 16px -2px var(--cat-card-border) !important;
+    transform: translateY(-3px);
+}
+.cat-theme-container .product-card-image-wrap {
+    background: var(--cat-tint) !important;
+    border-bottom: 1px solid var(--cat-border) !important;
 }
 .cat-theme-container .product-cat-tag {
     color: var(--cat-primary) !important;
 }
-.cat-theme-container .product-title a:hover {
+.cat-theme-container .product-title a:hover,
+.cat-theme-container .product-card:hover .product-title a {
     color: var(--cat-primary) !important;
 }
 .cat-theme-container .product-details-link {
@@ -54,23 +91,125 @@
 .cat-theme-container .product-details-link:hover {
     color: var(--cat-primary-hover) !important;
 }
+
+/* 5. Variant Chips */
+.cat-theme-container .product-variant-btn.product-variant-active,
+.cat-theme-container .product-variant-active {
+    background-color: var(--cat-primary) !important;
+    border-color: var(--cat-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px -1px var(--cat-card-border) !important;
+}
+.cat-theme-container .product-variant-btn.product-variant-inactive,
+.cat-theme-container .product-variant-inactive,
+.cat-theme-container .product-variant-empty {
+    background-color: var(--cat-tint) !important;
+    border-color: var(--cat-border) !important;
+    color: #292D27 !important;
+}
+.cat-theme-container .product-variant-btn.product-variant-inactive:hover {
+    border-color: var(--cat-primary) !important;
+    color: var(--cat-primary) !important;
+}
+
+/* 6. Price & Footer */
+.cat-theme-container .product-card-footer {
+    border-top-color: var(--cat-border) !important;
+}
+.cat-theme-container .product-card-price {
+    color: var(--cat-primary) !important;
+}
+
+/* 7. Quantity Stepper */
+.cat-theme-container .product-qty-stepper {
+    background-color: var(--cat-tint) !important;
+    border-color: var(--cat-border) !important;
+}
+.cat-theme-container .product-qty-stepper .product-qty-btn,
 .cat-theme-container .product-qty-stepper button {
     color: var(--cat-primary) !important;
 }
-.cat-theme-container .product-qty-stepper button:hover {
+.cat-theme-container .product-qty-stepper .product-qty-btn:hover:not(:disabled),
+.cat-theme-container .product-qty-stepper button:hover:not(:disabled) {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+    color: var(--cat-primary-hover) !important;
+}
+
+/* 8. Add to Cart Button */
+.cat-theme-container .product-btn-cart {
+    border: 1px solid var(--cat-primary) !important;
+    color: var(--cat-primary) !important;
+    background-color: #ffffff !important;
+    transition: all 0.2s ease-in-out;
+}
+.cat-theme-container .product-btn-cart:hover:not(:disabled) {
+    background-color: var(--cat-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--cat-primary) !important;
+    box-shadow: 0 4px 12px -2px var(--cat-card-border) !important;
+}
+.cat-theme-container .product-btn-cart:hover:not(:disabled) svg {
+    stroke: #ffffff !important;
+    color: #ffffff !important;
+}
+
+/* 9. Buy Now Button */
+.cat-theme-container .product-btn-buy,
+.cat-theme-container .product-card button.btn-gold {
+    background: var(--cat-primary) !important;
+    background-image: linear-gradient(135deg, var(--cat-primary) 0%, var(--cat-accent, var(--cat-primary)) 100%) !important;
+    border: 1px solid var(--cat-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 8px -1px var(--cat-card-border) !important;
+    transition: all 0.2s ease-in-out;
+}
+.cat-theme-container .product-btn-buy:hover:not(:disabled),
+.cat-theme-container .product-card button.btn-gold:hover:not(:disabled) {
+    background: var(--cat-primary-hover) !important;
+    border-color: var(--cat-primary-hover) !important;
+    box-shadow: 0 6px 16px -2px var(--cat-card-border) !important;
+    transform: translateY(-1px);
+}
+
+/* 10. Pagination Styling */
+.cat-theme-container nav[aria-label="Pagination Navigation"] a {
+    color: #292D27 !important;
+    border-color: var(--cat-border) !important;
+    background-color: #ffffff !important;
+    transition: all 0.2s ease-in-out;
+}
+.cat-theme-container nav[aria-label="Pagination Navigation"] a:hover {
+    color: var(--cat-primary) !important;
+    border-color: var(--cat-primary) !important;
     background-color: var(--cat-tint) !important;
 }
-.cat-theme-container .product-btn-cart {
-    border-color: var(--cat-primary) !important;
+.cat-theme-container nav[aria-label="Pagination Navigation"] a:hover svg {
+    stroke: var(--cat-primary) !important;
+}
+.cat-theme-container nav[aria-label="Pagination Navigation"] .font-mono {
+    background-color: var(--cat-tint) !important;
+    border-color: var(--cat-border) !important;
     color: var(--cat-primary) !important;
 }
-.cat-theme-container .product-btn-cart:hover {
-    background-color: var(--cat-tint) !important;
+/* Three dots separator */
+.cat-theme-container nav[aria-label="Pagination Navigation"] span:not([aria-current="page"]):not([aria-disabled="true"]).font-bold {
+    color: var(--cat-primary) !important;
 }
-.cat-theme-container .pagination-links-wrapper .active span,
-.cat-theme-container .pagination .active span {
+/* Active page number button (high specificity to keep white number crisp and clearly visible) */
+.cat-theme-container nav[aria-label="Pagination Navigation"] span[aria-current="page"],
+.cat-theme-container nav[aria-label="Pagination Navigation"] .pagination-current-page,
+.cat-theme-container nav[aria-label="Pagination Navigation"] span.pagination-current-page {
     background-color: var(--cat-primary) !important;
     border-color: var(--cat-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 8px -1px var(--cat-card-border) !important;
+}
+
+/* Empty State Button */
+.cat-theme-container .btn-gold:not(.product-btn-buy) {
+    background: var(--cat-primary) !important;
+    border-color: var(--cat-primary) !important;
+    color: #ffffff !important;
 }
 </style>
 @endpush
@@ -97,11 +236,22 @@
             @endif
 
             <!-- Subcategory filter pills -->
-            @if($category->children->isNotEmpty())
-                <div class="pt-2 flex flex-wrap gap-1.5">
+            @php
+                $subcategories = $category->children->isNotEmpty() 
+                    ? $category->children 
+                    : ($category->parent ? $category->parent->children : collect());
+                $parentCat = $category->parent ?: $category;
+            @endphp
+            @if($subcategories->isNotEmpty())
+                <div class="pt-2 flex flex-wrap items-center gap-1.5">
                     <span class="text-xs text-[#5C6658] self-center mr-1 font-medium">{{ __('Subcategories:') }}</span>
-                    @foreach($category->children as $sub)
-                        <a href="{{ route('site.category.show', $sub->slug) }}" class="cat-sub-pill px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                    @if($category->parent)
+                        <a href="{{ route('site.category.show', $parentCat->slug) }}" class="cat-sub-pill px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                            {{ __('All') }} {{ $parentCat->display_name }}
+                        </a>
+                    @endif
+                    @foreach($subcategories as $sub)
+                        <a href="{{ route('site.category.show', $sub->slug) }}" class="cat-sub-pill px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $category->id === $sub->id ? 'cat-sub-pill-active' : '' }}">
                             {{ $sub->display_name }}
                         </a>
                     @endforeach
@@ -183,6 +333,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (clearBtn) clearBtn.classList.toggle('hidden', !hasActive);
 
         let reqUrl = url || `${filterForm.action}?${params.toString()}`;
+        if (url && sortInput && sortInput.value) {
+            const tempUrl = new URL(reqUrl, window.location.origin);
+            if (!tempUrl.searchParams.has('sort')) {
+                tempUrl.searchParams.set('sort', sortInput.value);
+            }
+            reqUrl = tempUrl.toString();
+        }
         container.classList.add('opacity-40', 'pointer-events-none');
 
         try {
@@ -196,9 +353,20 @@ document.addEventListener('DOMContentLoaded', function () {
             const data = await res.json();
             container.innerHTML = data.html;
             if (window.Alpine) window.Alpine.initTree(container);
+
+            // Immediately reveal dynamic product cards and bind interactions
+            requestAnimationFrame(() => {
+                container.querySelectorAll('.scroll-3d, .scroll-3d-left, .scroll-3d-right, .scroll-reveal, [data-reveal="fade-up"], [data-stagger]').forEach(el => {
+                    el.classList.add('in-view', 'opacity-100', 'translate-y-0');
+                });
+                if (typeof window.init3DCardTilt === 'function') {
+                    window.init3DCardTilt(container);
+                }
+            });
+
             if (countEl && data.total !== undefined) countEl.textContent = data.total;
 
-            const cleanUrl = new URL(reqUrl, window.location.origin);
+            const cleanUrl = new URL(fetchUrl.toString());
             cleanUrl.searchParams.delete('ajax');
             window.history.pushState({}, '', cleanUrl.toString());
         } catch (err) {
@@ -229,6 +397,11 @@ document.addEventListener('DOMContentLoaded', function () {
         fetchProducts();
     });
 
+    window.resetProductFilters = function () {
+        filterForm.reset();
+        fetchProducts(filterForm.action);
+    };
+
     container.addEventListener('click', (e) => {
         const link = e.target.closest('.pagination-links-wrapper a, .pagination a');
         if (link && link.href) {
@@ -236,6 +409,11 @@ document.addEventListener('DOMContentLoaded', function () {
             fetchProducts(link.href);
             container.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+    });
+
+    // Handle Browser Back / Forward buttons
+    window.addEventListener('popstate', function () {
+        window.location.reload();
     });
 });
 </script>

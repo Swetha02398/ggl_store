@@ -121,7 +121,7 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
     </div>
 
     <!-- Image Container with Hover Zoom -->
-    <a href="{{ route('site.product.show', $product->slug) }}" class="block relative w-full h-36 sm:h-40 bg-[#EEF3ED] border-b border-[#E5D5A5]/60 overflow-hidden">
+    <a href="{{ route('site.product.show', $product->slug) }}" class="product-card-image-wrap block relative w-full h-36 sm:h-40 bg-[#EEF3ED] border-b border-[#E5D5A5]/60 overflow-hidden">
         @php
             $imgUrl = $product->primaryImage?->url ?? asset('images/products/placeholder.svg');
             $isPlaceholder = str_contains($imgUrl, 'placeholder');
@@ -152,48 +152,43 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
                 @forelse($product->variants as $variant)
                     <button type="button" 
                             @click.stop.prevent="setVariant({{ Js::from($variant) }})"
-                            class="text-[9px] sm:text-[10px] px-2 py-0.5 rounded transition font-medium border cursor-pointer"
+                            class="product-variant-btn text-[9px] sm:text-[10px] px-2 py-0.5 rounded transition font-medium border cursor-pointer"
                             :class="selectedVariant && selectedVariant.id === {{ $variant->id }}
-                                ? 'bg-[#174D35] text-white font-bold border-[#174D35] shadow-xs' 
-                                : 'bg-[#EEF3ED] border-[#E5D5A5] text-[#292D27] hover:border-[#174D35]'">
+                                ? 'product-variant-active bg-[#174D35] text-white font-bold border-[#174D35] shadow-xs' 
+                                : 'product-variant-inactive bg-[#EEF3ED] border-[#E5D5A5] text-[#292D27] hover:border-[#174D35]'">
                         {{ $variant->display_label }}
                     </button>
                 @empty
-                    <span class="text-[9px] px-2 py-0.5 rounded bg-[#EEF3ED] border border-[#E5D5A5] text-[#5C6658] font-medium">{{ __('Standard') }}</span>
+                    <span class="product-variant-empty text-[9px] px-2 py-0.5 rounded bg-[#EEF3ED] border border-[#E5D5A5] text-[#5C6658] font-medium">{{ __('Standard') }}</span>
                 @endforelse
             </div>
         </div>
 
         <!-- Price, Quantity Box & Add to Cart Action -->
-        <div class="pt-2 border-t border-[#E5D5A5]/60 space-y-2">
+        <div class="product-card-footer pt-2 border-t border-[#E5D5A5]/60 space-y-2">
             
             <!-- Price and Details Link Row -->
             <div class="flex items-center justify-between gap-1.5">
                 <div class="min-w-0">
                     <template x-if="currentComparePrice">
                         <div>
-                            <div class="flex items-center gap-1 leading-tight mb-0.5 flex-wrap">
-                                <span class="text-[8px] text-[#5C6658] font-mono uppercase">{{ __('MRP') }}</span>
-                                <span class="text-[10px] sm:text-[11px] text-red-500 line-through font-mono">
-                                    &#8377;<span x-text="currentComparePrice"></span>
+                            <div class="flex items-center gap-1.5 leading-tight flex-wrap">
+                                <span class="product-card-price font-bold text-sm sm:text-base text-[#174D35] font-mono">
+                                    ₹<span x-text="currentPrice"></span>
                                 </span>
-                                <span class="text-[8px] font-bold font-mono text-white bg-[#D5A52B] px-1 py-0.2 rounded">
+                                <span class="text-[10px] sm:text-[11px] text-[#8F998A] line-through font-mono">
+                                    ₹<span x-text="currentComparePrice"></span>
+                                </span>
+                                <span class="text-[8px] font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 px-1 py-0.2 rounded">
                                     <span x-text="discountPercent"></span>% {{ __('OFF') }}
-                                </span>
-                            </div>
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-[9px] text-[#174D35] font-mono font-semibold">{{ __('Deal') }}:</span>
-                                <span class="font-bold text-sm sm:text-base text-[#B28A36] font-mono">
-                                    &#8377;<span x-text="currentPrice"></span>
                                 </span>
                             </div>
                         </div>
                     </template>
                     <template x-if="!currentComparePrice">
                         <div>
-                            <span class="text-[9px] text-[#5C6658] font-mono block leading-none mb-0.5">{{ __('MRP') }}</span>
-                            <span class="font-bold text-sm sm:text-base text-[#B28A36] font-mono">
-                                &#8377;<span x-text="currentPrice"></span>
+                            <span class="product-card-price font-bold text-sm sm:text-base text-[#174D35] font-mono">
+                                ₹<span x-text="currentPrice"></span>
                             </span>
                         </div>
                     </template>
@@ -228,7 +223,7 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
                         <button type="button" 
                                 @click.stop.prevent="decrement()" 
                                 :disabled="!isAvailable || quantity <= 1"
-                                class="w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
+                                class="product-qty-btn w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
                                 title="{{ __('Decrease Quantity') }}">
                             &minus;
                         </button>
@@ -244,7 +239,7 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
                         <button type="button" 
                                 @click.stop.prevent="increment()" 
                                 :disabled="!isAvailable || quantity >= maxStock"
-                                class="w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
+                                class="product-qty-btn w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
                                 title="{{ __('Increase Quantity') }}">
                             &#43;
                         </button>
@@ -279,7 +274,7 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
                         x-show="isAvailable"
                         @click.stop.prevent="buyNow()"
                         :disabled="!isAvailable || buying"
-                        class="w-full h-8 px-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow-xs btn-gold cursor-pointer text-white active:scale-98"
+                        class="product-btn-buy w-full h-8 px-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow-xs btn-gold cursor-pointer text-white active:scale-98"
                         title="{{ __('Buy Now') }}">
                     
                     <!-- Spinner while buying -->

@@ -8,7 +8,7 @@
         <span class="text-xs font-heading tracking-widest uppercase text-[#174D35] font-semibold block">{{ __('Complete Catalog') }}</span>
         <h1 class="font-heading text-2xl sm:text-4xl font-extrabold text-[#174D35] uppercase">{{ __('Explore Natural Products') }}</h1>
         <p class="text-xs sm:text-sm text-[#5C6658] leading-relaxed">
-            {{ __('All items are 100% natural, direct farm-harvested, and priced purely under transparent MRP.') }}
+            {{ __('All items are 100% natural, direct farm-harvested, and priced purely under transparent fair pricing.') }}
         </p>
     </div>
 
@@ -203,6 +203,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!requestUrl) {
             const baseUrl = filterForm.getAttribute('action');
             requestUrl = `${baseUrl}?${params.toString()}`;
+        } else {
+            const tempUrl = new URL(requestUrl, window.location.origin);
+            if (sortSelect && sortSelect.value && !tempUrl.searchParams.has('sort')) {
+                tempUrl.searchParams.set('sort', sortSelect.value);
+            }
+            requestUrl = tempUrl.toString();
         }
 
         // Visual loading state
@@ -232,13 +238,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 window.Alpine.initTree(productsContainer);
             }
 
+            // Immediately reveal dynamic product cards and bind interactions
+            requestAnimationFrame(() => {
+                productsContainer.querySelectorAll('.scroll-3d, .scroll-3d-left, .scroll-3d-right, .scroll-reveal, [data-reveal="fade-up"], [data-stagger]').forEach(el => {
+                    el.classList.add('in-view', 'opacity-100', 'translate-y-0');
+                });
+                if (typeof window.init3DCardTilt === 'function') {
+                    window.init3DCardTilt(productsContainer);
+                }
+            });
+
             // Update count
             if (productCountEl && data.total !== undefined) {
                 productCountEl.textContent = data.total;
             }
 
             // Update browser URL bar without page reload
-            const cleanUrl = new URL(requestUrl, window.location.origin);
+            const cleanUrl = new URL(fetchUrl.toString());
             cleanUrl.searchParams.delete('ajax');
             window.history.pushState({ path: cleanUrl.toString() }, '', cleanUrl.toString());
 

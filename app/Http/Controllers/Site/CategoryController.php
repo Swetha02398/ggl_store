@@ -86,7 +86,7 @@ class CategoryController extends Controller
             $query->latest();
         }
 
-        $products = $query->paginate(6)->withQueryString();
+        $products = $query->paginate(8)->appends($request->except('ajax'));
 
         if ($request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest' || $request->has('ajax')) {
             return response()->json([

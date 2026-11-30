@@ -80,6 +80,7 @@ Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->nam
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
     Route::put('/orders/{id}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
+    Route::delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
     Route::get('/orders/{id}/print', [OrderController::class, 'printSlip'])->name('orders.print');
     Route::post('/orders/{id}/tracking', [TrackingController::class, 'update'])->name('tracking.update');
 
@@ -89,7 +90,9 @@ Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->nam
 
     // Customers & Marketing
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
     Route::get('/customers/{id}', [CustomerController::class, 'show'])->name('customers.show');
+    Route::put('/customers/{id}', [CustomerController::class, 'update'])->name('customers.update');
     Route::post('/customers/{id}/toggle-status', [CustomerController::class, 'toggleStatus'])->name('customers.toggle-status');
     Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
     Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');

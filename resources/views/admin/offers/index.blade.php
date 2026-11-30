@@ -4,7 +4,13 @@
 <div x-data="{
     createModal: false,
     editModal: false,
+    viewModal: false,
+    viewOffer: null,
     productsList: {{ Js::from($products) }},
+    openView(offer) {
+        this.viewOffer = offer;
+        this.viewModal = true;
+    },
     activeOffer: {
         id: null,
         product_id: '',
@@ -254,7 +260,10 @@
 
                             <!-- Actions -->
                             <td class="p-3.5 text-right">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" @click='openView(@json($offer))' class="p-1.5 rounded-lg text-[#174D35] hover:text-[#376B48] hover:bg-[#EEF3ED] border border-transparent hover:border-[#E5D5A5] transition cursor-pointer" title="View Offer Details">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    </button>
                                     <button @click='openEdit(@json($offer))' class="p-1.5 rounded-lg text-dark-muted hover:text-gold-300 hover:bg-gold-500/10 border border-transparent hover:border-gold-500/20 transition cursor-pointer" title="Edit Offer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </button>
@@ -613,6 +622,101 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Single Data View Modal for Offer -->
+    <div x-show="viewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.away="viewModal = false" class="glass-card max-w-xl w-full rounded-2xl border border-gold-500/30 p-6 shadow-gold space-y-5 bg-white text-[#292D27]">
+            <div class="flex items-center justify-between border-b border-[#E5D5A5] pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#174D35]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="font-heading font-bold text-sm text-[#174D35]">Product Deal & Offer Details</h3>
+                        <p class="text-[11px] text-[#5C6658] font-mono">Offer ID #<span x-text="viewOffer?.id"></span></p>
+                    </div>
+                </div>
+                <button type="button" @click="viewModal = false" class="p-1 rounded-lg text-[#5C6658] hover:text-[#174D35] hover:bg-[#EEF3ED] transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <template x-if="viewOffer">
+                <div class="space-y-4 text-xs">
+                    <!-- Product & Offer Header Card -->
+                    <div class="p-3.5 rounded-xl bg-[#EEF3ED] border border-[#A4D678] flex items-start gap-3">
+                        <template x-if="viewOffer.product && viewOffer.product.primary_image">
+                            <img :src="viewOffer.product.primary_image.url" :alt="viewOffer.product.name" class="w-14 h-14 object-cover rounded-lg border border-[#E5D5A5] bg-white shrink-0">
+                        </template>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#174D35] text-white" x-text="viewOffer.badge_text || 'Special Deal'"></span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                                      :class="viewOffer.is_active ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'"
+                                      x-text="viewOffer.is_active ? 'Active on Store' : 'Inactive / Paused'">
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-[#174D35] text-sm truncate" x-text="viewOffer.title"></h4>
+                            <p class="text-[#5C6658] text-xs font-medium" x-text="viewOffer.product ? viewOffer.product.name : 'No linked product'"></p>
+                        </div>
+                    </div>
+
+                    <!-- Price Calculations Highlights -->
+                    <div class="grid grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-[#F8F7F1] border border-[#E5D5A5] text-center font-mono">
+                        <div>
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Original Price</span>
+                            <span class="line-through text-[#8F998A] text-xs" x-text="'₹' + Number(viewOffer.original_price).toFixed(2)"></span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block mb-1">Discount Cut</span>
+                            <span class="font-bold text-[#9A6B15] text-xs" x-text="viewOffer.type === 'percentage' ? (viewOffer.discount_value + '% Off') : ('₹' + Number(viewOffer.discount_value).toFixed(2) + ' Flat')"></span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-[#174D35] uppercase font-bold block mb-1">Offer Price</span>
+                            <span class="font-extrabold text-[#174D35] text-sm" x-text="'₹' + Number(viewOffer.offer_price).toFixed(2)"></span>
+                        </div>
+                    </div>
+
+                    <!-- Validity & Info Grid -->
+                    <div class="grid grid-cols-2 gap-3 p-3 rounded-xl border border-[#E5D5A5] bg-white">
+                        <div>
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Start Date</span>
+                            <span class="text-xs font-mono text-[#292D27]" x-text="viewOffer.starts_at ? new Date(viewOffer.starts_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Immediate'"></span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block">End / Expiry Date</span>
+                            <span class="text-xs font-mono font-semibold" 
+                                  :class="(viewOffer.expires_at && new Date(viewOffer.expires_at) < new Date()) ? 'text-red-600' : 'text-[#292D27]'"
+                                  x-text="viewOffer.expires_at ? new Date(viewOffer.expires_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Never Expires'"></span>
+                        </div>
+                        <template x-if="viewOffer.title_ta">
+                            <div class="col-span-2 pt-2 border-t border-[#E5D5A5]">
+                                <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Tamil Title</span>
+                                <span class="text-xs font-tamil text-[#292D27]" x-text="viewOffer.title_ta"></span>
+                            </div>
+                        </template>
+                        <template x-if="viewOffer.description">
+                            <div class="col-span-2 pt-2 border-t border-[#E5D5A5]">
+                                <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Offer Description</span>
+                                <p class="text-xs text-[#292D27] mt-0.5 leading-relaxed" x-text="viewOffer.description"></p>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="pt-3 border-t border-[#E5D5A5] flex items-center justify-between">
+                        <button type="button" @click="openEdit(viewOffer); viewModal = false;" class="btn-gold px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Edit Offer</span>
+                        </button>
+                        <button type="button" @click="viewModal = false" class="px-4 py-1.5 rounded-lg bg-white border border-[#E5D5A5] text-[#5C6658] hover:bg-[#EEF3ED] text-xs font-medium cursor-pointer">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </template>
         </div>
     </div>
 

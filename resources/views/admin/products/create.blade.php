@@ -120,32 +120,31 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#E5D5A5]">
                 <div>
-                    <label for="mrp" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
-                        {{ __('MRP Price (₹)') }} <span class="text-red-500">*</span>
-                    </label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="selling_price" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading font-bold">
+                            {{ __('Sell Price (₹)') }} <span class="text-red-500">*</span>
+                        </label>
+                    </div>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#174D35] font-bold text-sm pointer-events-none select-none">₹</span>
-                        <input type="number" step="0.01" min="0" name="mrp" id="mrp" required placeholder="e.g. 250.00" value="{{ old('mrp') }}" data-label="MRP Price"
-                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('mrp') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
+                        <input type="number" step="0.01" min="0" name="selling_price" id="selling_price" required placeholder="e.g. 210.00" value="{{ old('selling_price') }}" data-label="Selling Price"
+                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('selling_price') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
                     </div>
-                    @error('mrp')
+                    @error('selling_price')
                         <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="selling_price" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading font-bold">
-                            {{ __('Sell Price (₹)') }}
-                        </label>
-                        <span class="text-[10px] text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-300 font-mono font-bold">{{ __('(Offer Deal)') }}</span>
-                    </div>
+                    <label for="mrp" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
+                        {{ __('MRP Price (₹)') }}
+                    </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#174D35] font-bold text-sm pointer-events-none select-none">₹</span>
-                        <input type="number" step="0.01" min="0" name="selling_price" id="selling_price" placeholder="e.g. 210.00" value="{{ old('selling_price') }}" data-label="Selling Price"
-                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('selling_price') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
+                        <input type="number" step="0.01" min="0" name="mrp" id="mrp" placeholder="e.g. 250.00" value="{{ old('mrp') }}" data-label="MRP Price"
+                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('mrp') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
                     </div>
-                    @error('selling_price')
+                    @error('mrp')
                         <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
@@ -304,11 +303,6 @@
                 <div class="flex items-center gap-2 pt-6">
                     <input type="checkbox" name="is_new" value="1" id="is_new" class="rounded border-[#E5D5A5] text-[#174D35] bg-white focus:ring-0">
                     <label for="is_new" class="text-xs text-[#292D27] cursor-pointer font-semibold">{{ __('New Arrival') }}</label>
-                </div>
-
-                <div class="flex items-center gap-2 pt-6">
-                    <input type="checkbox" name="is_offer" value="1" id="is_offer" class="rounded border-[#E5D5A5] text-[#174D35] bg-white focus:ring-0">
-                    <label for="is_offer" class="text-xs text-[#174D35] cursor-pointer font-semibold">{{ __('Special Offer Deal') }}</label>
                 </div>
             </div>
 

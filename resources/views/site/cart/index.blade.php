@@ -133,7 +133,7 @@
 
                     <div class="space-y-2.5 text-xs">
                         <div class="flex justify-between text-dark-muted">
-                            <span>{{ __('Bag Subtotal (MRP)') }}</span>
+                            <span>{{ __('Bag Subtotal') }}</span>
                             <span class="font-mono text-white font-semibold">&#8377;{{ number_format($cart->subtotal, 2) }}</span>
                         </div>
 
@@ -169,7 +169,7 @@
                     </div>
 
                     <div class="pt-2 text-center text-[10px] text-dark-muted">
-                        🔒 {{ __('Secured 256-bit Razorpay Checkout • 100% MRP Guarantee') }}
+                        🔒 {{ __('Secured 256-bit Razorpay Checkout • 100% Purity Guarantee') }}
                     </div>
                 </div>
 

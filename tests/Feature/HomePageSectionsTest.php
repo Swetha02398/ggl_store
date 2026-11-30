@@ -39,7 +39,7 @@ class HomePageSectionsTest extends TestCase
         $response->assertSee("Customer's Top Choice");
         $response->assertSee('NEW ARRIVALS');
         $response->assertSee('Freshly Added');
-        $response->assertSee('TRENDING PRODUCTS');
+        $response->assertSee('FEATURED PRODUCTS');
         $response->assertSee('Most Loved');
 
         // Special Offers (Option A - Products Grid)
@@ -70,7 +70,7 @@ class HomePageSectionsTest extends TestCase
         $response->assertSee('வாடிக்கையாளர்களின் முதல் தேர்வு');
         $response->assertSee('புதிய வரவுகள்');
         $response->assertSee('புதிதாக சேர்க்கப்பட்டவை');
-        $response->assertSee('பிரபலமானவை');
+        $response->assertSee('சிறப்புத் தயாரிப்புகள்');
         $response->assertSee('அனைவராலும் விரும்பப்படுபவை');
         $response->assertSee('பருவகால சிறப்புச் சலுகைகள்');
         $response->assertSee('சிறப்பு விளைபொருள் சலுகைகள்');

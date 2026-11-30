@@ -68,12 +68,12 @@
         </h4>
 
         <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
-            <span class="font-mono font-bold text-xs sm:text-sm text-[#B28A36]">
+            <span class="font-mono font-bold text-xs sm:text-sm text-[#174D35]">
                 ₹{{ number_format($price, 2) }}
             </span>
 
             @if($hasDiscount)
-                <span class="font-mono text-[9px] sm:text-[10px] text-[#5C6658] line-through opacity-75">
+                <span class="font-mono text-[9px] sm:text-[10px] text-[#8F998A] line-through">
                     ₹{{ number_format($mrp, 2) }}
                 </span>
             @endif

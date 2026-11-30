@@ -49,19 +49,13 @@ class HomeController extends Controller
         $featuredProducts = $collectionShowcase['featured'];
 
         $activeOffers = Offer::active()
-            ->with(['product.variants', 'product.primaryImage', 'product.category'])
+            ->with(['product.variants', 'product.primaryImage', 'product.category', 'product.activeOffer'])
             ->orderBy('sort_order', 'asc')
             ->latest()
             ->get();
 
-        $offerProducts = Product::active()
-            ->where(function ($q) {
-                $q->where('is_offer', true)
-                  ->orWhereHas('activeOffer');
-            })
-            ->with(['variants', 'primaryImage', 'category', 'activeOffer'])
-            ->take(8)
-            ->get();
+        // Show only products directly from the offers table (first 8 for homepage)
+        $offerProducts = $activeOffers->take(8)->pluck('product')->filter()->values();
 
         $totalProductsCount = Product::active()->count();
 

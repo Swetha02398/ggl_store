@@ -95,7 +95,7 @@ class ProductController extends Controller
             $data['is_featured'] = $request->boolean('is_featured');
             $data['is_new'] = $request->boolean('is_new');
             $data['is_best_seller'] = $request->boolean('is_best_seller');
-            $data['is_offer'] = $request->boolean('is_offer');
+            $data['is_offer'] = false; // New products don't have an offer until added in Offers module
 
             $product = Product::create($data);
 
@@ -162,6 +162,15 @@ class ProductController extends Controller
                     'is_default' => true,
                 ]);
             }
+
+            // Sync default variant sell price to product model
+            $defaultVariant = $product->variants()->where('is_default', true)->first() ?? $product->variants()->first();
+            if ($defaultVariant) {
+                $product->update([
+                    'selling_price' => $defaultVariant->price,
+                    'mrp' => $defaultVariant->compare_price ?: ($product->mrp ?: $defaultVariant->price),
+                ]);
+            }
         });
 
         return redirect()->route('admin.products.index')->with('success', 'Product created successfully with variants.');
@@ -196,7 +205,7 @@ class ProductController extends Controller
             $data['is_featured'] = $request->boolean('is_featured');
             $data['is_new'] = $request->boolean('is_new');
             $data['is_best_seller'] = $request->boolean('is_best_seller');
-            $data['is_offer'] = $request->boolean('is_offer');
+            $data['is_offer'] = $product->activeOffer()->exists(); // Preserved automatically based on active offer in Offers module
 
             $product->update($data);
 
@@ -270,6 +279,15 @@ class ProductController extends Controller
                     ProductVariant::where('product_id', $product->id)
                         ->whereNotIn('id', $keptVariantIds)
                         ->delete();
+                }
+
+                // Sync default variant sell price to product model
+                $defaultVariant = $product->variants()->where('is_default', true)->first() ?? $product->variants()->first();
+                if ($defaultVariant) {
+                    $product->update([
+                        'selling_price' => $defaultVariant->price,
+                        'mrp' => $defaultVariant->compare_price ?: ($product->mrp ?: $defaultVariant->price),
+                    ]);
                 }
             }
         });

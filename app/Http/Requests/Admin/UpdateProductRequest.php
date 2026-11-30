@@ -7,6 +7,24 @@ use Illuminate\Validation\Rule;
 
 class UpdateProductRequest extends BaseRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (empty($this->mrp) && !empty($this->selling_price)) {
+            $this->merge(['mrp' => $this->selling_price]);
+        } elseif (empty($this->selling_price) && !empty($this->mrp)) {
+            $this->merge(['selling_price' => $this->mrp]);
+        } elseif (empty($this->mrp) && empty($this->selling_price) && !empty($this->variants)) {
+            $firstPrice = $this->variants[0]['price'] ?? null;
+            $firstCompare = $this->variants[0]['compare_price'] ?? null;
+            if ($firstPrice) {
+                $this->merge([
+                    'selling_price' => $firstPrice,
+                    'mrp' => $firstCompare ?: $firstPrice,
+                ]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         $productId = $this->route('id') ?? $this->route('product');
@@ -23,7 +41,7 @@ class UpdateProductRequest extends BaseRequest
             'ingredients_ta' => ['nullable', 'string'],
             'shelf_life' => ['nullable', 'string', 'max:100'],
             'hsn_code' => ['nullable', 'string', 'max:50'],
-            'mrp' => ['required', 'numeric', 'min:0'],
+            'mrp' => ['nullable', 'numeric', 'min:0'],
             'selling_price' => ['nullable', 'numeric', 'min:0'],
             'sku' => ['required', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($productId)],
             'status' => ['required', 'in:active,draft,inactive'],

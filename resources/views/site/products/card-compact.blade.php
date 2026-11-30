@@ -7,7 +7,9 @@
     $productUrl = route('site.product.show', $product->slug);
     $imageUrl = $product->primaryImage?->url ?? asset('images/products/placeholder.svg');
     $weightLabel = $defaultVariant ? ($defaultVariant->display_label ?? $defaultVariant->label) : null;
-    $price = $defaultVariant ? $defaultVariant->price : $product->display_price;
+    $price = $defaultVariant ? (float)$defaultVariant->price : (float)$product->display_price;
+    $mrp = $defaultVariant ? (float)($defaultVariant->compare_price ?? $product->mrp) : (float)$product->mrp;
+    $hasDiscount = $mrp > $price;
 @endphp
 
 <article class="card-compact group relative flex flex-col justify-between rounded-2xl bg-white border border-[#E5D5A5] hover:border-[#C5A04A] p-2.5 sm:p-3 transition-all duration-300 shadow-sm hover:shadow-md"
@@ -100,11 +102,22 @@
         </div>
 
         <!-- Price Section -->
-        <div class="mt-2.5 pt-2 border-t border-[#E5D5A5] flex items-baseline justify-between gap-2">
-            <span class="text-[10px] text-[#5C6658] font-mono uppercase tracking-wider">{{ __('MRP') }}</span>
-            <div class="text-xs sm:text-sm font-bold font-mono text-[#B28A36]">
-                ₹{{ number_format($price, 2) }}
+        <div class="mt-2.5 pt-2 border-t border-[#E5D5A5] flex items-baseline justify-between gap-1.5 flex-wrap">
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-xs sm:text-sm font-bold font-mono text-[#174D35]">
+                    ₹{{ number_format($price, 2) }}
+                </span>
+                @if($hasDiscount)
+                    <span class="font-mono text-[10px] text-[#8F998A] line-through">
+                        ₹{{ number_format($mrp, 2) }}
+                    </span>
+                @endif
             </div>
+            @if($hasDiscount && $mrp > 0)
+                <span class="text-[9px] font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 px-1 py-0.5 rounded">
+                    {{ (int) round((($mrp - $price) / $mrp) * 100) }}% {{ __('OFF') }}
+                </span>
+            @endif
         </div>
 
         <!-- Action Button -->

@@ -151,7 +151,7 @@
                             </span>
                             <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs hidden sm:inline-flex" style="color: #FFFFFF !important;">
                                 <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                {{ __('Direct MRP Storefront') }}
+                                {{ __('Direct Farm Storefront') }}
                             </span>
                         </div>
 
@@ -250,7 +250,7 @@
                     <span class="text-gold-500/40">•</span>
                     <span class="inline-flex items-center gap-1.5 text-white font-semibold"><span class="text-leaf-400">📍</span> {{ __('Sree Karkuvel Agencies, Pudukkottai') }}</span>
                     <span class="text-gold-500/40">•</span>
-                    <span class="inline-flex items-center gap-1.5 text-gold-300 font-bold"><span class="text-leaf-400">🛡️</span> {{ __('Strict MRP Storefront Transparency') }}</span>
+                    <span class="inline-flex items-center gap-1.5 text-gold-300 font-bold"><span class="text-leaf-400">🛡️</span> {{ __('Strict Price Transparency & Purity') }}</span>
                     <span class="text-gold-500/40">•</span>
                 </div>
                 <!-- Duplicate for seamless infinite loop -->
@@ -267,7 +267,7 @@
                     <span class="text-gold-500/40">•</span>
                     <span class="inline-flex items-center gap-1.5 text-white font-semibold"><span class="text-leaf-400">📍</span> {{ __('Sree Karkuvel Agencies, Pudukkottai') }}</span>
                     <span class="text-gold-500/40">•</span>
-                    <span class="inline-flex items-center gap-1.5 text-gold-300 font-bold"><span class="text-leaf-400">🛡️</span> {{ __('Strict MRP Storefront Transparency') }}</span>
+                    <span class="inline-flex items-center gap-1.5 text-gold-300 font-bold"><span class="text-leaf-400">🛡️</span> {{ __('Strict Price Transparency & Purity') }}</span>
                     <span class="text-gold-500/40">•</span>
                 </div>
             </div>
@@ -303,7 +303,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <h4 class="font-heading font-bold text-[#174D35] uppercase tracking-wider text-[11px] sm:text-xs break-words leading-snug">{{ __('MRP Transparency') }}</h4>
+                    <h4 class="font-heading font-bold text-[#174D35] uppercase tracking-wider text-[11px] sm:text-xs break-words leading-snug">{{ __('Price Transparency') }}</h4>
                     <p class="text-[#5C6658] text-[10.5px] mt-0.5 break-words leading-relaxed font-medium">{{ __('Zero distributor markups • All inclusive') }}</p>
                 </div>
             </div>
@@ -371,20 +371,20 @@
     <!-- 4c. Seasonal Special Offers (Products Grid - Option A) with 3D Tilt Cards -->
     @if(isset($offerProducts) && $offerProducts->count() > 0 && (!$offersSection || $offersSection->is_active))
     <section class="container mx-auto px-4 sm:px-6 lg:px-8 mb-4 sm:mb-6">
-        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-gold-500/15 pb-4 scroll-3d-left">
-            <div class="min-w-0 flex-1">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-6 sm:mb-8 border-b border-gold-500/15 pb-4 scroll-3d-left">
+            <div class="w-full sm:flex-1 sm:min-w-0">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF3ED] border border-[#174D35]/30 text-[#174D35] text-[10px] font-mono uppercase tracking-widest font-bold mb-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#174D35] animate-ping shrink-0"></span>
                     <span>{{ __('Special Harvest Deals') }}</span>
                 </div>
-                <h2 class="text-lg sm:text-2xl md:text-3xl font-heading font-bold text-[#174D35] break-words leading-tight">
+                <h2 class="text-lg sm:text-2xl md:text-3xl font-heading font-bold text-[#174D35] leading-snug">
                     {{ $offersSection?->display_title ?? __('Seasonal Special Offers') }}
                 </h2>
                 <p class="text-xs sm:text-sm text-[#5C6658] mt-1 font-medium">
                     {{ $offersSection?->display_subtitle ?? __('Curated farm-fresh specials and seasonal bundle combinations.') }}
                 </p>
             </div>
-            <a href="{{ route('site.offers') }}" class="text-xs text-[#174D35] hover:text-[#376B48] hover:underline shrink-0 font-semibold inline-flex items-center gap-1">
+            <a href="{{ route('site.offers') }}" class="text-xs text-[#174D35] hover:text-[#376B48] hover:underline shrink-0 font-semibold inline-flex items-center gap-1 self-start sm:self-auto pt-1 sm:pt-0">
                 <span>{{ __('View All Deals') }}</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </a>
@@ -399,6 +399,15 @@
                 </div>
             @endforelse
         </div>
+
+        @if(isset($activeOffers) && $activeOffers->count() > 8)
+            <div class="mt-8 text-center">
+                <a href="{{ route('site.offers') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#174D35] hover:bg-[#123d2a] text-[#FAF8F5] text-xs font-semibold uppercase tracking-wider transition shadow-sm hover:shadow-md cursor-pointer">
+                    <span>{{ __('View All Deals (:count Offers)', ['count' => $activeOffers->count()]) }}</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
+        @endif
     </section>
     @endif
 
@@ -538,20 +547,20 @@
 
     @foreach($customPromoSections as $customSection)
     <section class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-[#E5D5A5] pb-4 scroll-3d-left">
-            <div class="min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-6 sm:mb-8 border-b border-[#E5D5A5] pb-4 scroll-3d-left">
+            <div class="w-full sm:flex-1 sm:min-w-0">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF3ED] border border-[#174D35]/30 text-[#174D35] text-[10px] font-mono uppercase tracking-widest font-bold mb-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#174D35] animate-pulse"></span>
                     <span>{{ __('Showcase Collection') }}</span>
                 </div>
-                <h2 class="text-xl sm:text-3xl font-heading font-bold text-[#174D35] break-words leading-tight">
+                <h2 class="text-xl sm:text-3xl font-heading font-bold text-[#174D35] leading-snug">
                     {{ $customSection->display_title }}
                 </h2>
                 @if($customSection->display_subtitle)
                     <p class="text-xs sm:text-sm text-[#5C6658] mt-1 font-medium">{{ $customSection->display_subtitle }}</p>
                 @endif
             </div>
-            <a href="{{ route('site.products.index') }}" class="text-xs text-[#174D35] hover:text-[#376B48] hover:underline shrink-0 font-semibold inline-flex items-center gap-1">
+            <a href="{{ route('site.products.index') }}" class="text-xs text-[#174D35] hover:text-[#376B48] hover:underline shrink-0 font-semibold inline-flex items-center gap-1 self-start sm:self-auto pt-1 sm:pt-0">
                 <span>{{ __('View Catalog') }}</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </a>
@@ -572,20 +581,20 @@
     <!-- 4e. Dynamic Video & GIF Advertisements Section -->
     @if(isset($featuredVideoAds) && $featuredVideoAds->isNotEmpty())
     <section class="container mx-auto px-4 sm:px-6 lg:px-8 scroll-3d !mt-6 sm:!mt-8 md:!mt-10 !mb-6 sm:!mb-8 md:!mb-10">
-        <div class="flex items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-[#E5D5A5] pb-4 scroll-3d-left">
-            <div class="min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-6 sm:mb-8 border-b border-[#E5D5A5] pb-4 scroll-3d-left">
+            <div class="w-full sm:flex-1 sm:min-w-0">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF3ED] border border-[#174D35]/30 text-[#174D35] text-[10px] font-mono uppercase tracking-widest font-bold mb-1">
                     <span class="w-2 h-2 rounded-full bg-[#376B48] animate-pulse"></span>
                     <span>{{ __('Special Promotions & Video Ads') }}</span>
                 </div>
-                <h2 class="text-xl sm:text-3xl font-heading font-bold text-[#174D35] break-words leading-tight">
+                <h2 class="text-xl sm:text-3xl font-heading font-bold text-[#174D35] leading-snug">
                     {{ __('Featured Video & GIF Advertisements') }}
                 </h2>
                 <p class="text-xs sm:text-sm text-[#5C6658] mt-1 font-medium">
                     {{ __('Explore authentic traditional products and exclusive highlights directly from our farms.') }}
                 </p>
             </div>
-            <a href="{{ route('site.products.index') }}" class="text-xs text-[#174D35] hover:text-[#376B48] hover:underline shrink-0 font-semibold inline-flex items-center gap-1">
+            <a href="{{ route('site.products.index') }}" class="text-xs text-[#174D35] hover:text-[#376B48] hover:underline shrink-0 font-semibold inline-flex items-center gap-1 self-start sm:self-auto pt-1 sm:pt-0">
                 <span>{{ __('Browse Products') }}</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </a>

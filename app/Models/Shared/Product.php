@@ -128,19 +128,27 @@ class Product extends Model
 
     public function getDisplayPriceAttribute(): float
     {
-        if ($this->defaultVariant && (float)$this->defaultVariant->price > 0) {
-            return (float)$this->defaultVariant->price;
+        $default = $this->relationLoaded('variants')
+            ? ($this->variants->firstWhere('is_default', true) ?? $this->variants->first())
+            : $this->defaultVariant;
+
+        if ($default && (float)$default->price > 0) {
+            return (float)$default->price;
         }
         if ($this->selling_price !== null && (float)$this->selling_price > 0) {
             return (float)$this->selling_price;
         }
-        return (float)$this->mrp;
+        return (float)($this->mrp ?? 0);
     }
 
     public function getEffectiveComparePriceAttribute(): ?float
     {
-        if ($this->defaultVariant) {
-            return $this->defaultVariant->effective_compare_price;
+        $default = $this->relationLoaded('variants')
+            ? ($this->variants->firstWhere('is_default', true) ?? $this->variants->first())
+            : $this->defaultVariant;
+
+        if ($default) {
+            return $default->effective_compare_price;
         }
         if ($this->selling_price !== null && (float)$this->mrp > (float)$this->selling_price) {
             return (float)$this->mrp;
@@ -150,8 +158,12 @@ class Product extends Model
 
     public function getDiscountPercentAttribute(): int
     {
-        if ($this->defaultVariant) {
-            return $this->defaultVariant->discount_percent;
+        $default = $this->relationLoaded('variants')
+            ? ($this->variants->firstWhere('is_default', true) ?? $this->variants->first())
+            : $this->defaultVariant;
+
+        if ($default) {
+            return $default->discount_percent;
         }
         if ($this->selling_price !== null && (float)$this->mrp > (float)$this->selling_price) {
             return (int) round((((float)$this->mrp - (float)$this->selling_price) / (float)$this->mrp) * 100);

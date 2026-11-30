@@ -298,25 +298,67 @@ class AuthController extends Controller
             $brandName = config('brand.name', 'Golden Green Leaf');
             $subject = "Admin Access OTP Code: {$otp} - {$brandName}";
 
-            $bodyHtml = view('emails.admin-otp', ['otp' => $otp, 'email' => $toEmail])->render();
+            $logoPath = public_path('assets/logo/ggl-logo.png');
+            if (!file_exists($logoPath)) {
+                $logoPath = public_path('images/brand/ggl-logo.png');
+            }
+            $hasLogo = file_exists($logoPath);
+            $logoCid = 'ggl_brand_logo';
 
-            $boundary = "----=_Part_" . md5(uniqid());
+            $bodyHtml = view('emails.admin-otp', [
+                'otp' => $otp,
+                'email' => $toEmail,
+                'logoInlineCid' => $logoCid,
+            ])->render();
 
-            $msg = "From: =?UTF-8?B?" . base64_encode($appName) . "?= <{$from}>\r\n" .
-                "To: <{$toEmail}>\r\n" .
-                "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n" .
-                "Date: " . date("r") . "\r\n" .
-                "MIME-Version: 1.0\r\n" .
-                "Content-Type: multipart/alternative; boundary=\"{$boundary}\"\r\n\r\n" .
-                "--{$boundary}\r\n" .
-                "Content-Type: text/plain; charset=UTF-8\r\n\r\n" .
-                "Golden Green Leaf Security Control Center\r\n" .
-                "Your 6-Digit Admin Verification OTP Code is: {$otp}\r\n" .
-                "This code is strictly confidential and expires in 10 minutes.\r\n\r\n" .
-                "--{$boundary}\r\n" .
-                "Content-Type: text/html; charset=UTF-8\r\n\r\n" .
-                $bodyHtml . "\r\n\r\n" .
-                "--{$boundary}--\r\n.\r\n";
+            $boundaryRelated = "----=_Rel_" . md5(uniqid('rel_', true));
+            $boundaryAlt = "----=_Alt_" . md5(uniqid('alt_', true));
+
+            if ($hasLogo) {
+                $logoBase64 = chunk_split(base64_encode(file_get_contents($logoPath)));
+                $msg = "From: =?UTF-8?B?" . base64_encode($appName) . "?= <{$from}>\r\n" .
+                    "To: <{$toEmail}>\r\n" .
+                    "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n" .
+                    "Date: " . date("r") . "\r\n" .
+                    "MIME-Version: 1.0\r\n" .
+                    "Content-Type: multipart/related; boundary=\"{$boundaryRelated}\"\r\n\r\n" .
+                    "--{$boundaryRelated}\r\n" .
+                    "Content-Type: multipart/alternative; boundary=\"{$boundaryAlt}\"\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/plain; charset=UTF-8\r\n" .
+                    "Content-Transfer-Encoding: 8bit\r\n\r\n" .
+                    "Golden Green Leaf Security Control Center\r\n" .
+                    "Your 6-Digit Admin Verification OTP Code is: {$otp}\r\n" .
+                    "This code is strictly confidential and expires in 10 minutes.\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/html; charset=UTF-8\r\n" .
+                    "Content-Transfer-Encoding: 8bit\r\n\r\n" .
+                    $bodyHtml . "\r\n\r\n" .
+                    "--{$boundaryAlt}--\r\n\r\n" .
+                    "--{$boundaryRelated}\r\n" .
+                    "Content-Type: image/png; name=\"ggl-logo.png\"\r\n" .
+                    "Content-Transfer-Encoding: base64\r\n" .
+                    "Content-ID: <{$logoCid}>\r\n" .
+                    "Content-Disposition: inline; filename=\"ggl-logo.png\"\r\n\r\n" .
+                    $logoBase64 . "\r\n\r\n" .
+                    "--{$boundaryRelated}--\r\n" .
+                    ".\r\n";
+            } else {
+                $msg = "From: =?UTF-8?B?" . base64_encode($appName) . "?= <{$from}>\r\n" .
+                    "To: <{$toEmail}>\r\n" .
+                    "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n" .
+                    "Date: " . date("r") . "\r\n" .
+                    "MIME-Version: 1.0\r\n" .
+                    "Content-Type: multipart/alternative; boundary=\"{$boundaryAlt}\"\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/plain; charset=UTF-8\r\n" .
+                    "Golden Green Leaf Security Control Center\r\nOTP: {$otp}\r\n\r\n" .
+                    "--{$boundaryAlt}\r\n" .
+                    "Content-Type: text/html; charset=UTF-8\r\n" .
+                    $bodyHtml . "\r\n\r\n" .
+                    "--{$boundaryAlt}--\r\n" .
+                    ".\r\n";
+            }
 
             fputs($socket, $msg);
             $res = $read();

@@ -74,7 +74,7 @@ class ProductController extends Controller
             $query->latest();
         }
 
-        $products = $query->paginate(6)->withQueryString();
+        $products = $query->paginate(8)->appends($request->except('ajax'));
         $categories = Category::whereNull('parent_id')
             ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->orderBy('name')])
             ->where('is_active', true)

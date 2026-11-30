@@ -28,3 +28,6 @@ Thumbs.db
 cloudflare-url.txt
 cloudflare.log
 scratch/
+*.xlsx
+Extraction_Summary.txt
+Product_Names.txt

@@ -26,12 +26,19 @@
             padding-bottom: 20px;
             margin-bottom: 24px;
         }
+        .brand-header-flex {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
         .brand-logo-wrap {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             background: #111827;
             border-radius: 8px;
             padding: 6px 12px;
-            margin-bottom: 8px;
         }
         .brand-logo {
             height: 56px;
@@ -40,10 +47,20 @@
             object-fit: contain;
         }
         .brand-title {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 800;
             letter-spacing: -0.5px;
             text-transform: uppercase;
+            color: #111827;
+            line-height: 1.1;
+        }
+        .brand-tagline {
+            font-size: 11px;
+            font-weight: 600;
+            color: #15803d;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 3px;
         }
         .brand-sub {
             font-size: 11px;
@@ -164,8 +181,14 @@
 
     <div class="header">
         <div>
-            <div class="brand-logo-wrap">
-                <img src="{{ asset('assets/logo/ggl-logo-dark.jpeg') }}" alt="Golden Green Leaf" class="brand-logo">
+            <div class="brand-header-flex">
+                <div class="brand-logo-wrap">
+                    <img src="{{ asset('assets/logo/ggl-logo-dark.jpeg') }}" alt="Golden Green Leaf" class="brand-logo">
+                </div>
+                <div>
+                    <div class="brand-title">Golden Green Leaf</div>
+                    <div class="brand-tagline">Pure &bull; Natural &bull; Premium</div>
+                </div>
             </div>
             <div class="brand-sub">Sree Karkuvel Agencies (Proprietor: Subha)</div>
             <div class="brand-sub">63/31, Kamarajapuram 8th Street, Pudukkottai, Tamil Nadu – 622001</div>

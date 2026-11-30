@@ -11,8 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
 /**
  * 1. 3D Scroll Reveal with Intersection Observer
  */
-function init3DScrollReveal() {
-    const targets = document.querySelectorAll('.scroll-3d, .scroll-3d-left, .scroll-3d-right, .scroll-reveal, [data-reveal="fade-up"], [data-stagger]');
+function init3DScrollReveal(root = document) {
+    const targets = root.querySelectorAll('.scroll-3d, .scroll-3d-left, .scroll-3d-right, .scroll-reveal, [data-reveal="fade-up"], [data-stagger]');
     
     if (!('IntersectionObserver' in window)) {
         targets.forEach(el => el.classList.add('in-view', 'opacity-100', 'translate-y-0'));
@@ -31,20 +31,27 @@ function init3DScrollReveal() {
         rootMargin: '0px 0px -40px 0px'
     });
 
-    targets.forEach(el => observer.observe(el));
+    targets.forEach(el => {
+        if (!el.classList.contains('in-view')) {
+            observer.observe(el);
+        }
+    });
 }
 
 /**
  * 2. Interactive 3D Card Tilt on Hover
  */
-function init3DCardTilt() {
+function init3DCardTilt(root = document) {
     if (window.matchMedia('(hover: none)').matches) {
         return;
     }
 
-    const cards = document.querySelectorAll('.card-3d-tilt');
+    const cards = root.querySelectorAll('.card-3d-tilt');
 
     cards.forEach(card => {
+        if (card.dataset.tiltInitialized) return;
+        card.dataset.tiltInitialized = 'true';
+
         let bounds;
 
         function updateBounds() {
@@ -79,6 +86,14 @@ function init3DCardTilt() {
         });
     });
 }
+
+// Global exposure for dynamic AJAX content
+window.init3DScrollReveal = init3DScrollReveal;
+window.init3DCardTilt = init3DCardTilt;
+window.reinitSiteInteractions = function(container = document) {
+    init3DScrollReveal(container);
+    init3DCardTilt(container);
+};
 
 /**
  * 3. Smooth Scroll Parallax for Background Depth Elements

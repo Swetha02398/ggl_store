@@ -4,6 +4,8 @@
 <div x-data="{
     createModal: false,
     editModal: false,
+    viewModal: false,
+    viewBanner: null,
     activeBanner: {
         id: null,
         title: '',
@@ -16,6 +18,10 @@
         button_link: '/products',
         sort_order: 0,
         is_active: 1
+    },
+    openView(banner) {
+        this.viewBanner = banner;
+        this.viewModal = true;
     },
     openEdit(banner) {
         this.activeBanner = {
@@ -138,8 +144,8 @@
                                 </button>
                             </td>
                             <td class="text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    <button @click="openEdit({{ json_encode($banner) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition" title="Edit Slide">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button @click="openEdit({{ json_encode($banner) }})" class="p-1.5 rounded text-gold-400 hover:text-white hover:bg-gold-500/10 transition cursor-pointer" title="Edit Slide">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </button>
                                     <form action="{{ route('admin.banners.destroy', $banner->id) }}" method="POST" onsubmit="return confirm('Delete this banner slide?');" class="inline">
@@ -163,14 +169,13 @@
             </table>
         </div>
     </div>
-    </div>
 
     <!-- Create Modal -->
     <div x-show="createModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div @click.away="createModal = false" class="glass-card max-w-lg w-full rounded-2xl border border-gold-500/30 p-6 shadow-gold space-y-4">
             <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
                 <h3 class="font-heading font-bold text-sm gold-gradient-text uppercase">Create Hero Banner Slide</h3>
-                <button @click="createModal = false" class="text-dark-muted hover:text-dark-text">&times;</button>
+                <button type="button" @click="createModal = false" class="text-dark-muted hover:text-dark-text text-lg leading-none">&times;</button>
             </div>
             <form action="{{ route('admin.banners.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
                 @csrf
@@ -239,7 +244,7 @@
         <div @click.away="editModal = false" class="glass-card max-w-lg w-full rounded-2xl border border-gold-500/30 p-6 shadow-gold space-y-4">
             <div class="flex items-center justify-between border-b border-gold-500/20 pb-3">
                 <h3 class="font-heading font-bold text-sm gold-gradient-text uppercase">Edit Banner Slide</h3>
-                <button @click="editModal = false" class="text-dark-muted hover:text-dark-text">&times;</button>
+                <button type="button" @click="editModal = false" class="text-dark-muted hover:text-dark-text text-lg leading-none">&times;</button>
             </div>
             <form :action="'{{ url('/admin/banners') }}/' + activeBanner.id" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
                 @csrf
@@ -312,6 +317,100 @@
                     <button type="submit" class="btn-gold px-5 py-2 rounded-xl font-semibold">Update Banner Slide</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Single Data View Modal for Hero Banner -->
+    <div x-show="viewModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.away="viewModal = false" class="glass-card max-w-xl w-full rounded-2xl border border-gold-500/30 p-6 shadow-gold space-y-5 bg-white text-[#292D27]">
+            <div class="flex items-center justify-between border-b border-[#E5D5A5] pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-[#EEF3ED] border border-[#E5D5A5] flex items-center justify-center text-[#174D35]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="font-heading font-bold text-sm text-[#174D35]">Hero Banner Slide Details</h3>
+                        <p class="text-[11px] text-[#5C6658] font-mono">Banner ID #<span x-text="viewBanner?.id"></span></p>
+                    </div>
+                </div>
+                <button type="button" @click="viewModal = false" class="p-1 rounded-lg text-[#5C6658] hover:text-[#174D35] hover:bg-[#EEF3ED] transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <template x-if="viewBanner">
+                <div class="space-y-4 text-xs">
+                    <!-- Media Preview Area -->
+                    <div class="rounded-xl overflow-hidden border border-[#E5D5A5] bg-black/90 relative aspect-video flex items-center justify-center">
+                        <template x-if="viewBanner.image_url">
+                            <template x-if="viewBanner.is_video">
+                                <video :src="viewBanner.image_url" class="w-full h-full object-cover" controls playsinline></video>
+                            </template>
+                            <template x-if="!viewBanner.is_video">
+                                <img :src="viewBanner.image_url" :alt="viewBanner.title" class="w-full h-full object-cover">
+                            </template>
+                        </template>
+                        <template x-if="!viewBanner.image_url">
+                            <span class="text-xs text-white/60 font-mono">No Media Uploaded</span>
+                        </template>
+                    </div>
+
+                    <!-- Header & Badges -->
+                    <div class="p-3.5 rounded-xl bg-[#EEF3ED] border border-[#A4D678] flex items-center justify-between">
+                        <div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#174D35] text-white" x-text="viewBanner.badge_text || 'Hero Slide'"></span>
+                            <span class="ml-2 font-mono text-xs text-[#5C6658]">Order: #<strong x-text="viewBanner.sort_order"></strong></span>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
+                                  :class="viewBanner.is_active ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'"
+                                  x-text="viewBanner.is_active ? 'Active Slide' : 'Inactive / Hidden'">
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Titles & Content -->
+                    <div class="space-y-2.5 p-3.5 rounded-xl border border-[#E5D5A5] bg-[#F8F7F1]">
+                        <div>
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Headline Title</span>
+                            <h4 class="text-sm font-bold text-[#174D35]" x-text="viewBanner.title"></h4>
+                            <template x-if="viewBanner.title_ta">
+                                <p class="text-xs font-tamil text-[#5C6658] mt-0.5" x-text="viewBanner.title_ta"></p>
+                            </template>
+                        </div>
+                        <template x-if="viewBanner.subtitle">
+                            <div class="pt-2 border-t border-[#E5D5A5]">
+                                <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Subtitle / Description</span>
+                                <p class="text-xs text-[#292D27] mt-0.5" x-text="viewBanner.subtitle"></p>
+                                <template x-if="viewBanner.subtitle_ta">
+                                    <p class="text-xs font-tamil text-[#5C6658] mt-0.5" x-text="viewBanner.subtitle_ta"></p>
+                                </template>
+                            </div>
+                        </template>
+                        <div class="pt-2 border-t border-[#E5D5A5]">
+                            <span class="text-[10px] text-[#5C6658] uppercase font-bold block">Call to Action (Button)</span>
+                            <div class="mt-1 flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded bg-white text-[#174D35] border border-[#E5D5A5] font-semibold text-xs" x-text="viewBanner.button_text"></span>
+                                <a :href="viewBanner.button_link" target="_blank" class="text-xs font-mono text-[#9A6B15] hover:underline flex items-center gap-1">
+                                    <span x-text="viewBanner.button_link"></span>
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="pt-3 border-t border-[#E5D5A5] flex items-center justify-between">
+                        <button type="button" @click="openEdit(viewBanner); viewModal = false;" class="btn-gold px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Edit Banner</span>
+                        </button>
+                        <button type="button" @click="viewModal = false" class="px-4 py-1.5 rounded-lg bg-white border border-[#E5D5A5] text-[#5C6658] hover:bg-[#EEF3ED] text-xs font-medium cursor-pointer">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </template>
         </div>
     </div>
 

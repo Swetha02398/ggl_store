@@ -57,7 +57,10 @@ class CartController extends Controller
         $result = $this->cartService->updateItem($itemId, $quantity);
 
         if ($request->wantsJson()) {
-            return response()->json($result, $result['success'] ? 200 : 422);
+            $cartData = $this->getCartDataPayload();
+            return response()->json(array_merge($result, [
+                'cart' => $cartData,
+            ]), $result['success'] ? 200 : 422);
         }
 
         return back()->with($result['success'] ? 'success' : 'error', $result['message']);
@@ -72,7 +75,12 @@ class CartController extends Controller
         $this->cartService->removeItem((int)$request->input('item_id'));
 
         if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Item removed from cart.']);
+            $cartData = $this->getCartDataPayload();
+            return response()->json([
+                'success' => true,
+                'message' => 'Item removed from cart.',
+                'cart' => $cartData,
+            ]);
         }
 
         return back()->with('success', 'Item removed from cart.');
@@ -87,36 +95,58 @@ class CartController extends Controller
         $result = $this->cartService->applyCoupon($request->input('code'));
 
         if ($request->wantsJson()) {
-            return response()->json($result, $result['success'] ? 200 : 422);
+            $cartData = $this->getCartDataPayload();
+            return response()->json(array_merge($result, [
+                'cart' => $cartData,
+            ]), $result['success'] ? 200 : 422);
         }
 
         return back()->with($result['success'] ? 'success' : 'error', $result['message']);
     }
 
-    public function removeCoupon()
+    public function removeCoupon(Request $request)
     {
         $this->cartService->removeCoupon();
+
+        if ($request->wantsJson()) {
+            $cartData = $this->getCartDataPayload();
+            return response()->json([
+                'success' => true,
+                'message' => 'Coupon removed.',
+                'cart' => $cartData,
+            ]);
+        }
+
         return back()->with('success', 'Coupon removed.');
     }
 
     public function data()
+    {
+        return response()->json($this->getCartDataPayload());
+    }
+
+    public function getCartDataPayload(): array
     {
         $cart = $this->cartService->getCart();
 
         $items = $cart->items->map(function ($item) {
             return [
                 'id' => $item->id,
-                'name' => $item->product?->name,
-                'variant' => $item->variant?->label,
-                'price' => number_format($item->variant?->price ?? 0, 2),
-                'quantity' => $item->quantity,
-                'subtotal' => number_format($item->subtotal, 2),
+                'product_id' => $item->product_id,
+                'name' => $item->product?->display_name ?? $item->product?->name ?? 'GGL Product',
+                'variant' => $item->variant?->display_label ?? $item->variant?->label ?? '',
+                'price' => (float) ($item->variant?->price ?? 0),
+                'formatted_price' => number_format($item->variant?->price ?? 0, 2),
+                'quantity' => (int) $item->quantity,
+                'stock' => (int) ($item->variant?->stock ?? 999),
+                'subtotal' => (float) $item->subtotal,
+                'formatted_subtotal' => number_format($item->subtotal, 2),
                 'thumbnail' => $item->product?->primaryImage?->url ?? asset('images/products/placeholder.svg'),
             ];
-        });
+        })->values();
 
-        return response()->json([
-            'count' => $cart->items_count,
+        return [
+            'count' => (int) $cart->items_count,
             'coupon' => $cart->coupon ? [
                 'id' => $cart->coupon->id,
                 'code' => $cart->coupon->code,
@@ -124,9 +154,15 @@ class CartController extends Controller
                 'value' => $cart->coupon->value,
             ] : null,
             'subtotal' => number_format($cart->subtotal, 2),
+            'raw_subtotal' => (float) $cart->subtotal,
             'discount' => number_format($cart->discount, 2),
+            'raw_discount' => (float) $cart->discount,
+            'shipping_fee' => number_format($cart->shipping_fee, 2),
+            'raw_shipping_fee' => (float) $cart->shipping_fee,
+            'is_free_shipping' => (bool) ($cart->shipping_fee <= 0),
             'total' => number_format($cart->total, 2),
+            'raw_total' => (float) $cart->total,
             'items' => $items,
-        ]);
+        ];
     }
 }

@@ -120,9 +120,8 @@
                             <!-- Price and Move to Cart Action -->
                             <div class="pt-3 border-t border-gold-500/15 flex items-center justify-between gap-3">
                                 <div>
-                                    <span class="text-[10px] text-dark-muted font-mono block">{{ __('MRP') }}</span>
-                                    <span class="font-bold text-base gold-gradient-text">
-                                        &#8377;{{ number_format($prod->display_price, 2) }}
+                                    <span class="font-bold text-base text-[#174D35] font-mono">
+                                        ₹{{ number_format($prod->display_price, 2) }}
                                     </span>
                                 </div>
 
