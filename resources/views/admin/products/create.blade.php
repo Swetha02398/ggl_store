@@ -3,11 +3,19 @@
 @section('content')
 <div x-data="{
     activeTab: 'en',
-    variants: [
-        { label: '500 ml', label_ta: '500 மி.லி', sku: '', compare_price: '', price: '', stock: 20, is_default: true }
-    ],
+    variants: @js(old('variants') ? collect(old('variants'))->values()->map(fn($v) => [
+        'label' => $v['label'] ?? '',
+        'label_ta' => $v['label_ta'] ?? '',
+        'sku' => $v['sku'] ?? '',
+        'compare_price' => $v['compare_price'] ?? '',
+        'price' => $v['price'] ?? '',
+        'stock' => $v['stock'] ?? '',
+        'manualTa' => !empty($v['label_ta']),
+    ])->all() : [
+        ['label' => '', 'label_ta' => '', 'sku' => '', 'compare_price' => '', 'price' => '', 'stock' => '', 'manualTa' => false]
+    ]),
     addVariant() {
-        this.variants.push({ label: '', label_ta: '', sku: '', compare_price: '', price: '', stock: 10, is_default: false });
+        this.variants.push({ label: '', label_ta: '', sku: '', compare_price: '', price: '', stock: '', manualTa: false });
     },
     removeVariant(index) {
         if (this.variants.length > 1) {
@@ -17,7 +25,7 @@
     toTamilUnit(str) {
         if (!str) return '';
         return str
-            .replace(/\b(grams?|gms?|g)\b/gi, 'கிராம்')
+            .replace(/\b(grams?|gms?|gm|g)\b/gi, 'கிராம்')
             .replace(/\b(kilograms?|kgs?|kg)\b/gi, 'கிலோ')
             .replace(/\b(milliliters?|millilitres?|mls?|ml)\b/gi, 'மி.லி')
             .replace(/\b(liters?|litres?|ltrs?|ltr|l)\b/gi, 'லிட்டர்')
@@ -26,12 +34,15 @@
     }
 }" class="max-w-5xl mx-auto space-y-6">
 
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h2 class="font-heading text-xl font-bold gold-gradient-text uppercase">{{ __('Create New Product') }}</h2>
-            <p class="text-xs text-dark-muted mt-1">{{ __('Configure pricing, multiple variants, ingredients, and SEO') }}</p>
+            <h2 class="font-heading text-2xl font-bold text-[#174D35]">{{ __('Create New Product') }}</h2>
+            <p class="text-sm text-[#374151] mt-1">{{ __('Configure pricing, multiple variants, ingredients, and SEO') }}</p>
         </div>
-        <a href="{{ route('admin.products.index') }}" class="text-xs text-dark-muted hover:text-white">&larr; {{ __('Back to Products') }}</a>
+        <a href="{{ route('admin.products.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E5D5A5] bg-white text-[#174D35] hover:bg-[#EEF3ED] font-semibold text-sm transition shadow-xs self-start">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            <span>{{ __('Back to Products') }}</span>
+        </a>
     </div>
 
     <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data" class="space-y-6">
@@ -118,52 +129,8 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#E5D5A5]">
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="selling_price" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading font-bold">
-                            {{ __('Sell Price (₹)') }} <span class="text-red-500">*</span>
-                        </label>
-                    </div>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#174D35] font-bold text-sm pointer-events-none select-none">₹</span>
-                        <input type="number" step="0.01" min="0" name="selling_price" id="selling_price" required placeholder="e.g. 210.00" value="{{ old('selling_price') }}" data-label="Selling Price"
-                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('selling_price') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
-                    </div>
-                    @error('selling_price')
-                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="mrp" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
-                        {{ __('MRP Price (₹)') }}
-                    </label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-[#174D35] font-bold text-sm pointer-events-none select-none">₹</span>
-                        <input type="number" step="0.01" min="0" name="mrp" id="mrp" placeholder="e.g. 250.00" value="{{ old('mrp') }}" data-label="MRP Price"
-                               class="w-full pl-8 pr-4 py-2.5 rounded-lg bg-white border {{ $errors->has('mrp') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35]">
-                    </div>
-                    @error('mrp')
-                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="sku" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading font-bold">
-                            {{ __('Product SKU') }}
-                        </label>
-                        <span class="text-[10px] text-[#5C6658] font-mono">{{ __('(Auto if blank)') }}</span>
-                    </div>
-                    <input type="text" name="sku" id="sku" placeholder="e.g. GGL-1030" value="{{ old('sku') }}" data-label="Product SKU"
-                           class="w-full px-4 py-2.5 rounded-lg bg-white border {{ $errors->has('sku') ? 'border-red-500' : 'border-[#E5D5A5]' }} text-[#292D27] placeholder-[#8F998A] text-sm font-mono focus:outline-none focus:border-[#174D35] uppercase">
-                    @error('sku')
-                        <p class="mt-1 text-xs text-red-500 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
+            <div class="pt-4 border-t border-[#E5D5A5]">
+                <div class="max-w-xs">
                     <label for="hsn_code" class="block text-xs uppercase tracking-wider text-[#174D35] font-heading mb-1.5 font-bold">
                         {{ __('HSN Code') }}
                     </label>
@@ -199,7 +166,6 @@
                             <th class="py-3 px-3">{{ __('MRP Price (₹)') }}</th>
                             <th class="py-3 px-3">{{ __('Sell Price (₹)') }} <span class="text-red-500">*</span></th>
                             <th class="py-3 px-3">{{ __('Stock Units') }} <span class="text-red-500">*</span></th>
-                            <th class="py-3 px-3 text-center">{{ __('Default?') }}</th>
                             <th class="py-3 px-3 text-center">{{ __('Remove') }}</th>
                         </tr>
                     </thead>
@@ -208,43 +174,37 @@
                             <tr class="hover:bg-[#F8F7F1] transition">
                                 <td class="py-2.5 px-3 align-middle">
                                     <input type="text" :name="'variants[' + idx + '][label]'" x-model="variant.label" 
-                                           @input="if(!variant.label_ta || variant.label_ta === variant.label) variant.label_ta = toTamilUnit(variant.label)"
-                                           required placeholder="e.g. 500 ml" data-label="Variant Size / Weight"
+                                           @input="if(!variant.manualTa || !variant.label_ta) variant.label_ta = toTamilUnit(variant.label)"
+                                           autocomplete="off" required placeholder="e.g. 500 ml" data-label="Variant Size / Weight"
                                            class="w-full px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs focus:outline-none focus:border-[#174D35] transition">
                                 </td>
                                 <td class="py-2.5 px-3 align-middle">
-                                    <input type="text" :name="'variants[' + idx + '][label_ta]'" x-model="variant.label_ta" placeholder="எ.கா. 500 மி.லி" data-label="அளவு (தமிழ்)"
+                                    <input type="text" :name="'variants[' + idx + '][label_ta]'" x-model="variant.label_ta"
+                                           @input="variant.manualTa = variant.label_ta.trim() !== ''"
+                                           autocomplete="off" placeholder="எ.கா. 500 மி.லி" data-label="அளவு (தமிழ்)"
                                            class="w-full px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs focus:outline-none focus:border-[#174D35] transition font-tamil">
                                 </td>
                                 <td class="py-2.5 px-3 align-middle">
-                                    <input type="text" :name="'variants[' + idx + '][sku]'" x-model="variant.sku" placeholder="Auto" data-label="Variant SKU"
+                                    <input type="text" :name="'variants[' + idx + '][sku]'" x-model="variant.sku" autocomplete="off" placeholder="Enter SKU" data-label="Variant SKU"
                                            class="w-full px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs font-mono focus:outline-none focus:border-[#174D35] transition uppercase">
                                 </td>
                                 <td class="py-2.5 px-3 align-middle">
                                     <div class="relative">
                                         <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[#5C6658] font-bold text-xs pointer-events-none select-none">₹</span>
-                                        <input type="number" step="0.01" min="0" :name="'variants[' + idx + '][compare_price]'" x-model="variant.compare_price" placeholder="e.g. 250.00" data-label="Variant MRP"
+                                        <input type="number" step="0.01" min="0" :name="'variants[' + idx + '][compare_price]'" x-model="variant.compare_price" autocomplete="off" placeholder="e.g. 250.00" data-label="Variant MRP"
                                                class="w-full pl-6 pr-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#5C6658] font-mono text-xs focus:text-[#292D27] focus:outline-none focus:border-[#174D35] transition">
                                     </div>
                                 </td>
                                 <td class="py-2.5 px-3 align-middle">
                                     <div class="relative">
                                         <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[#174D35] font-bold text-xs pointer-events-none select-none">₹</span>
-                                        <input type="number" step="0.01" min="0" :name="'variants[' + idx + '][price]'" x-model="variant.price" required placeholder="e.g. 210.00" data-label="Selling Price"
+                                        <input type="number" step="0.01" min="0" :name="'variants[' + idx + '][price]'" x-model="variant.price" autocomplete="off" required placeholder="e.g. 210.00" data-label="Selling Price"
                                                class="w-full pl-6 pr-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#174D35] text-xs font-mono font-bold focus:outline-none focus:border-[#174D35] transition">
                                     </div>
                                 </td>
                                 <td class="py-2.5 px-3 align-middle">
-                                    <input type="number" min="0" :name="'variants[' + idx + '][stock]'" x-model="variant.stock" required placeholder="0" data-label="Stock Units"
+                                    <input type="number" min="0" :name="'variants[' + idx + '][stock]'" x-model="variant.stock" autocomplete="off" required placeholder="0" data-label="Stock Units"
                                            class="w-20 px-3 py-2 rounded-lg bg-white border border-[#E5D5A5] text-[#292D27] text-xs font-mono font-bold focus:outline-none focus:border-[#174D35] transition">
-                                </td>
-                                <td class="py-2.5 px-3 text-center align-middle">
-                                    <label class="inline-flex items-center justify-center cursor-pointer p-1">
-                                        <input type="radio" name="default_variant_radio" :value="idx" :checked="variant.is_default"
-                                               @change="variants.forEach((v, i) => v.is_default = (i === idx))"
-                                               class="text-[#174D35] bg-white border-[#E5D5A5] focus:ring-0 cursor-pointer w-4 h-4">
-                                    </label>
-                                    <input type="hidden" :name="'variants[' + idx + '][is_default]'" :value="variant.is_default ? 1 : 0">
                                 </td>
                                 <td class="py-2.5 px-3 text-center align-middle">
                                     <button type="button" @click="removeVariant(idx)" 

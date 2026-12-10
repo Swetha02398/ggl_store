@@ -80,17 +80,19 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request)
     {
-        $data = $request->validated();
+        $translator = app(\App\Services\Shared\TamilTranslatorService::class);
+        $data = $translator->fillMissingTranslations(
+            $request->validated(),
+            ['name', 'short_description', 'description', 'ingredients', 'meta_title', 'meta_description']
+        );
 
-        DB::transaction(function () use ($data, $request) {
+        DB::transaction(function () use ($data, $request, $translator) {
             $data['slug'] = Str::slug($data['name']);
             if (Product::where('slug', $data['slug'])->exists()) {
                 $data['slug'] .= '-' . Str::random(4);
             }
 
-            if (empty($data['sku'])) {
-                $data['sku'] = 'GGL-' . strtoupper(Str::random(6));
-            }
+            $data['sku'] = !empty(trim((string) ($data['sku'] ?? ''))) ? strtoupper(trim($data['sku'])) : null;
 
             $data['is_featured'] = $request->boolean('is_featured');
             $data['is_new'] = $request->boolean('is_new');
@@ -113,7 +115,7 @@ class ProductController extends Controller
                         'image_path' => 'assets/products/' . $filename,
                         'sort_order' => $index,
                         'is_primary' => ($index === 0),
-                        'alt_text' => $product->name,
+                        'alt_text' => $product->name . ' - Golden Green Leaf',
                     ]);
                 }
             } else {
@@ -123,29 +125,29 @@ class ProductController extends Controller
                     'image_path' => 'assets/products/placeholder.svg',
                     'sort_order' => 0,
                     'is_primary' => true,
-                    'alt_text' => $product->name,
+                    'alt_text' => $product->name . ' - Golden Green Leaf',
                 ]);
             }
 
-            // Handle Variants
-            $variants = $request->input('variants', []);
+            // Handle Variants (First variant is always default)
+            $variants = array_values($request->input('variants', []));
             if (!empty($variants)) {
-                $hasDefault = false;
                 foreach ($variants as $idx => $vData) {
-                    $isDefault = !empty($vData['is_default']) || (!$hasDefault && $idx === 0);
-                    if ($isDefault) $hasDefault = true;
+                    $isDefault = ($idx === 0);
 
-                    $vSku = !empty($vData['sku']) ? $vData['sku'] : $product->sku . '-' . strtoupper(Str::slug($vData['label']));
+                    $rawSku = trim((string) ($vData['sku'] ?? ''));
+                    $vSku = $rawSku !== '' ? $this->uniqueVariantSku(strtoupper($rawSku)) : null;
                     $comparePrice = !empty($vData['compare_price']) ? $vData['compare_price'] : (!empty($product->mrp) ? $product->mrp : null);
                     $price = !empty($vData['price']) ? $vData['price'] : (!empty($product->selling_price) ? $product->selling_price : $product->mrp);
 
                     ProductVariant::create([
                         'product_id' => $product->id,
                         'label' => $vData['label'],
-                        'label_ta' => $vData['label_ta'] ?? null,
+                        'label_ta' => !empty(trim((string) ($vData['label_ta'] ?? ''))) ? $vData['label_ta'] : $translator->translate($vData['label']),
                         'sku' => $vSku,
                         'compare_price' => $comparePrice,
                         'price' => $price,
+                        'shipping_charge' => null,
                         'stock' => $vData['stock'],
                         'is_default' => $isDefault,
                     ]);
@@ -155,7 +157,7 @@ class ProductController extends Controller
                 ProductVariant::create([
                     'product_id' => $product->id,
                     'label' => 'Standard Pack',
-                    'sku' => $product->sku . '-STD',
+                    'sku' => null,
                     'compare_price' => $product->mrp,
                     'price' => $product->selling_price ?? $product->mrp,
                     'stock' => 10,
@@ -194,14 +196,19 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, $id)
     {
         $product = Product::findOrFail($id);
-        $data = $request->validated();
+        $translator = app(\App\Services\Shared\TamilTranslatorService::class);
+        $data = $translator->fillMissingTranslations(
+            $request->validated(),
+            ['name', 'short_description', 'description', 'ingredients', 'meta_title', 'meta_description']
+        );
 
-        DB::transaction(function () use ($data, $request, $product) {
+        DB::transaction(function () use ($data, $request, $product, $translator) {
             $data['slug'] = Str::slug($data['name']);
             if (Product::where('slug', $data['slug'])->where('id', '!=', $product->id)->exists()) {
                 $data['slug'] .= '-' . Str::random(4);
             }
 
+            $data['sku'] = !empty(trim((string) ($data['sku'] ?? ''))) ? strtoupper(trim($data['sku'])) : null;
             $data['is_featured'] = $request->boolean('is_featured');
             $data['is_new'] = $request->boolean('is_new');
             $data['is_best_seller'] = $request->boolean('is_best_seller');
@@ -209,28 +216,55 @@ class ProductController extends Controller
 
             $product->update($data);
 
+            // Handle Staged Image Deletions (from Edit Product form)
+            $deletedPrimary = false;
+            $removeIds = array_filter(array_map('intval', (array) $request->input('remove_images', [])));
+            if (!empty($removeIds)) {
+                $toDelete = $product->images()->whereIn('id', $removeIds)->get();
+                foreach ($toDelete as $img) {
+                    if ($img->is_primary) {
+                        $deletedPrimary = true;
+                    }
+                    if ($img->image_path && !str_contains($img->image_path, 'placeholder.svg') && file_exists(public_path($img->image_path))) {
+                        @unlink(public_path($img->image_path));
+                    }
+                    $img->delete();
+                }
+            }
+
             // Handle New Uploaded Images
             if ($request->hasFile('images')) {
+                // Remove placeholder image automatically when real images are uploaded
+                $product->images()->where('image_path', 'like', '%placeholder.svg%')->delete();
+
                 $dir = public_path('assets/products');
                 if (!file_exists($dir)) {
                     mkdir($dir, 0755, true);
                 }
                 $startOrder = ((int) $product->images()->max('sort_order')) + 1;
                 $hasPrimary = $product->images()->where('is_primary', true)->exists();
+                // If the old primary was deleted (or none exists), make the first newly uploaded image primary
+                $makeFirstPrimary = ($deletedPrimary || !$hasPrimary);
+                if ($makeFirstPrimary) {
+                    $product->images()->update(['is_primary' => false]);
+                }
+
                 foreach ($request->file('images') as $idx => $file) {
                     $filename = time() . '_' . $idx . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
                     $file->move($dir, $filename);
-                    $isPrimary = (!$hasPrimary && $idx === 0);
+                    $isPrimary = ($makeFirstPrimary && $idx === 0);
                     ProductImage::create([
                         'product_id' => $product->id,
                         'image_path' => 'assets/products/' . $filename,
                         'sort_order' => $startOrder++,
                         'is_primary' => $isPrimary,
-                        'alt_text' => $product->name,
+                        'alt_text' => $product->name . ' - Golden Green Leaf',
                     ]);
-                    if ($isPrimary) {
-                        $hasPrimary = true;
-                    }
+                }
+            } elseif ($deletedPrimary) {
+                $nextPrimary = $product->images()->orderBy('sort_order')->orderBy('id')->first();
+                if ($nextPrimary) {
+                    $nextPrimary->update(['is_primary' => true]);
                 }
             }
 
@@ -239,8 +273,11 @@ class ProductController extends Controller
             $keptVariantIds = [];
 
             if (!empty($submittedVariants)) {
+                $submittedVariants = array_values($submittedVariants);
                 foreach ($submittedVariants as $idx => $vData) {
-                    $vSku = !empty($vData['sku']) ? $vData['sku'] : $product->sku . '-' . strtoupper(Str::slug($vData['label']));
+                    $isDefault = ($idx === 0);
+                    $rawSku = trim((string) ($vData['sku'] ?? ''));
+                    $vSku = $rawSku !== '' ? $this->uniqueVariantSku(strtoupper($rawSku), !empty($vData['id']) ? (int) $vData['id'] : null) : null;
                     $vComparePrice = !empty($vData['compare_price']) ? $vData['compare_price'] : (!empty($product->mrp) ? $product->mrp : null);
                     $vPrice = !empty($vData['price']) ? $vData['price'] : (!empty($product->selling_price) ? $product->selling_price : $product->mrp);
 
@@ -249,12 +286,13 @@ class ProductController extends Controller
                         if ($variant) {
                             $variant->update([
                                 'label' => $vData['label'],
-                                'label_ta' => $vData['label_ta'] ?? null,
+                                'label_ta' => !empty(trim((string) ($vData['label_ta'] ?? ''))) ? $vData['label_ta'] : $translator->translate($vData['label']),
                                 'sku' => $vSku,
                                 'compare_price' => $vComparePrice,
                                 'price' => $vPrice,
+                                'shipping_charge' => null,
                                 'stock' => $vData['stock'],
-                                'is_default' => !empty($vData['is_default']),
+                                'is_default' => $isDefault,
                             ]);
                             $keptVariantIds[] = $variant->id;
                             continue;
@@ -264,12 +302,13 @@ class ProductController extends Controller
                     $newVariant = ProductVariant::create([
                         'product_id' => $product->id,
                         'label' => $vData['label'],
-                        'label_ta' => $vData['label_ta'] ?? null,
+                        'label_ta' => !empty(trim((string) ($vData['label_ta'] ?? ''))) ? $vData['label_ta'] : $translator->translate($vData['label']),
                         'sku' => $vSku,
                         'compare_price' => $vComparePrice,
                         'price' => $vPrice,
+                        'shipping_charge' => null,
                         'stock' => $vData['stock'],
-                        'is_default' => !empty($vData['is_default']),
+                        'is_default' => $isDefault,
                     ]);
                     $keptVariantIds[] = $newVariant->id;
                 }
@@ -291,6 +330,8 @@ class ProductController extends Controller
                 }
             }
         });
+
+        \App\Services\Site\HomeService::clearCache();
 
         return redirect()->route('admin.products.index')->with('success', 'Product updated successfully.');
     }
@@ -329,11 +370,13 @@ class ProductController extends Controller
         $image->delete();
 
         if ($wasPrimary) {
-            $next = ProductImage::where('product_id', $productId)->first();
+            $next = ProductImage::where('product_id', $productId)->orderBy('sort_order')->orderBy('id')->first();
             if ($next) {
                 $next->update(['is_primary' => true]);
             }
         }
+
+        \App\Services\Site\HomeService::clearCache();
 
         return back()->with('success', 'Image removed.');
     }
@@ -342,6 +385,8 @@ class ProductController extends Controller
     {
         ProductImage::where('product_id', $productId)->update(['is_primary' => false]);
         ProductImage::where('product_id', $productId)->where('id', $imageId)->update(['is_primary' => true]);
+
+        \App\Services\Site\HomeService::clearCache();
 
         return back()->with('success', 'Primary display image updated.');
     }
@@ -363,5 +408,29 @@ class ProductController extends Controller
         }
 
         return back()->with('success', "Product {$product->name} status set to {$product->status}.");
+    }
+
+    /**
+     * Ensure a variant SKU is unique across product_variants, appending a numeric suffix if needed.
+     */
+    private function uniqueVariantSku(?string $baseSku, ?int $ignoreVariantId = null): ?string
+    {
+        $sku = trim((string) $baseSku);
+        if ($sku === '') {
+            return null;
+        }
+        $candidate = $sku;
+        $counter = 2;
+
+        while (
+            ProductVariant::where('sku', $candidate)
+                ->when($ignoreVariantId, fn ($q) => $q->where('id', '!=', $ignoreVariantId))
+                ->exists()
+        ) {
+            $candidate = $sku . '-' . $counter;
+            $counter++;
+        }
+
+        return $candidate;
     }
 }
