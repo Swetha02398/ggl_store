@@ -1,16 +1,84 @@
-@extends('site.layouts.app', ['title' => ($product->display_meta_title ?? $product->display_name) . ' - Golden Green Leaf'])
-
 @php
+    $prodSeoTitle = $product->display_meta_title ?: ($product->display_name . ' | Golden Green Leaf');
+    $prodRawDesc = $product->display_meta_description ?: ($product->display_short_description ?: $product->display_description);
+    $prodSeoDesc = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $prodRawDesc))), 160);
+    $prodImageUrl = $product->primaryImage?->url ?? asset('images/products/placeholder.svg');
+    $prodPrimaryAlt = $product->primaryImage?->effective_alt ?? ($product->display_name . ' - Golden Green Leaf');
     $isWishlisted = in_array($product->id, $wishlistProductIds ?? []);
 @endphp
 
+@extends('site.layouts.app', [
+    'title' => $prodSeoTitle,
+    'description' => $prodSeoDesc,
+    'keywords' => $product->meta_keywords ?? null,
+    'image' => $prodImageUrl,
+    'canonical' => route('site.product.show', $product->slug),
+    'ogType' => 'product',
+])
+
+@push('structured_data')
+@php
+    $productSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->display_name,
+        'description' => $prodSeoDesc,
+        'sku' => $product->sku,
+        'image' => $product->images->isNotEmpty() ? $product->images->map->url->values()->all() : [$prodImageUrl],
+        'brand' => [
+            '@type' => 'Brand',
+            'name' => config('brand.name', 'Golden Green Leaf'),
+        ],
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => route('site.product.show', $product->slug),
+            'priceCurrency' => 'INR',
+            'price' => number_format((float) $product->display_price, 2, '.', ''),
+            'availability' => $product->in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'itemCondition' => 'https://schema.org/NewCondition',
+            'seller' => [
+                '@type' => 'Organization',
+                'name' => config('brand.company', 'Sree Karkuvel Agencies'),
+            ],
+        ],
+    ];
+    if ($product->category) {
+        $productSchema['category'] = $product->category->display_name;
+    }
+
+    $prodBreadcrumbs = [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => __('Home'), 'item' => route('site.home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => __('Categories'), 'item' => route('site.categories.index')],
+    ];
+    $bPos = 3;
+    if ($product->category) {
+        if ($product->category->parent) {
+            $prodBreadcrumbs[] = ['@type' => 'ListItem', 'position' => $bPos++, 'name' => $product->category->parent->display_name, 'item' => route('site.category.show', $product->category->parent->slug)];
+        }
+        $prodBreadcrumbs[] = ['@type' => 'ListItem', 'position' => $bPos++, 'name' => $product->category->display_name, 'item' => route('site.category.show', $product->category->slug)];
+    }
+    $prodBreadcrumbs[] = ['@type' => 'ListItem', 'position' => $bPos, 'name' => $product->display_name, 'item' => route('site.product.show', $product->slug)];
+
+    $prodBreadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => $prodBreadcrumbs,
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($prodBreadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
+
 @section('content')
 <div x-data="{
-    activeImage: '{{ $product->primaryImage?->url ?? asset('images/products/placeholder.svg') }}',
+    activeImage: '{{ $prodImageUrl }}',
+    activeAlt: {{ Js::from($prodPrimaryAlt) }},
     zoom: false,
     lightboxOpen: false,
     lightboxZoom: 1,
-    images: {{ Js::from($product->images->map(fn($img) => ['url' => $img->url, 'alt' => $img->alt_text])) }},
+    images: {{ Js::from($product->images->map(fn($img) => ['url' => $img->url, 'alt' => $img->effective_alt])) }},
+    autoScrollTimer: null,
+    isHoveringGallery: false,
     variants: {{ Js::from($product->variants) }},
     selectedVariant: null,
     quantity: 1,
@@ -21,6 +89,22 @@
     init() {
         const def = this.variants.find(v => v.is_default) || this.variants[0];
         this.selectedVariant = def;
+        this.startAutoScroll();
+    },
+    startAutoScroll() {
+        this.stopAutoScroll();
+        if (!this.images || this.images.length <= 1) return;
+        this.autoScrollTimer = setInterval(() => {
+            if (!this.isHoveringGallery && !this.lightboxOpen) {
+                this.nextImage();
+            }
+        }, 2500);
+    },
+    stopAutoScroll() {
+        if (this.autoScrollTimer) {
+            clearInterval(this.autoScrollTimer);
+            this.autoScrollTimer = null;
+        }
     },
     selectVariant(v) {
         this.selectedVariant = v;
@@ -77,12 +161,14 @@
         const idx = this.images.findIndex(img => img.url === this.activeImage);
         const next = (idx + 1) % this.images.length;
         this.activeImage = this.images[next].url;
+        this.activeAlt = this.images[next].alt || this.activeAlt;
     },
     prevImage() {
         if (!this.images || !this.images.length) return;
         const idx = this.images.findIndex(img => img.url === this.activeImage);
         const prev = (idx - 1 + this.images.length) % this.images.length;
         this.activeImage = this.images[prev].url;
+        this.activeAlt = this.images[prev].alt || this.activeAlt;
     },
     async addToCart() {
         if (!this.selectedVariant || this.selectedVariant.stock <= 0 || this.adding) return;
@@ -97,7 +183,7 @@
         if (!this.selectedVariant || this.selectedVariant.stock <= 0 || this.buying) return;
         this.buying = true;
         try {
-            await window.buyNowAjax(this.selectedVariant.id, this.quantity);
+            await (window.gglBuyNow || window.buyNowAjax)(this.selectedVariant.id, this.quantity);
         } finally {
             this.buying = false;
         }
@@ -113,37 +199,71 @@
 }" 
 @keydown.escape.window="closeLightbox()"
 @wishlist-updated.window="if ($event.detail.productId === {{ $product->id }}) inWishlist = $event.detail.in_wishlist" 
-class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 sm:space-y-12">
+class="container mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pb-10 space-y-8 sm:space-y-10">
 
-    <!-- Breadcrumbs -->
-    <nav class="flex items-center gap-2 text-xs text-[#5C6658] font-medium flex-wrap">
-        <a href="{{ route('site.home') }}" class="hover:text-[#174D35]">{{ __('Home') }}</a>
-        <span>&rsaquo;</span>
-        <a href="{{ route('site.categories.index') }}" class="hover:text-[#174D35]">{{ __('Categories') }}</a>
-        @if($product->category)
-            <span>&rsaquo;</span>
-            <a href="{{ route('site.category.show', $product->category->slug) }}" class="hover:text-[#174D35]">{{ $product->category->display_name }}</a>
-        @endif
-        <span>&rsaquo;</span>
-        <span class="text-[#174D35] font-semibold truncate max-w-xs">{{ $product->display_name }}</span>
-    </nav>
+    <div>
+        @php
+            $breadcrumbItems = [
+                ['label' => __('Categories'), 'url' => route('site.categories.index')],
+            ];
+            if ($product->category) {
+                $breadcrumbItems[] = [
+                    'label' => $product->category->display_name,
+                    'url' => route('site.category.show', $product->category->slug),
+                ];
+            }
+            $breadcrumbItems[] = ['label' => $product->display_name];
+        @endphp
+
+        @include('site.components.breadcrumb', [
+            'items' => $breadcrumbItems,
+        ])
+
+        <!-- Compact Product Banner (Matching Shop Page) -->
+        @include('site.components.page-banner', [
+            'eyebrow' => $product->category?->display_name ?? __('Natural Product'),
+            'title' => $product->display_name,
+            'subtitle' => $product->display_short_description ?: __('All items are 100% natural, direct farm-harvested, and priced purely under transparent fair pricing.'),
+            'badge' => __('100% Natural'),
+            'badgeSub' => __('Direct Farm Harvest'),
+        ])
+    </div>
 
     <!-- Main Product Showcase Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
         
         <!-- Left: Image Gallery & Enlarged Viewer -->
-        <div class="space-y-4">
+        <div class="space-y-4" @mouseenter="isHoveringGallery = true" @mouseleave="isHoveringGallery = false">
             <!-- Main Featured Image Canvas -->
-            <div class="bg-white dark:bg-dark-surface/90 rounded-2xl border border-[#E5D5A5] shadow-sm overflow-hidden relative w-full h-[400px] sm:h-[480px] lg:h-[520px] flex items-center justify-center p-4 sm:p-6 group cursor-zoom-in"
+            <div class="bg-[#EAE0D0] dark:bg-dark-surface/90 rounded-2xl border border-[#E5D5A5] shadow-sm overflow-hidden relative w-full h-[400px] sm:h-[480px] lg:h-[520px] flex items-center justify-center group cursor-zoom-in transition-[background] duration-300"
                  @click="openLightbox()">
                 <img :src="activeImage" 
-                     alt="{{ $product->display_name }}" 
-                     class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 select-none">
+                     alt="{{ $prodPrimaryAlt }}"
+                     :alt="activeAlt"
+                     data-match-bg
+                     onload="window.gglMatchImgBg && window.gglMatchImgBg(this)"
+                     class="relative z-10 w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 select-none">
+
+                <!-- Prev / Next Arrows when multiple images exist -->
+                <button type="button"
+                        x-show="images.length > 1"
+                        @click.stop="prevImage(); startAutoScroll()"
+                        aria-label="{{ __('Previous Image') }}"
+                        class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-[#174D35] text-[#174D35] hover:text-white border border-[#E5D5A5] shadow-sm items-center justify-center transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button"
+                        x-show="images.length > 1"
+                        @click.stop="nextImage(); startAutoScroll()"
+                        aria-label="{{ __('Next Image') }}"
+                        class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-[#174D35] text-[#174D35] hover:text-white border border-[#E5D5A5] shadow-sm items-center justify-center transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
                 
                 <!-- Enlarge View Pill Button -->
                 <button type="button" 
                         @click.stop="openLightbox()" 
-                        class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#174D35] dark:text-gold-300 bg-white/95 dark:bg-black/70 px-3 py-1.5 rounded-lg border border-[#E5D5A5] dark:border-white/15 shadow-sm hover:bg-[#EEF3ED] transition cursor-pointer">
+                        class="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 text-xs font-semibold text-[#174D35] dark:text-gold-300 bg-white/95 dark:bg-black/70 px-3 py-1.5 rounded-lg border border-[#E5D5A5] dark:border-white/15 shadow-sm hover:bg-[#EEF3ED] transition cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"></path>
                     </svg>
@@ -156,10 +276,10 @@ class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 sm:space-
                 <div class="flex items-center gap-3 overflow-x-auto pb-2">
                     @foreach($product->images as $img)
                         <button type="button" 
-                                @click="activeImage = '{{ $img->url }}'"
+                                @click="activeImage = '{{ $img->url }}'; activeAlt = {{ Js::from($img->effective_alt) }}; startAutoScroll()"
                                 class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white p-1 border transition-all shrink-0 cursor-pointer"
                                 :class="activeImage === '{{ $img->url }}' ? 'border-[#174D35] ring-2 ring-[#174D35]/30 shadow-md' : 'border-[#E5D5A5] opacity-75 hover:opacity-100 hover:border-[#174D35]'">
-                            <img src="{{ $img->url }}" alt="{{ $img->alt_text }}" class="w-full h-full object-cover rounded-lg">
+                            <img src="{{ $img->url }}" alt="{{ $img->effective_alt }}" class="w-full h-full object-contain rounded-lg">
                         </button>
                     @endforeach
                 </div>
@@ -400,13 +520,20 @@ class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 sm:space-
 
     <!-- Related Products -->
     @if($relatedProducts->isNotEmpty())
-        <div class="pt-12 border-t border-[#E5D5A5] dark:border-gold-500/20 space-y-6">
-            <div>
-                <span class="text-xs font-heading tracking-widest uppercase text-[#B28A36] dark:text-leaf-400 font-bold block">{{ __('More From This Range') }}</span>
-                <h2 class="font-heading text-2xl font-bold text-[#174D35] dark:text-white mt-1">{{ __('Related Authentic Products') }}</h2>
+        <div class="pt-10 border-t border-[#E5D5A5] dark:border-gold-500/20 space-y-6">
+            <div class="glass-panel p-4 sm:p-5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-heading tracking-widest uppercase text-[#B28A36] dark:text-leaf-400 font-bold block">{{ __('More From This Range') }}</span>
+                    <h2 class="font-heading text-xl sm:text-2xl font-bold text-[#174D35] dark:text-white mt-0.5">{{ __('Related Authentic Products') }}</h2>
+                </div>
+                <a href="{{ $product->category ? route('site.category.show', $product->category->slug) : route('site.products.index') }}"
+                   class="inline-flex items-center gap-1.5 text-xs font-bold text-[#174D35] hover:text-[#103B29] transition shrink-0">
+                    <span>{{ __('View All') }}</span>
+                    <span>&rarr;</span>
+                </a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+            <div class="max-w-5xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 @foreach($relatedProducts as $rel)
                     @include('site.products.card', ['product' => $rel])
                 @endforeach
@@ -494,7 +621,8 @@ class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 sm:space-
                  :style="'transform: scale(' + lightboxZoom + '); transform-origin: center center;'"
                  @click="toggleZoom()">
                 <img :src="activeImage" 
-                     alt="{{ $product->display_name }}" 
+                     alt="{{ $prodPrimaryAlt }}"
+                     :alt="activeAlt" 
                      class="max-h-[75vh] sm:max-h-[82vh] max-w-[88vw] object-contain rounded-lg shadow-2xl">
             </div>
 
@@ -511,7 +639,7 @@ class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 sm:space-
             <div class="p-3 bg-black/70 border-t border-white/10 flex items-center justify-center gap-2 overflow-x-auto shrink-0">
                 <template x-for="(img, idx) in images" :key="idx">
                     <button type="button" 
-                            @click="activeImage = img.url"
+                            @click="activeImage = img.url; activeAlt = img.alt || activeAlt"
                             class="w-12 h-12 rounded-lg overflow-hidden border-2 transition cursor-pointer shrink-0"
                             :class="activeImage === img.url ? 'border-gold-400 ring-2 ring-gold-400/50 scale-105' : 'border-white/20 opacity-60 hover:opacity-100'">
                         <img :src="img.url" :alt="img.alt" class="w-full h-full object-cover">

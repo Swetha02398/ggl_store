@@ -6,6 +6,7 @@
     $inStock = $product->in_stock && ($defaultVariant ? $defaultVariant->stock > 0 : true);
     $productUrl = route('site.product.show', $product->slug);
     $imageUrl = $product->primaryImage?->url ?? asset('images/products/placeholder.svg');
+    $imageAlt = $product->primaryImage?->effective_alt ?? ($product->display_name . ' - Golden Green Leaf');
     $weightLabel = $defaultVariant ? ($defaultVariant->display_label ?? $defaultVariant->label) : null;
     $price = $defaultVariant ? (float)$defaultVariant->price : (float)$product->display_price;
     $mrp = $defaultVariant ? (float)($defaultVariant->compare_price ?? $product->mrp) : (float)$product->mrp;
@@ -37,7 +38,7 @@
          }">
 
     <!-- Top: Image & Badges -->
-    <div class="relative w-full overflow-hidden rounded-xl bg-[#EEF3ED] border border-[#E5D5A5]/60 aspect-[4/5] mb-2.5 sm:mb-3">
+    <div class="relative w-full overflow-hidden rounded-xl bg-white border border-[#E5D5A5]/60 aspect-[4/5] mb-2.5 sm:mb-3">
         <!-- Single Badge Top-Left -->
         <div class="absolute top-2 left-2 z-10 pointer-events-none">
             @if($badgeType === 'best_sellers')
@@ -65,13 +66,15 @@
         @endif
 
         <!-- Card Image Link -->
-        <a href="{{ $productUrl }}" class="block w-full h-full overflow-hidden" title="{{ $product->display_name }}">
+        <a href="{{ $productUrl }}" class="relative z-0 block w-full h-full overflow-hidden bg-[#EAE0D0]" title="{{ $product->display_name }}">
             <img src="{{ $imageUrl }}"
-                 alt="{{ $product->display_name }}"
+                 alt="{{ $imageAlt }}"
                  width="400"
                  height="500"
                  loading="lazy"
-                 class="card-compact-img w-full h-full object-cover transition-transform duration-300 ease-out will-change-transform {{ !$inStock ? 'grayscale contrast-75 opacity-70' : '' }}">
+                 data-match-bg
+                 onload="window.gglMatchImgBg && window.gglMatchImgBg(this)"
+                 class="card-compact-img relative z-10 w-full h-full object-contain transition-transform duration-300 ease-out will-change-transform {{ !$inStock ? 'grayscale contrast-75 opacity-70' : '' }}">
         </a>
     </div>
 

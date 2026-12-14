@@ -34,15 +34,22 @@ class CheckoutController extends Controller
     /**
      * Display Checkout Page.
      */
-    public function index(): View|RedirectResponse
+    public function index(Request $request): View|RedirectResponse
     {
-        $cart = $this->cartService->getCart();
+        $isBuyNow = $request->boolean('buy_now');
+        $cart = $isBuyNow
+            ? $this->cartService->getBuyNowCart()
+            : $this->cartService->getCart();
 
-        if ($cart->items->isEmpty()) {
-            return redirect()->route('site.cart.index')->with('info', 'Your cart is empty. Please add items before checking out.');
+        if (!$cart || $cart->items->isEmpty()) {
+            return redirect()->route($isBuyNow ? 'site.products.index' : 'site.cart.index')
+                ->with('info', $isBuyNow ? 'Your Buy Now session expired. Please select a product.' : 'Your cart is empty. Please add items before checking out.');
         }
 
         $user = Auth::guard('web')->user();
+        $lastOrder = $user
+            ? Order::where('user_id', $user->id)->latest()->first()
+            : null;
 
         // Check if guest checkout is allowed
         if (!$user) {
@@ -55,19 +62,11 @@ class CheckoutController extends Controller
         $isRazorpayEnabled = \App\Services\Site\PaymentService::isRazorpayEnabled();
         $isCodEnabled = \App\Services\Site\PaymentService::isCodEnabled();
 
-        $availableCoupons = \App\Models\Shared\Coupon::where('is_active', true)
-            ->where(function ($q) {
-                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
-            })
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
-            })
-            ->where(function ($q) {
-                $q->whereNull('usage_limit')->orWhereRaw('used_count < usage_limit');
-            })
+        $availableCoupons = \App\Models\Shared\Coupon::available()
+            ->orderBy('min_order_value', 'asc')
             ->get();
 
-        return view('site.checkout.index', compact('cart', 'user', 'isRazorpayEnabled', 'isCodEnabled', 'availableCoupons'));
+        return view('site.checkout.index', compact('cart', 'user', 'lastOrder', 'isRazorpayEnabled', 'isCodEnabled', 'availableCoupons', 'isBuyNow'));
     }
 
     /**
@@ -147,10 +146,20 @@ class CheckoutController extends Controller
 
         try {
             $user = Auth::guard('web')->user();
-            $cart = $this->cartService->getCart();
+        $lastOrder = $user
+            ? Order::where('user_id', $user->id)->latest()->first()
+            : null;
+            $isBuyNow = $request->boolean('buy_now');
+            $cart = $isBuyNow
+                ? $this->cartService->getBuyNowCart()
+                : $this->cartService->getCart();
+
+            if (!$cart || $cart->items->isEmpty()) {
+                throw new Exception($isBuyNow ? 'Your Buy Now session expired. Please try again.' : 'Your cart is empty.');
+            }
 
             // Atomic checkout & inventory deduction
-            $order = $this->checkoutService->processCheckout($checkoutData, $user, $cart);
+            $order = $this->checkoutService->processCheckout($checkoutData, $user, $cart, $isBuyNow);
 
             // Handle Cash on Delivery (Cash)
             if ($paymentMethod === 'cash') {

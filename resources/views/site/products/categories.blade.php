@@ -1,31 +1,45 @@
-@extends('site.layouts.app', ['title' => __('Categories') . ' - Golden Green Leaf'])
+@extends('site.layouts.app', [
+    'title' => __('Categories') . ' | Golden Green Leaf',
+    'description' => __('Browse all Golden Green Leaf product categories: Teas, Flower Infusions, Filter Coffee, Wood-Pressed Oils, Chocolates, Traditional Aval, Edible Seeds, Dry Fruits, Honey, Ghee, and Herbal Products.'),
+    'canonical' => route('site.categories.index'),
+])
 
 @section('content')
-<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 space-y-6">
 
-    <!-- Hero Header -->
-    <div class="text-center max-w-2xl mx-auto space-y-2">
-        <span class="text-xs font-heading tracking-widest uppercase text-[#174D35] font-semibold block">{{ __('Artisanal Purity') }}</span>
-        <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-[#174D35]">{{ __('Our Product Ranges') }}</h1>
-        <p class="text-xs sm:text-sm text-[#5C6658] leading-relaxed">
-            {{ __('From cold-pressed Vaagai oils to estate-grown hill teas, discover the authentic harvest of South India.') }}
-        </p>
+    <div>
+        @include('site.components.breadcrumb', [
+            'items' => [
+                ['label' => __('Categories')],
+            ],
+        ])
 
-        <!-- Category Filter Tabs -->
-        <div class="flex items-center justify-center flex-wrap gap-2 pt-3">
-            <a href="{{ route('site.categories.index', ['type' => 'all']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs transition duration-200 {{ $type === 'all' ? 'bg-[#174D35] text-white font-bold border border-[#174D35] shadow-sm' : 'bg-white text-[#292D27] hover:bg-[#EEF3ED] hover:text-[#174D35] border border-[#E5D5A5]' }}">
-                {{ __('All Categories') }} ({{ $totalCount }})
-            </a>
-            <a href="{{ route('site.categories.index', ['type' => 'main']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs transition duration-200 {{ $type === 'main' ? 'bg-[#174D35] text-white font-bold border border-[#174D35] shadow-sm' : 'bg-white text-[#292D27] hover:bg-[#EEF3ED] hover:text-[#174D35] border border-[#E5D5A5]' }}">
-                {{ __('Main Ranges') }} ({{ $mainCount }})
-            </a>
-            <a href="{{ route('site.categories.index', ['type' => 'sub']) }}" 
-               class="px-3.5 py-1.5 rounded-full text-xs transition duration-200 {{ $type === 'sub' ? 'bg-[#174D35] text-white font-bold border border-[#174D35] shadow-sm' : 'bg-white text-[#292D27] hover:bg-[#EEF3ED] hover:text-[#174D35] border border-[#E5D5A5]' }}">
-                {{ __('Subcategories') }} ({{ $subCount }})
-            </a>
-        </div>
+        <!-- Compact Categories Banner -->
+    @component('site.components.page-banner', [
+        'eyebrow' => __('Artisanal Purity'),
+        'title' => __('Our Product Ranges'),
+        'subtitle' => __('From cold-pressed Vaagai oils to estate-grown hill teas, discover the authentic harvest of South India.'),
+        'badge' => $totalCount . ' ' . __('Ranges'),
+        'badgeSub' => __('Pure Harvest'),
+    ])
+        @slot('extra')
+            <!-- Category Filter Tabs -->
+            <div class="flex items-center flex-wrap gap-2 pt-1">
+                <a href="{{ route('site.categories.index', ['type' => 'all']) }}" 
+                   class="px-3.5 py-1.5 rounded-full text-xs transition duration-200 {{ $type === 'all' ? 'bg-[#F8E7B9] text-[#123D2A] font-bold shadow-sm' : 'bg-white/12 text-white hover:bg-white/20 border border-white/25' }}">
+                    {{ __('All Categories') }} ({{ $totalCount }})
+                </a>
+                <a href="{{ route('site.categories.index', ['type' => 'main']) }}" 
+                   class="px-3.5 py-1.5 rounded-full text-xs transition duration-200 {{ $type === 'main' ? 'bg-[#F8E7B9] text-[#123D2A] font-bold shadow-sm' : 'bg-white/12 text-white hover:bg-white/20 border border-white/25' }}">
+                    {{ __('Main Ranges') }} ({{ $mainCount }})
+                </a>
+                <a href="{{ route('site.categories.index', ['type' => 'sub']) }}" 
+                   class="px-3.5 py-1.5 rounded-full text-xs transition duration-200 {{ $type === 'sub' ? 'bg-[#F8E7B9] text-[#123D2A] font-bold shadow-sm' : 'bg-white/12 text-white hover:bg-white/20 border border-white/25' }}">
+                    {{ __('Subcategories') }} ({{ $subCount }})
+                </a>
+            </div>
+        @endslot
+    @endcomponent
     </div>
 
     <!-- Category Grid (8 items per page: 4 cols x 2 rows) -->
@@ -36,12 +50,14 @@
                 
                 <div class="space-y-2 flex flex-col flex-1">
                     <!-- Uniform Category Image Box (Aspect ratio preserved, crisp & sharp) -->
-                    <div class="w-full h-44 sm:h-48 rounded-lg border border-[#E5D5A5] group-hover:border-[#C5A04A] overflow-hidden relative shrink-0 bg-[#F8F7F1] transition-colors">
+                    <div class="w-full h-44 sm:h-48 rounded-lg border border-[#E5D5A5] group-hover:border-[#C5A04A] overflow-hidden relative shrink-0 bg-[#EAE0D0] transition-colors">
                         @if($cat->image)
+                            @php $isSvgCat = str_ends_with(strtolower($cat->image), '.svg'); @endphp
                             <img src="{{ asset($cat->image) }}" 
-                                 alt="{{ $cat->display_name }}" 
+                                 alt="{{ $cat->display_name }} - Golden Green Leaf" 
                                  loading="lazy"
-                                 class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                                 @if(!$isSvgCat) data-match-bg onload="window.gglMatchImgBg && window.gglMatchImgBg(this)" @endif
+                                 class="w-full h-full {{ $isSvgCat ? 'object-contain p-3' : 'object-contain' }} transition-transform duration-500 group-hover:scale-105">
                         @else
                             <div class="w-full h-full flex items-center justify-center bg-[#EEF3ED]">
                                 <span class="font-heading text-2xl text-[#9A6B15] font-bold">{{ mb_substr($cat->display_name, 0, 1) }}</span>
@@ -67,22 +83,19 @@
                                 </span>
                             @endif
 
-                            <p class="text-[11px] text-[#5C6658] mt-1 line-clamp-2 leading-relaxed" style="min-height: 2rem; max-height: 2rem; overflow: hidden;">
+                            <p class="text-[11px] text-[#5C6658] mt-1 line-clamp-2 leading-relaxed">
                                 {{ $cat->display_description ?: ($cat->parent ? __('Authentic harvest from our range.') : __('Pure natural harvest directly sourced.')) }}
                             </p>
                         </div>
 
                         <!-- Subcategories pills -->
                         @if($cat->children->isNotEmpty())
-                            <div class="flex flex-wrap gap-1 pt-1.5 max-h-6 overflow-hidden">
-                                @foreach($cat->children->take(2) as $child)
-                                    <a href="{{ route('site.category.show', $child->slug) }}" class="text-[9px] px-1.5 py-0.5 rounded bg-[#EEF3ED] border border-[#E5D5A5] text-[#174D35] hover:bg-[#174D35] hover:text-white transition truncate max-w-[90px]">
+                            <div class="flex flex-wrap gap-1 pt-1.5">
+                                @foreach($cat->children as $child)
+                                    <a href="{{ route('site.category.show', $child->slug) }}" class="text-[9px] px-2 py-0.5 rounded bg-[#EEF3ED] border border-[#E5D5A5] text-[#174D35] hover:bg-[#174D35] hover:text-white transition whitespace-nowrap">
                                         {{ $child->display_name }}
                                     </a>
                                 @endforeach
-                                @if($cat->children->count() > 2)
-                                    <span class="text-[9px] px-1 py-0.5 text-[#5C6658] font-mono">+{{ $cat->children->count() - 2 }}</span>
-                                @endif
                             </div>
                         @endif
                     </div>

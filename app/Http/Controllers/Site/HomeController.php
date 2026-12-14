@@ -29,15 +29,14 @@ class HomeController extends Controller
         // 1. Hero Banners
         $banners = Banner::active()->get();
 
-        // 2. Categories with caching
+        // 2. Categories with caching (include both main categories and active subcategories so newly added categories appear in autoscroll)
         $categories = Cache::remember('storefront_categories_showcase', 3600, function () {
             return Category::where('is_active', true)
-                ->whereNull('parent_id')
-                ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order', 'asc')->orderBy('name', 'asc')])
+                ->with(['parent', 'children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order', 'asc')->orderBy('name', 'asc')])
                 ->withCount('products')
+                ->orderByRaw('parent_id IS NOT NULL ASC')
                 ->orderBy('sort_order', 'asc')
                 ->orderBy('name', 'asc')
-                ->take(10)
                 ->get();
         });
 
@@ -67,10 +66,7 @@ class HomeController extends Controller
         // 5. Promo sections, Coupons & Video Banner
         $promoSections = PromoSection::active()->get();
 
-        $coupons = Coupon::where('is_active', true)
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
-            })
+        $coupons = Coupon::available()
             ->orderBy('min_order_value', 'asc')
             ->get();
 

@@ -70,7 +70,7 @@
         if (!this.selectedVariant || this.selectedVariant.stock <= 0 || this.buying) return;
         this.buying = true;
         try {
-            await window.buyNowAjax(this.selectedVariant.id, this.quantity);
+            await (window.gglBuyNow || window.buyNowAjax)(this.selectedVariant.id, this.quantity);
         } finally {
             this.buying = false;
         }
@@ -87,22 +87,23 @@
 @wishlist-updated.window="if ($event.detail.productId === {{ $product->id }}) inWishlist = $event.detail.in_wishlist"
 class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg-white overflow-hidden flex flex-col justify-between group relative transition-all duration-300 hover:border-[#C5A04A] hover:shadow-md">
     
-    <!-- Out of Stock Ribbon / Badges -->
-    @if(!$product->in_stock)
-        <div class="out-of-stock-ribbon">{{ __('Out of Stock') }}</div>
-    @elseif($product->is_offer)
-        <div class="absolute top-2 left-2 z-10 flex flex-col gap-1">
-            <span class="px-2 py-0.5 rounded-full bg-[#D5A52B] text-white text-[9px] font-bold uppercase tracking-wider shadow">
+    <!-- Out of Stock Ribbon / Badges (Dynamic per selected variant) -->
+    <div x-show="!isAvailable" @if($product->in_stock) x-cloak @endif class="absolute top-2.5 left-2.5 z-20 pointer-events-none" style="transform: translateZ(2px);">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-red-600 text-white text-[9px] font-bold uppercase tracking-wider leading-none shadow whitespace-nowrap">{{ __('Out of Stock') }}</span>
+    </div>
+    @if($product->is_offer)
+        <div x-show="isAvailable" @if(!$product->in_stock) x-cloak @endif class="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1 pointer-events-none" style="transform: translateZ(2px);">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D5A52B] text-white text-[9px] font-bold uppercase tracking-wider leading-none shadow whitespace-nowrap">
                 {{ $product->activeOffer?->badge_text ?? __('Special Offer') }}
             </span>
         </div>
     @elseif($product->is_best_seller)
-        <div class="absolute top-2 left-2 z-10">
-            <span class="discount-badge text-[9px] uppercase font-bold tracking-wider">{{ __('Best Seller') }}</span>
+        <div x-show="isAvailable" @if(!$product->in_stock) x-cloak @endif class="absolute top-2.5 left-2.5 z-20 pointer-events-none" style="transform: translateZ(2px);">
+            <span class="discount-badge inline-flex items-center text-[9px] uppercase font-bold tracking-wider leading-none whitespace-nowrap">{{ __('Best Seller') }}</span>
         </div>
     @elseif($product->is_new)
-        <div class="absolute top-2 left-2 z-10">
-            <span class="px-2 py-0.5 rounded-full bg-[#174D35] text-white text-[9px] font-bold uppercase tracking-wider shadow">{{ __('New') }}</span>
+        <div x-show="isAvailable" @if(!$product->in_stock) x-cloak @endif class="absolute top-2.5 left-2.5 z-20 pointer-events-none" style="transform: translateZ(2px);">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#174D35] text-white text-[9px] font-bold uppercase tracking-wider leading-none shadow whitespace-nowrap">{{ __('New') }}</span>
         </div>
     @endif
 
@@ -121,19 +122,21 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
     </div>
 
     <!-- Image Container with Hover Zoom -->
-    <a href="{{ route('site.product.show', $product->slug) }}" class="product-card-image-wrap block relative w-full h-36 sm:h-40 bg-[#EEF3ED] border-b border-[#E5D5A5]/60 overflow-hidden">
+    <a href="{{ route('site.product.show', $product->slug) }}" class="product-card-image-wrap block relative z-0 w-full h-44 sm:h-48 bg-[#EAE0D0] border-b border-[#E5D5A5]/60 overflow-hidden">
         @php
             $imgUrl = $product->primaryImage?->url ?? asset('images/products/placeholder.svg');
+            $imgAlt = $product->primaryImage?->effective_alt ?? ($product->display_name . ' - Golden Green Leaf');
             $isPlaceholder = str_contains($imgUrl, 'placeholder');
         @endphp
         <img src="{{ $imgUrl }}" 
-             alt="{{ $product->display_name }}" 
+             alt="{{ $imgAlt }}" 
              loading="lazy"
-             class="w-full h-full {{ $isPlaceholder ? 'object-contain p-3' : 'object-cover object-center' }} transition-transform duration-500 group-hover:scale-105">
+             @if(!$isPlaceholder) data-match-bg onload="window.gglMatchImgBg && window.gglMatchImgBg(this)" @endif
+             class="relative z-10 w-full h-full {{ $isPlaceholder ? 'object-contain p-4' : 'object-contain' }} transition-transform duration-500 group-hover:scale-105">
     </a>
 
     <!-- Product Details -->
-    <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2 bg-white">
+    <div class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between space-y-1.5 bg-white">
         <div>
             <!-- Category Tag -->
             <span class="product-cat-tag text-[9px] font-heading uppercase tracking-widest text-[#174D35] font-semibold block">
@@ -148,7 +151,7 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
             </h3>
 
             <!-- Weight / Size Variant Chips -->
-            <div class="flex flex-wrap gap-1 mt-1.5">
+            <div class="flex flex-wrap items-center gap-1 mt-1">
                 @forelse($product->variants as $variant)
                     <button type="button" 
                             @click.stop.prevent="setVariant({{ Js::from($variant) }})"
@@ -161,130 +164,112 @@ class="product-card card-3d-tilt scroll-3d rounded-xl border border-[#E5D5A5] bg
                 @empty
                     <span class="product-variant-empty text-[9px] px-2 py-0.5 rounded bg-[#EEF3ED] border border-[#E5D5A5] text-[#5C6658] font-medium">{{ __('Standard') }}</span>
                 @endforelse
+
+                <template x-if="selectedVariant && selectedVariant.stock > 0 && selectedVariant.stock <= 5">
+                    <span class="text-[9px] font-semibold text-[#D5A52B] px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200"
+                          x-text="'{{ __('Only') }} ' + selectedVariant.stock + ' {{ __('left') }}'">
+                    </span>
+                </template>
             </div>
         </div>
 
-        <!-- Price, Quantity Box & Add to Cart Action -->
-        <div class="product-card-footer pt-2 border-t border-[#E5D5A5]/60 space-y-2">
+        <!-- Price, Quantity Box & Action Buttons -->
+        <div class="product-card-footer pt-1.5 border-t border-[#E5D5A5]/60 space-y-1.5">
             
-            <!-- Price and Details Link Row -->
+            <!-- Price and Quantity Box Row -->
             <div class="flex items-center justify-between gap-1.5">
                 <div class="min-w-0">
                     <template x-if="currentComparePrice">
-                        <div>
-                            <div class="flex items-center gap-1.5 leading-tight flex-wrap">
-                                <span class="product-card-price font-bold text-sm sm:text-base text-[#174D35] font-mono">
-                                    ₹<span x-text="currentPrice"></span>
-                                </span>
-                                <span class="text-[10px] sm:text-[11px] text-[#8F998A] line-through font-mono">
-                                    ₹<span x-text="currentComparePrice"></span>
-                                </span>
-                                <span class="text-[8px] font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 px-1 py-0.2 rounded">
-                                    <span x-text="discountPercent"></span>% {{ __('OFF') }}
-                                </span>
-                            </div>
+                        <div class="flex items-baseline gap-1 leading-tight flex-wrap">
+                            <span class="product-card-price font-bold text-sm sm:text-[15px] text-[#174D35] font-mono">
+                                ₹<span x-text="currentPrice"></span>
+                            </span>
+                            <span class="text-[10px] text-[#8F998A] line-through font-mono">
+                                ₹<span x-text="currentComparePrice"></span>
+                            </span>
+                            <span class="text-[8px] font-bold font-mono text-emerald-800 bg-emerald-50 border border-emerald-300 px-1 rounded">
+                                <span x-text="discountPercent"></span>% {{ __('OFF') }}
+                            </span>
                         </div>
                     </template>
                     <template x-if="!currentComparePrice">
                         <div>
-                            <span class="product-card-price font-bold text-sm sm:text-base text-[#174D35] font-mono">
+                            <span class="product-card-price font-bold text-sm sm:text-[15px] text-[#174D35] font-mono">
                                 ₹<span x-text="currentPrice"></span>
                             </span>
                         </div>
                     </template>
                 </div>
 
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <template x-if="selectedVariant && selectedVariant.stock <= 0">
-                        <span class="text-[9px] font-semibold text-red-500 px-1.5 py-0.5 rounded bg-red-50 border border-red-200">
-                            {{ __('Out of Stock') }}
-                        </span>
-                    </template>
-                    <template x-if="selectedVariant && selectedVariant.stock > 0 && selectedVariant.stock <= 5">
-                        <span class="text-[9px] font-semibold text-[#D5A52B] px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200"
-                              x-text="'{{ __('Only') }} ' + selectedVariant.stock + ' {{ __('left') }}'">
-                        </span>
-                    </template>
-
-                    <a href="{{ route('site.product.show', $product->slug) }}" 
-                       class="product-details-link text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#174D35] hover:text-[#376B48] transition inline-flex items-center gap-0.5 group/details py-0.5"
-                       title="{{ __('Details') }}">
-                        <span>{{ __('Details') }}</span>
-                        <svg class="w-3 h-3 transition-transform group-hover/details:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                    </a>
+                <!-- Quantity Box (Stepper) -->
+                <div class="product-qty-stepper flex items-center border border-[#E5D5A5] rounded-lg bg-[#EEF3ED] overflow-hidden shrink-0 h-7">
+                    <button type="button" 
+                            @click.stop.prevent="decrement()" 
+                            :disabled="!isAvailable || quantity <= 1"
+                            class="product-qty-btn w-6 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
+                            title="{{ __('Decrease Quantity') }}">
+                        &minus;
+                    </button>
+                    <input type="number" 
+                           x-model.number="quantity"
+                           @change="validateQty()"
+                           @blur="validateQty()"
+                           @click.stop
+                           min="1" 
+                           :max="maxStock"
+                           :disabled="!isAvailable"
+                           class="w-6 h-full text-center text-[11px] font-mono font-bold text-[#292D27] bg-transparent border-0 focus:ring-0 focus:outline-none p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none select-none">
+                    <button type="button" 
+                            @click.stop.prevent="increment()" 
+                            :disabled="!isAvailable || quantity >= maxStock"
+                            class="product-qty-btn w-6 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
+                            title="{{ __('Increase Quantity') }}">
+                        &#43;
+                    </button>
                 </div>
             </div>
 
-            <!-- Quantity Controls and Action Buttons -->
-            <div class="space-y-1.5">
-                <div class="flex items-center gap-1.5">
-                    <!-- Quantity Box (Stepper) -->
-                    <div class="product-qty-stepper flex items-center border border-[#E5D5A5] rounded-lg bg-[#EEF3ED] overflow-hidden shrink-0 h-8">
-                        <button type="button" 
-                                @click.stop.prevent="decrement()" 
-                                :disabled="!isAvailable || quantity <= 1"
-                                class="product-qty-btn w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
-                                title="{{ __('Decrease Quantity') }}">
-                            &minus;
-                        </button>
-                        <input type="number" 
-                               x-model.number="quantity"
-                               @change="validateQty()"
-                               @blur="validateQty()"
-                               @click.stop
-                               min="1" 
-                               :max="maxStock"
-                               :disabled="!isAvailable"
-                               class="w-7 h-full text-center text-xs font-mono font-bold text-[#292D27] bg-transparent border-0 focus:ring-0 focus:outline-none p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none select-none">
-                        <button type="button" 
-                                @click.stop.prevent="increment()" 
-                                :disabled="!isAvailable || quantity >= maxStock"
-                                class="product-qty-btn w-6.5 h-full flex items-center justify-center text-[#174D35] hover:bg-[#E2ECE1] disabled:opacity-25 disabled:cursor-not-allowed transition font-bold text-xs cursor-pointer"
-                                title="{{ __('Increase Quantity') }}">
-                            &#43;
-                        </button>
-                    </div>
+            <!-- Add to Cart & Buy Now Buttons in One Row -->
+            <div class="flex items-center gap-1.5">
+                <!-- Add to Cart Button -->
+                <button type="button"
+                        @click.stop.prevent="addToCart()"
+                        :disabled="!isAvailable || adding"
+                        class="product-btn-cart flex-1 min-w-0 h-8 px-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wide flex items-center justify-center gap-1 transition shadow-xs"
+                        :class="isAvailable 
+                            ? 'border border-[#174D35] bg-white text-[#174D35] hover:bg-[#EEF3ED] cursor-pointer active:scale-98' 
+                            : 'bg-red-50 border border-red-300 text-red-700 font-bold cursor-not-allowed'">
+                    
+                    <!-- Spinner while adding -->
+                    <svg x-show="adding" class="animate-spin h-3 w-3 text-[#174D35] shrink-0" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
 
-                    <!-- Add to Cart Button -->
-                    <button type="button"
-                            @click.stop.prevent="addToCart()"
-                            :disabled="!isAvailable || adding"
-                            class="product-btn-cart flex-1 min-w-0 h-8 px-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow-xs"
-                            :class="isAvailable 
-                                ? 'border border-[#174D35] bg-white text-[#174D35] hover:bg-[#EEF3ED] cursor-pointer active:scale-98' 
-                                : 'bg-neutral-100 border border-neutral-300 text-neutral-400 cursor-not-allowed opacity-60'">
-                        
-                        <!-- Spinner while adding -->
-                        <svg x-show="adding" class="animate-spin h-3.5 w-3.5 text-[#174D35] shrink-0" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                        </svg>
+                    <!-- Cart icon -->
+                    <svg x-show="!adding" class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
 
-                        <!-- Cart icon -->
-                        <svg x-show="!adding" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                        </svg>
-
-                        <span class="truncate" x-text="adding ? '{{ __('Adding...') }}' : (isAvailable ? '{{ __('Add Cart') }}' : '{{ __('Out of Stock') }}')"></span>
-                    </button>
-                </div>
+                    <span class="truncate" x-text="adding ? '{{ __('Adding...') }}' : (isAvailable ? '{{ __('Add Cart') }}' : '{{ __('Out of Stock') }}')"></span>
+                </button>
 
                 <!-- Buy Now Button -->
                 <button type="button"
                         x-show="isAvailable"
                         @click.stop.prevent="buyNow()"
                         :disabled="!isAvailable || buying"
-                        class="product-btn-buy w-full h-8 px-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow-xs btn-gold cursor-pointer text-white active:scale-98"
+                        class="product-btn-buy flex-1 min-w-0 h-8 px-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition shadow-xs btn-gold cursor-pointer text-white active:scale-98"
                         title="{{ __('Buy Now') }}">
                     
                     <!-- Spinner while buying -->
-                    <svg x-show="buying" class="animate-spin h-3.5 w-3.5 text-white shrink-0" fill="none" viewBox="0 0 24 24">
+                    <svg x-show="buying" class="animate-spin h-3 w-3 text-white shrink-0" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                     </svg>
 
                     <!-- Buy icon -->
-                    <svg x-show="!buying" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg x-show="!buying" class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                     </svg>
 

@@ -5,6 +5,7 @@
     $inStock = (bool) ($product->in_stock && ($defaultVariant ? $defaultVariant->stock > 0 : true));
     $productUrl = route('site.product.show', $product->slug);
     $imageUrl = $product->primaryImage?->url ?? asset('images/products/placeholder.svg');
+    $imageAlt = $product->primaryImage?->effective_alt ?? ($product->display_name . ' - Golden Green Leaf');
     $price = $defaultVariant ? (float)$defaultVariant->price : (float)$product->display_price;
     $mrp = $defaultVariant ? (float)($defaultVariant->compare_price ?? $product->mrp) : (float)$product->mrp;
     $hasDiscount = $mrp > $price;
@@ -42,17 +43,19 @@
 
     <!-- Top: Square Product Image -->
     <a href="{{ $productUrl }}"
-       class="relative w-full aspect-square rounded-lg overflow-hidden bg-[#EEF3ED] border border-[#E5D5A5]/60 block mb-2"
+       class="relative z-0 w-full aspect-square rounded-lg overflow-hidden bg-[#EAE0D0] border border-[#E5D5A5]/60 block mb-2"
        title="{{ $product->display_name }}">
         <img src="{{ $imageUrl }}"
-             alt="{{ $product->display_name }}"
+             alt="{{ $imageAlt }}"
              width="150"
              height="150"
              loading="lazy"
-             class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 {{ !$inStock ? 'grayscale contrast-75 opacity-60' : '' }}">
+             data-match-bg
+             onload="window.gglMatchImgBg && window.gglMatchImgBg(this)"
+             class="relative z-10 w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 {{ !$inStock ? 'grayscale contrast-75 opacity-60' : '' }}">
         
         @if(!$inStock)
-            <span class="absolute top-1 right-1 bg-black/80 text-neutral-300 text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded font-mono font-bold uppercase tracking-wider border border-neutral-700">
+            <span class="absolute top-1 right-1 z-10 bg-black/80 text-neutral-300 text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded font-mono font-bold uppercase tracking-wider border border-neutral-700">
                 {{ __('Sold Out') }}
             </span>
         @endif

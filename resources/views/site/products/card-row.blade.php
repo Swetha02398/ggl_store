@@ -1,10 +1,12 @@
 @props(['product'])
 
 @php
+    $isWishlisted = in_array($product->id, $wishlistProductIds ?? []);
     $defaultVariant = $product->defaultVariant ?? $product->variants->firstWhere('is_default', true) ?? $product->variants->first();
     $inStock = (bool) ($product->in_stock && ($defaultVariant ? $defaultVariant->stock > 0 : true));
     $productUrl = route('site.product.show', $product->slug);
     $imageUrl = $product->primaryImage?->url ?? asset('images/products/placeholder.svg');
+    $imageAlt = $product->primaryImage?->effective_alt ?? ($product->display_name . ' - Golden Green Leaf');
     $price = $defaultVariant ? (float)$defaultVariant->price : (float)$product->display_price;
     $mrp = $defaultVariant ? (float)($defaultVariant->compare_price ?? $product->mrp) : (float)$product->mrp;
     $hasDiscount = $mrp > $price;
@@ -18,6 +20,16 @@
              buying: false,
              quantity: 1,
              maxStock: {{ (int) ($defaultVariant?->stock ?? 99) }},
+             inWishlist: {{ $isWishlisted ? 'true' : 'false' }},
+             wishlistLoading: false,
+             async toggleWishlist() {
+                 this.wishlistLoading = true;
+                 const res = await window.toggleWishlist({{ $product->id }});
+                 if (res) {
+                     this.inWishlist = res.in_wishlist;
+                 }
+                 this.wishlistLoading = false;
+             },
              increment() {
                  if (this.quantity < this.maxStock) this.quantity++;
              },
@@ -55,8 +67,8 @@
                  if (this.buying || !{{ $inStock ? 'true' : 'false' }}) return;
                  this.buying = true;
                  try {
-                     if (window.buyNowAjax) {
-                         await window.buyNowAjax(id, this.quantity);
+                     if (window.gglBuyNow || window.buyNowAjax) {
+                         await (window.gglBuyNow || window.buyNowAjax)(id, this.quantity);
                      }
                  } catch (err) {
                      console.error('Buy now error:', err);
@@ -64,25 +76,39 @@
                      this.buying = false;
                  }
              }
-         }">
+         }"
+         @wishlist-updated.window="if ($event.detail.productId === {{ $product->id }}) inWishlist = $event.detail.in_wishlist">
 
-    <!-- Left: 64px x 64px Square Product Image -->
-    <a href="{{ $productUrl }}"
-       class="relative w-14 h-14 sm:w-16 sm:h-16 min-w-14 sm:min-w-16 max-w-14 sm:max-w-16 min-h-14 sm:min-h-16 max-h-14 sm:max-h-16 rounded-lg overflow-hidden bg-[#EEF3ED] border border-[#E5D5A5]/60 shrink-0 block group/img"
-       title="{{ $product->display_name }}">
-        <img src="{{ $imageUrl }}"
-             alt="{{ $product->display_name }}"
-             width="64"
-             height="64"
-             loading="lazy"
-             class="w-full h-full object-cover transition-transform duration-300 group-hover/img:scale-110 {{ !$inStock ? 'grayscale contrast-75 opacity-60' : '' }}">
-        
-        @if(!$inStock)
-            <span class="absolute inset-0 bg-black/65 backdrop-blur-[1px] flex items-center justify-center text-[9px] font-mono font-bold uppercase tracking-wider text-neutral-300 text-center px-1">
-                {{ __('Sold Out') }}
-            </span>
-        @endif
-    </a>
+    <!-- Left: 64px x 64px Square Product Image + Wishlist Heart -->
+    <div class="relative shrink-0">
+        <button type="button"
+                @click.stop.prevent="toggleWishlist()"
+                :disabled="wishlistLoading"
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm border backdrop-blur-xs cursor-pointer"
+                :class="inWishlist ? 'bg-red-50/95 text-red-500 border-red-300' : 'bg-white/85 text-[#5C6658] border-[#E5D5A5] hover:text-red-500 hover:border-red-300 hover:bg-white'"
+                :title="inWishlist ? '{{ __('Remove from Wishlist') }}' : '{{ __('Add to Wishlist') }}'">
+            <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="{ 'scale-110': inWishlist }" :fill="inWishlist ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+        </button>
+
+        <a href="{{ $productUrl }}"
+           class="relative z-0 w-14 h-14 sm:w-16 sm:h-16 min-w-14 sm:min-w-16 max-w-14 sm:max-w-16 min-h-14 sm:min-h-16 max-h-14 sm:max-h-16 rounded-lg overflow-hidden bg-[#F5EFE0] border border-[#E5D5A5]/60 block group/img"
+           title="{{ $product->display_name }}">
+            <img src="{{ $imageUrl }}"
+                 alt="{{ $imageAlt }}"
+                 width="64"
+                 height="64"
+                 loading="lazy"
+                 class="w-full h-full object-contain transition-transform duration-300 group-hover/img:scale-110 {{ !$inStock ? 'grayscale contrast-75 opacity-60' : '' }}">
+            
+            @if(!$inStock)
+                <span class="absolute inset-0 z-10 bg-black/65 backdrop-blur-[1px] flex items-center justify-center text-[9px] font-mono font-bold uppercase tracking-wider text-neutral-300 text-center px-1">
+                    {{ __('Sold Out') }}
+                </span>
+            @endif
+        </a>
+    </div>
 
     <!-- Center: Product Info (Name & Price) -->
     <div class="flex-1 min-w-0 pr-1">

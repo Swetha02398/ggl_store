@@ -1,6 +1,44 @@
 @extends('site.layouts.app', [
-    'title' => \App\Models\Shared\Setting::get('seo_home_title', 'Golden Green Leaf (GGL™) | Pure Farm Harvests & Oils of Tamil Nadu')
+    'title' => \App\Models\Shared\Setting::get('seo_home_title', 'Golden Green Leaf (GGL™) | Pure Farm Harvests & Oils of Tamil Nadu'),
+    'description' => \App\Models\Shared\Setting::get('seo_home_description', 'Discover pure Nilgiri whole leaf teas, traditional cold-pressed wood chekku oils, raw wild forest honey, and organic millets from Tamil Nadu. Direct farm delivery at true MRP.'),
+    'canonical' => route('site.home'),
 ])
+
+@push('structured_data')
+@php
+    $orgSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => config('brand.name', 'Golden Green Leaf'),
+        'legalName' => config('brand.company', 'Sree Karkuvel Agencies'),
+        'url' => url('/'),
+        'logo' => asset(\App\Models\Shared\Setting::get('logo_dark', config('brand.logo_dark'))),
+        'telephone' => '+91-' . config('brand.phones.primary'),
+        'email' => config('brand.emails.support'),
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => '63/31, Kamarajapuram 8th Street',
+            'addressLocality' => 'Pudukkottai',
+            'addressRegion' => 'Tamil Nadu',
+            'postalCode' => '622001',
+            'addressCountry' => 'IN',
+        ],
+    ];
+    $websiteSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => config('brand.name', 'Golden Green Leaf'),
+        'url' => url('/'),
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => route('site.search') . '?q={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 <div class="relative overflow-hidden pb-0">
@@ -88,21 +126,24 @@
     @touchend.passive="handleTouchEnd($event)">
         
         <!-- Main Slide Viewport -->
-        <div class="relative min-h-[300px] sm:min-h-[340px] md:min-h-[370px] lg:min-h-[390px] flex items-center overflow-hidden border-b border-gold-500/20 bg-dark-bg">
+        <style>
+            .hero-banner-viewport { min-height: 300px; }
+            @media (min-width: 640px) { .hero-banner-viewport { min-height: 360px; } }
+            @media (min-width: 768px) { .hero-banner-viewport { min-height: 420px; } }
+            @media (min-width: 1024px) { .hero-banner-viewport { min-height: 480px; } }
+        </style>
+        <div class="hero-banner-viewport relative min-h-[300px] sm:min-h-[360px] md:min-h-[420px] lg:min-h-[480px] flex items-center overflow-hidden border-b border-gold-500/20 bg-[#0d2b1d]">
             
             @forelse($banners as $index => $banner)
                 <div x-show="activeSlide === {{ $index }}" 
                      data-slide="{{ $index }}"
                      x-transition:enter="transition ease-out duration-700"
-                     x-transition:enter-start="opacity-0 scale-[0.98] translate-x-12"
-                     x-transition:enter-end="opacity-100 scale-100 translate-x-0"
+                     x-transition:enter-start="opacity-0 scale-[0.99]"
+                     x-transition:enter-end="opacity-100 scale-100"
                      x-transition:leave="transition ease-in duration-500"
-                     x-transition:leave-start="opacity-100 scale-100 translate-x-0"
-                     x-transition:leave-end="opacity-0 scale-[1.02] -translate-x-12"
-                     class="absolute inset-0 flex items-center px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-4 sm:py-6 md:py-7 overflow-hidden"
-                     @if(!$banner->is_video && $banner->image_url)
-                     style="background-image: linear-gradient(to right, rgba(23,77,53,0.92) 0%, rgba(49,92,54,0.85) 45%, rgba(49,92,54,0.50) 75%, rgba(23,77,53,0.65) 100%), url('{{ $banner->image_url }}'); background-size: cover; background-position: center right;"
-                     @endif>
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-[1.01]"
+                     class="absolute inset-0 overflow-hidden flex items-center px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-4 sm:py-6 md:py-7">
 
                     @if($banner->is_video && $banner->image_url)
                         <!-- High Performance Video Element -->
@@ -110,66 +151,76 @@
                                class="hero-banner-video absolute inset-0 w-full h-full object-cover z-0 pointer-events-none">
                             <source src="{{ $banner->image_url }}" type="video/mp4">
                         </video>
-                        <!-- Natural Green & Deep Forest Green Gradient Overlay for Readability -->
-                        <div class="absolute inset-0 bg-gradient-to-r from-[#174D35]/95 via-[#315C36]/85 md:via-[#315C36]/70 to-[#315C36]/40 z-[1] pointer-events-none"></div>
+                    @elseif($banner->image_url)
+                        <!-- Hero Banner Background Image -->
+                        <img src="{{ $banner->image_url }}"
+                             alt="{{ $banner->display_title }}"
+                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                             decoding="async"
+                             @if($index === 0) fetchpriority="high" @endif
+                             class="absolute inset-0 w-full h-full object-cover object-center z-0 pointer-events-none select-none">
                     @endif
-                    
-                    <div class="max-w-2xl lg:max-w-3xl space-y-2 sm:space-y-2.5 md:space-y-3 text-left z-10">
-                        
-                        <!-- Badge Chip with live pulsating glow -->
-                        @if($banner->badge_text)
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#E5D5A5]/60 bg-[#C5A04A]/30 backdrop-blur-md shadow-sm">
-                                <span class="relative flex h-1.5 w-1.5">
-                                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#A4C639] opacity-75"></span>
-                                  <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#8AB45B]"></span>
+
+                    @if($banner->show_text ?? true)
+                        <!-- Natural Green & Deep Forest Green Gradient Overlay for Readability -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#174D35]/90 via-[#174D35]/65 md:via-[#174D35]/50 to-[#174D35]/20 z-[1] pointer-events-none"></div>
+
+                        <div class="max-w-2xl lg:max-w-3xl space-y-2 sm:space-y-2.5 md:space-y-3 text-left z-10 relative">
+                            @if($banner->badge_text)
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#E5D5A5]/60 bg-[#C5A04A]/30 backdrop-blur-md shadow-sm">
+                                    <span class="relative flex h-1.5 w-1.5">
+                                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#A4C639] opacity-75"></span>
+                                      <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#8AB45B]"></span>
+                                    </span>
+                                    <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-white font-heading font-bold font-mono" style="color: #FFFFFF !important;">{{ $banner->badge_text }}</span>
+                                </div>
+                            @endif
+
+                            @if($banner->display_title)
+                                <h1 class="font-heading text-xl sm:text-2xl md:text-3xl lg:text-[2.25rem] font-black tracking-tight leading-[1.2] hero-banner-title" style="color: #FFFFFF !important; text-shadow: 0 2px 10px rgba(0,0,0,0.75);">
+                                    {{ $banner->display_title }}
+                                </h1>
+                            @endif
+
+                            @if($banner->subtitle || $banner->subtitle_ta)
+                                <p class="text-xs sm:text-xs md:text-sm text-white/95 max-w-xl leading-relaxed hero-banner-subtitle line-clamp-2" style="color: #F8F7F1 !important; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
+                                    {{ $banner->display_subtitle }}
+                                </p>
+                            @endif
+
+                            <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] sm:text-[11px] font-medium">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
+                                    <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    {{ __('100% Traditional Purity') }}
                                 </span>
-                                <span class="text-[9px] sm:text-[10px] uppercase tracking-widest text-white font-heading font-bold font-mono" style="color: #FFFFFF !important;">{{ $banner->badge_text }}</span>
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
+                                    <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    {{ __('Pudukkottai Harvests') }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs hidden sm:inline-flex" style="color: #FFFFFF !important;">
+                                    <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    {{ __('Direct Farm Storefront') }}
+                                </span>
                             </div>
-                        @endif
 
-                        <!-- Slide Main Headline (High-Contrast Pure White with Shadow) -->
-                        <h1 class="font-heading text-xl sm:text-2xl md:text-3xl lg:text-[2.25rem] font-black tracking-tight leading-[1.2] hero-banner-title" style="color: #FFFFFF !important; text-shadow: 0 2px 10px rgba(0,0,0,0.75);">
-                            {{ $banner->display_title }}
-                        </h1>
-
-                        <!-- Subtitle Description -->
-                        @if($banner->subtitle || $banner->subtitle_ta)
-                            <p class="text-xs sm:text-xs md:text-sm text-white/95 max-w-xl leading-relaxed hero-banner-subtitle line-clamp-2" style="color: #F8F7F1 !important; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
-                                {{ $banner->display_subtitle }}
-                            </p>
-                        @endif
-
-                        <!-- Key USP Pills -->
-                        <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] sm:text-[11px] font-medium">
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
-                                <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                {{ __('100% Traditional Purity') }}
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs" style="color: #FFFFFF !important;">
-                                <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                {{ __('Pudukkottai Harvests') }}
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 border border-[#E5D5A5]/60 text-white font-semibold shadow-xs hidden sm:inline-flex" style="color: #FFFFFF !important;">
-                                <svg class="w-3 h-3 text-[#A4C639]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                {{ __('Direct Farm Storefront') }}
-                            </span>
+                            <div class="pt-1.5 sm:pt-2 flex flex-wrap items-center gap-2.5">
+                                @if($banner->display_button_text)
+                                    <a href="{{ $banner->resolved_button_link ?? route('site.products.index') }}" class="btn-gold px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold shadow-md text-xs tracking-wide flex items-center gap-1.5 group !text-white" style="color: #FFFFFF !important;">
+                                        <span>{{ $banner->display_button_text }}</span>
+                                        <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                    </a>
+                                @endif
+                                <a href="{{ route('site.products.index') }}" class="px-4 py-2 sm:py-2.5 rounded-xl font-semibold border border-white/60 text-white hover:bg-white/15 backdrop-blur-md transition text-xs flex items-center gap-1" style="color: #FFFFFF !important;">
+                                    <span>{{ __('Explore All Products') }}</span>
+                                </a>
+                            </div>
                         </div>
-
-                        <!-- CTA Buttons -->
-                        <div class="pt-1.5 sm:pt-2 flex flex-wrap items-center gap-2.5">
-                            <a href="{{ $banner->button_link }}" class="btn-gold px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold shadow-md text-xs tracking-wide flex items-center gap-1.5 group !text-white" style="color: #FFFFFF !important;">
-                                <span>{{ $banner->display_button_text }}</span>
-                                <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </a>
-                            <a href="{{ route('site.products.index') }}" class="px-4 py-2 sm:py-2.5 rounded-xl font-semibold border border-white/60 text-white hover:bg-white/15 backdrop-blur-md transition text-xs flex items-center gap-1" style="color: #FFFFFF !important;">
-                                <span>{{ __('Explore All Products') }}</span>
-                            </a>
-                        </div>
-
-                    </div>
+                    @elseif($banner->resolved_button_link)
+                        <a href="{{ $banner->resolved_button_link }}" class="absolute inset-0 z-[5]" aria-label="{{ $banner->display_title }}"></a>
+                    @endif
 
                     <!-- Slide Counter & Video Sound Toggle in Corner -->
-                    <div class="absolute top-4 sm:top-6 right-4 sm:right-6 flex items-center gap-2 z-20">
+                    <div class="absolute top-2 sm:top-3 right-2 sm:right-4 flex items-center gap-2 z-20">
                         @if($banner->is_video)
                             <button type="button" 
                                     @click.stop="toggleMute()" 
@@ -186,7 +237,7 @@
                             </button>
                         @endif
 
-                        <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 border border-white/30 backdrop-blur-md text-[11px] font-mono text-white">
+                        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/55 border border-white/25 backdrop-blur-md text-[10px] font-mono text-white">
                             <span class="font-bold text-white">0{{ $index + 1 }}</span>
                             <span class="text-white/60">/</span>
                             <span class="text-white/80">0{{ $banners->count() }}</span>
@@ -209,19 +260,19 @@
 
             <!-- Prev / Next Slider Navigation Chevrons -->
             @if($banners->count() > 1)
-                <button @click="prev()" aria-label="Previous Slide" class="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-xl bg-black/60 hover:bg-white/20 border border-white/30 text-white hover:text-white transition backdrop-blur-md hidden sm:flex items-center justify-center z-20 group">
-                    <svg class="w-5 h-5 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                <button @click="prev()" aria-label="Previous Slide" class="absolute left-1.5 sm:left-3 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full bg-black/50 hover:bg-black/80 border border-white/30 text-white hover:text-white transition backdrop-blur-md flex items-center justify-center z-20 group cursor-pointer">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </button>
-                <button @click="next()" aria-label="Next Slide" class="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-xl bg-black/60 hover:bg-white/20 border border-white/30 text-white hover:text-white transition backdrop-blur-md hidden sm:flex items-center justify-center z-20 group">
-                    <svg class="w-5 h-5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <button @click="next()" aria-label="Next Slide" class="absolute right-1.5 sm:right-3 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full bg-black/50 hover:bg-black/80 border border-white/30 text-white hover:text-white transition backdrop-blur-md flex items-center justify-center z-20 group cursor-pointer">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
 
                 <!-- Interactive Dot / Pill Indicators with Smooth Progress Fill -->
-                <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 bg-black/50 px-3.5 py-1.5 rounded-full border border-gold-500/25 backdrop-blur-md">
+                <div class="absolute bottom-1.5 sm:bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20 bg-black/55 px-2.5 py-1 rounded-full border border-gold-500/25 backdrop-blur-md">
                     @foreach($banners as $index => $banner)
                         <button @click="goTo({{ $index }})" 
-                                class="relative h-2 rounded-full transition-all duration-300 overflow-hidden cursor-pointer"
-                                :class="activeSlide === {{ $index }} ? 'w-10 bg-gold-500/30' : 'w-2 bg-white/20 hover:bg-gold-400/50'"
+                                class="relative h-1.5 rounded-full transition-all duration-300 overflow-hidden cursor-pointer"
+                                :class="activeSlide === {{ $index }} ? 'w-8 bg-gold-500/30' : 'w-1.5 bg-white/30 hover:bg-gold-400/60'"
                                 title="{{ $banner->title }}">
                             <!-- Live Progress bar fill for active slide -->
                             <span x-show="activeSlide === {{ $index }}" 
@@ -319,41 +370,192 @@
         </div>
     </section>
 
-    <!-- 3. Category Showcase Grid with 3D Scroll Reveal & Card Tilt -->
-    <section class="container mx-auto px-4 sm:px-6 lg:px-8" style="margin-bottom: 10mm;">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 scroll-3d-left">
-            <div class="min-w-0">
-                <span class="text-xs uppercase font-mono tracking-widest text-[#174D35] font-semibold block">{{ __('Pure Product Ranges') }}</span>
-                <h2 class="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-[#174D35] mt-1 break-words leading-tight">{{ __('Explore by Category') }}</h2>
-            </div>
-            <a href="{{ route('site.categories.index') }}" class="text-xs text-[#174D35] hover:text-[#376B48] font-semibold mt-2 md:mt-0 flex items-center gap-1 shrink-0">
-                <span>{{ __('View All Categories') }}</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </a>
+    <!-- 3. Category Showcase Grid (Fresh Botanical Design) -->
+    <section class="!mt-6 sm:!mt-8 py-9 sm:py-12 bg-gradient-to-b from-[#EFF8E7] via-[#F9FCF5] to-[#EDF7E3] border-t border-[#DCEAD5] relative overflow-hidden">
+        <!-- Soft Ambient Glow & Corner Botanical Leaves -->
+        <div class="pointer-events-none absolute inset-0 overflow-hidden">
+            <div class="absolute -top-16 left-1/4 w-80 h-80 bg-[#9AE04B]/15 rounded-full blur-[110px]"></div>
+            <div class="absolute -bottom-16 right-1/4 w-80 h-80 bg-[#174D35]/8 rounded-full blur-[110px]"></div>
+        </div>
+        <div class="pointer-events-none hidden md:block absolute top-0 left-0 w-44 h-28 opacity-40 text-[#5BA329]">
+            <svg viewBox="0 0 200 120" fill="currentColor" class="w-full h-full">
+                <path d="M12,0 C40,26 64,48 96,56 C66,54 38,38 10,14 Z"/>
+                <path d="M84,2 C98,28 94,52 78,74 C74,48 76,24 84,2 Z"/>
+                <path d="M122,0 C116,22 104,40 84,50 C96,30 108,12 122,0 Z"/>
+                <path d="M32,40 C58,46 82,60 98,84 C70,74 48,60 32,40 Z"/>
+            </svg>
+        </div>
+        <div class="pointer-events-none hidden md:block absolute top-0 right-0 w-48 h-32 opacity-40 text-[#5BA329]">
+            <svg viewBox="0 0 220 130" fill="currentColor" class="w-full h-full">
+                <path d="M208,0 C178,28 148,52 112,64 C144,58 176,40 208,12 Z"/>
+                <path d="M138,4 C122,28 124,54 140,76 C144,50 146,26 138,4 Z"/>
+                <path d="M170,46 C142,52 118,68 102,94 C128,82 152,68 170,46 Z"/>
+                <path d="M98,0 C104,24 116,44 136,54 C124,34 112,16 98,0 Z"/>
+            </svg>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 perspective-1000" style="row-gap: 10mm;">
-            @foreach($categories->take(10) as $category)
-                <a href="{{ route('site.category.show', $category->slug) }}" 
-                   class="category-card card-3d-tilt scroll-3d stagger-{{ ($loop->index % 5) + 1 }} rounded-2xl border border-[#E5D5A5] bg-[#EEF3ED] p-3.5 sm:p-5 text-center hover:border-[#C5A04A] hover:bg-[#E2ECE1] hover:shadow-md transition duration-300 group flex flex-col items-center min-w-0">
-                    
-                    <div class="w-14 h-14 rounded-2xl bg-white border border-[#E5D5A5] flex items-center justify-center mb-3 group-hover:scale-110 group-hover:border-[#C5A04A] transition duration-300 overflow-hidden shrink-0 shadow-xs">
-                        @if($category->image)
-                            <img src="{{ asset($category->image) }}" 
-                                 alt="{{ $category->display_name }}" 
-                                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                 loading="lazy">
-                        @else
-                            <svg class="w-7 h-7 text-[#174D35] group-hover:text-[#376B48] transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Centered Header with Top-Right Pill Button -->
+            <div class="relative mb-7 sm:mb-9 scroll-3d-left">
+                <div class="text-center max-w-2xl mx-auto">
+                    <div class="inline-flex items-center justify-center gap-2.5 text-[10px] sm:text-xs font-heading uppercase tracking-widest text-[#174D35] font-bold mb-1.5">
+                        <span class="hidden sm:inline-block w-12 h-px bg-[#9CC486]"></span>
+                        <span class="inline-flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-[#5BA329] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/>
                             </svg>
-                        @endif
+                            <span>{{ __('Premium Natural Products') }}</span>
+                        </span>
+                        <span class="hidden sm:inline-block w-12 h-px bg-[#9CC486]"></span>
                     </div>
 
-                    <h3 class="font-heading font-bold text-xs sm:text-sm text-[#174D35] group-hover:text-[#103B29] transition break-words line-clamp-2 w-full">{{ $category->display_name }}</h3>
-                    <span class="text-[10px] text-[#5C6658] font-mono mt-1">{{ $category->total_products_count }} {{ __('products') }}</span>
-                </a>
-            @endforeach
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight" style="font-family: 'Playfair Display', 'Noto Serif Tamil', serif;">
+                        @if(app()->getLocale() !== 'ta')
+                            <span class="text-[#174D35]">{{ __('Explore by') }}</span>
+                            <span class="text-[#8B5E1A]">{{ __('Category') }}</span>
+                        @else
+                            <span class="text-[#174D35]">{{ __('Explore by Category') }}</span>
+                        @endif
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[#4A5648] mt-1 font-medium">
+                        {{ __('Discover the goodness of nature in every category') }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- 5-Column Auto-Scroll Category Carousel with Left/Right Arrows -->
+            <style>
+                .cat-carousel::-webkit-scrollbar { display: none; }
+                .cat-carousel { -ms-overflow-style: none; scrollbar-width: none; }
+                .cat-carousel-item { flex: 0 0 calc((100% - 0.75rem) / 2); }
+                @media (min-width: 640px) {
+                    .cat-carousel-item { flex: 0 0 calc((100% - 2rem) / 3); }
+                }
+                @media (min-width: 1024px) {
+                    .cat-carousel-item { flex: 0 0 calc((100% - 4rem) / 5); }
+                }
+            </style>
+            <div x-data="{
+                    timer: null,
+                    paused: false,
+                    stepSize() {
+                        const track = this.$refs.track;
+                        const first = track ? track.querySelector('.cat-carousel-item') : null;
+                        if (!first) return 260;
+                        const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '16') || 16;
+                        return first.getBoundingClientRect().width + gap;
+                    },
+                    next(manual = false) {
+                        const track = this.$refs.track;
+                        if (!track) return;
+                        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 8) {
+                            track.scrollTo({ left: 0, behavior: 'smooth' });
+                        } else {
+                            track.scrollBy({ left: this.stepSize(), behavior: 'smooth' });
+                        }
+                        if (manual) this.restart();
+                    },
+                    prev() {
+                        const track = this.$refs.track;
+                        if (!track) return;
+                        if (track.scrollLeft <= 8) {
+                            track.scrollTo({ left: track.scrollWidth - track.clientWidth, behavior: 'smooth' });
+                        } else {
+                            track.scrollBy({ left: -this.stepSize(), behavior: 'smooth' });
+                        }
+                        this.restart();
+                    },
+                    start() {
+                        this.stop();
+                        this.timer = setInterval(() => {
+                            if (!this.paused) this.next(false);
+                        }, 3200);
+                    },
+                    stop() {
+                        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+                    },
+                    restart() {
+                        this.start();
+                    }
+                 }"
+                 x-init="start()"
+                 @mouseenter="paused = true"
+                 @mouseleave="paused = false"
+                 @touchstart.passive="paused = true"
+                 @touchend.passive="paused = false"
+                 class="relative group/cat">
+
+                <!-- Left Scroll Arrow -->
+                <button type="button"
+                        @click="prev()"
+                        aria-label="{{ __('Previous categories') }}"
+                        title="{{ __('Previous') }}"
+                        class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-[#174D35] text-[#174D35] hover:text-white border border-[#DCEAD5] shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+
+                <!-- Scrollable Track (5 visible on desktop) -->
+                <div x-ref="track" class="cat-carousel flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory py-1 perspective-1000">
+                    @foreach($categories as $category)
+                        @php
+                            $catImg = $category->image ? asset($category->image) : null;
+                            $isSvgCat = $catImg && str_ends_with(strtolower($catImg), '.svg');
+                        @endphp
+                        <a href="{{ route('site.category.show', $category->slug) }}" 
+                           style="--cat-index: {{ $loop->index }};"
+                           class="cat-carousel-item snap-start category-card card-3d-tilt rounded-2xl border border-[#DCEAD5] bg-white text-center hover:border-[#7CC238] hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group flex flex-col items-center justify-between overflow-hidden relative min-w-0">
+                            
+                            <!-- Top Image Frame -->
+                            <div class="w-full px-3 pt-3 pb-1 relative z-10">
+                                <div class="w-full h-28 sm:h-32 rounded-xl bg-[#EAE0D0] border border-[#EEF3ED] overflow-hidden flex items-center justify-center">
+                                    @if($catImg)
+                                        <img src="{{ $catImg }}" 
+                                             alt="{{ $category->display_name }} - Golden Green Leaf" 
+                                             @if(!$isSvgCat) data-match-bg onload="window.gglMatchImgBg && window.gglMatchImgBg(this)" @endif
+                                             class="w-full h-full {{ $isSvgCat ? 'object-contain p-3' : 'object-contain' }} transition-transform duration-500 group-hover:scale-105"
+                                             loading="lazy">
+                                    @else
+                                        <svg class="w-9 h-9 text-[#174D35] group-hover:text-[#376B48] transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                        </svg>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Category Title & Product Count Pill -->
+                            <div class="px-2.5 pt-1 pb-0.5 flex flex-col items-center relative z-10 w-full">
+                                <h3 class="category-title font-heading font-extrabold text-[11px] sm:text-xs uppercase tracking-wide text-[#174D35] group-hover:text-[#0F3826] transition break-words line-clamp-2 w-full min-h-[2rem] flex items-center justify-center leading-snug">
+                                    {{ $category->display_name }}
+                                </h3>
+                                <span class="mt-1.5 inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#174D35] group-hover:bg-[#236B49] text-white text-[10px] sm:text-[11px] font-semibold shadow-xs transition-colors">
+                                    {{ $category->total_products_count }} {{ __('products') }}
+                                </span>
+                            </div>
+
+                            <!-- Bottom Decorative Fresh Green Wave -->
+                            <div class="w-full h-3.5 sm:h-4 mt-1.5 relative z-0 overflow-hidden pointer-events-none">
+                                <svg viewBox="0 0 300 28" preserveAspectRatio="none" class="w-full h-full block">
+                                    <path d="M0,18 Q75,2 150,15 T300,12 L300,28 L0,28 Z" fill="#C4EE6B" opacity="0.75"/>
+                                    <path d="M0,22 Q90,10 180,20 T300,16 L300,28 L0,28 Z" fill="#82CA2E" opacity="0.85"/>
+                                </svg>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+
+                <!-- Right Scroll Arrow -->
+                <button type="button"
+                        @click="next(true)"
+                        aria-label="{{ __('Next categories') }}"
+                        title="{{ __('Next') }}"
+                        class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-[#174D35] text-[#174D35] hover:text-white border border-[#DCEAD5] shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
         </div>
     </section>
 
@@ -366,48 +568,93 @@
 
     @php
         $offersSection = $promoSections->firstWhere('type', 'offers') ?? $promoSections->firstWhere('slug', 'offers');
+        $offersTitleRaw = $offersSection?->display_title ?? __('Seasonal Special Offers');
+        $offersTitleWords = preg_split('/\s+/', trim($offersTitleRaw));
+        $offersHasSplit = app()->getLocale() !== 'ta' && count($offersTitleWords) > 1;
+        $offersTitleLead = $offersHasSplit ? implode(' ', array_slice($offersTitleWords, 0, -1)) : $offersTitleRaw;
+        $offersTitleAccent = $offersHasSplit ? end($offersTitleWords) : '';
     @endphp
 
-    <!-- 4c. Seasonal Special Offers (Products Grid - Option A) with 3D Tilt Cards -->
+    <!-- 4c. Seasonal Special Offers (Design 1 - Modern Card Showcase) -->
     @if(isset($offerProducts) && $offerProducts->count() > 0 && (!$offersSection || $offersSection->is_active))
-    <section class="container mx-auto px-4 sm:px-6 lg:px-8 mb-4 sm:mb-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-6 sm:mb-8 border-b border-gold-500/15 pb-4 scroll-3d-left">
-            <div class="w-full sm:flex-1 sm:min-w-0">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF3ED] border border-[#174D35]/30 text-[#174D35] text-[10px] font-mono uppercase tracking-widest font-bold mb-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#174D35] animate-ping shrink-0"></span>
-                    <span>{{ __('Special Harvest Deals') }}</span>
-                </div>
-                <h2 class="text-lg sm:text-2xl md:text-3xl font-heading font-bold text-[#174D35] leading-snug">
-                    {{ $offersSection?->display_title ?? __('Seasonal Special Offers') }}
-                </h2>
-                <p class="text-xs sm:text-sm text-[#5C6658] mt-1 font-medium">
-                    {{ $offersSection?->display_subtitle ?? __('Curated farm-fresh specials and seasonal bundle combinations.') }}
-                </p>
-            </div>
-            <a href="{{ route('site.offers') }}" class="text-xs text-[#174D35] hover:text-[#376B48] hover:underline shrink-0 font-semibold inline-flex items-center gap-1 self-start sm:self-auto pt-1 sm:pt-0">
-                <span>{{ __('View All Deals') }}</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </a>
+    <section class="!mt-0 py-10 sm:py-14 bg-gradient-to-b from-[#FAF7EE] via-[#FDFCF8] to-[#FAF7EE] border-b border-[#E5D5A5]/70 relative overflow-hidden">
+        <!-- Subtle Decorative Botanical Leaves -->
+        <div class="pointer-events-none hidden md:block absolute top-0 left-0 w-44 h-28 opacity-25 text-[#4E7A38]">
+            <svg viewBox="0 0 200 120" fill="currentColor" class="w-full h-full">
+                <path d="M18,0 C42,26 62,48 92,58 C64,54 38,38 14,12 Z"/>
+                <path d="M84,4 C98,28 96,52 80,74 C76,48 76,26 84,4 Z"/>
+                <path d="M120,0 C118,22 106,42 86,52 C98,32 108,14 120,0 Z"/>
+                <path d="M36,38 C60,44 82,58 98,82 C72,72 52,58 36,38 Z"/>
+            </svg>
+        </div>
+        <div class="pointer-events-none hidden md:block absolute top-0 right-0 w-48 h-32 opacity-25 text-[#4E7A38]">
+            <svg viewBox="0 0 220 130" fill="currentColor" class="w-full h-full">
+                <path d="M204,0 C176,28 146,52 110,64 C142,58 174,40 206,12 Z"/>
+                <path d="M138,6 C122,30 124,56 140,78 C144,52 146,28 138,6 Z"/>
+                <path d="M168,46 C142,52 118,68 102,94 C128,82 152,68 168,46 Z"/>
+                <path d="M96,0 C102,24 114,44 134,54 C122,34 110,16 96,0 Z"/>
+            </svg>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 perspective-1000">
-            @forelse($offerProducts as $product)
-                @include('site.products.card', ['product' => $product])
-            @empty
-                <div class="col-span-4 text-center py-12 text-dark-muted text-xs">
-                    {{ __('No seasonal offer products flagged yet. Visit catalog to browse all ranges.') }}
-                </div>
-            @endforelse
-        </div>
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Centered Section Header -->
+            <div class="relative mb-8 sm:mb-10 scroll-3d-left">
+                <div class="text-center max-w-2xl mx-auto">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF3ED] border border-[#174D35]/20 text-[#174D35] text-[10px] font-mono uppercase tracking-widest font-bold mb-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#174D35] animate-ping shrink-0"></span>
+                        <span>{{ __('Special Harvest Deals') }}</span>
+                    </div>
 
-        @if(isset($activeOffers) && $activeOffers->count() > 8)
-            <div class="mt-8 text-center">
-                <a href="{{ route('site.offers') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#174D35] hover:bg-[#123d2a] text-[#FAF8F5] text-xs font-semibold uppercase tracking-wider transition shadow-sm hover:shadow-md cursor-pointer">
-                    <span>{{ __('View All Deals (:count Offers)', ['count' => $activeOffers->count()]) }}</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </a>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-[#1A2A1E] leading-tight flex items-center justify-center gap-2.5 sm:gap-3 flex-wrap" style="font-family: 'Playfair Display', 'Noto Serif Tamil', serif;">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#E5B84B] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                        </svg>
+                        <span>
+                            {{ $offersTitleLead }}
+                            @if($offersTitleAccent)
+                                <span class="italic text-[#164A2C] font-bold">{{ $offersTitleAccent }}</span>
+                            @endif
+                        </span>
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#E5B84B] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                        </svg>
+                    </h2>
+
+                    <p class="text-xs sm:text-sm text-[#5C6658] mt-2 font-medium">
+                        {{ $offersSection?->display_subtitle ?? __('Curated farm-fresh specials and seasonal bundle combinations.') }}
+                    </p>
+                </div>
+
+                <div class="mt-3.5 text-center lg:mt-0 lg:text-right lg:absolute lg:right-0 lg:bottom-1">
+                    <a href="{{ route('site.offers') }}" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#164A2C]/25 text-xs font-semibold text-[#164A2C] hover:bg-[#164A2C] hover:text-white transition shadow-xs">
+                        <span>{{ __('View All Deals') }}</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                </div>
             </div>
-        @endif
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 perspective-1000">
+                @forelse($offerProducts as $product)
+                    @php
+                        $matchedOffer = isset($activeOffers) ? ($activeOffers->firstWhere('product_id', $product->id) ?? $product->activeOffer) : $product->activeOffer;
+                    @endphp
+                    @include('site.products.offer-card', ['product' => $product, 'offer' => $matchedOffer])
+                @empty
+                    <div class="col-span-4 text-center py-12 text-dark-muted text-xs">
+                        {{ __('No seasonal offer products flagged yet. Visit catalog to browse all ranges.') }}
+                    </div>
+                @endforelse
+            </div>
+
+            @if(isset($activeOffers) && $activeOffers->count() > 8)
+                <div class="mt-9 text-center">
+                    <a href="{{ route('site.offers') }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#164A2C] hover:bg-[#103820] text-[#FAF8F5] text-xs font-semibold uppercase tracking-wider transition shadow-sm hover:shadow-md cursor-pointer">
+                        <span>{{ __('View All Deals (:count Offers)', ['count' => $activeOffers->count()]) }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                </div>
+            @endif
+        </div>
     </section>
     @endif
 
@@ -415,6 +662,54 @@
     @if(isset($coupons) && $coupons->count() > 0)
     <section class="container mx-auto px-4 sm:px-6 lg:px-8 scroll-3d !mt-8 sm:!mt-10 md:!mt-12 lg:!mt-14 !mb-6 sm:!mb-8 md:!mb-10" x-data="{
         copiedCode: null,
+        autoTimer: null,
+        paused: false,
+        init() {
+            this.startAuto();
+        },
+        startAuto() {
+            this.stopAuto();
+            this.autoTimer = setInterval(() => {
+                if (!this.paused) {
+                    this.scrollNext();
+                }
+            }, 3500);
+        },
+        stopAuto() {
+            if (this.autoTimer) {
+                clearInterval(this.autoTimer);
+                this.autoTimer = null;
+            }
+        },
+        getStepWidth() {
+            const track = this.$refs.couponTrack;
+            if (!track || !track.firstElementChild) return 360;
+            const card = track.firstElementChild;
+            const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '24') || 24;
+            return card.getBoundingClientRect().width + gap;
+        },
+        scrollNext() {
+            const track = this.$refs.couponTrack;
+            if (!track) return;
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (maxScroll <= 4) return;
+            if (track.scrollLeft >= maxScroll - 8) {
+                track.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                track.scrollBy({ left: this.getStepWidth(), behavior: 'smooth' });
+            }
+        },
+        scrollPrev() {
+            const track = this.$refs.couponTrack;
+            if (!track) return;
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (maxScroll <= 4) return;
+            if (track.scrollLeft <= 8) {
+                track.scrollTo({ left: maxScroll, behavior: 'smooth' });
+            } else {
+                track.scrollBy({ left: -this.getStepWidth(), behavior: 'smooth' });
+            }
+        },
         copyCoupon(code) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(code).then(() => {
@@ -432,7 +727,11 @@
                 setTimeout(() => { if (this.copiedCode === code) this.copiedCode = null; }, 3000);
             }
         }
-    }">
+    }"
+    @mouseenter="paused = true"
+    @mouseleave="paused = false"
+    @touchstart.passive="paused = true"
+    @touchend.passive="paused = false">
         <div class="coupon-section rounded-3xl border-2 border-dashed border-[#E5D5A5] p-5 sm:p-8 md:p-10 relative overflow-hidden bg-[#EEF3ED] shadow-sm">
             <!-- Ambient Soft Glow -->
             <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 bg-[#C5A04A]/10 rounded-full blur-3xl"></div>
@@ -453,7 +752,7 @@
                     </p>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center flex-wrap gap-2 shrink-0">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5D5A5] text-xs font-mono text-[#174D35] font-semibold">
                         <svg class="w-3.5 h-3.5 text-[#174D35]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
                         <span>{{ $coupons->count() }} {{ __('Active Coupons') }}</span>
@@ -465,10 +764,19 @@
                 </div>
             </div>
 
-            <!-- Coupons Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 relative z-10">
+            <!-- Single-Row Auto-Scrolling Coupons Carousel -->
+            <div class="relative z-10 group">
+                <button type="button" @click="scrollPrev()" aria-label="{{ __('Previous Coupon') }}"
+                        class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-20 w-10 h-10 rounded-full bg-white/95 border border-[#E5D5A5] text-[#174D35] hover:bg-[#174D35] hover:text-white hover:border-[#174D35] items-center justify-center shadow-md transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button" @click="scrollNext()" aria-label="{{ __('Next Coupon') }}"
+                        class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-20 w-10 h-10 rounded-full bg-white/95 border border-[#E5D5A5] text-[#174D35] hover:bg-[#174D35] hover:text-white hover:border-[#174D35] items-center justify-center shadow-md transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <div x-ref="couponTrack" class="flex flex-nowrap gap-4 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden relative z-10 pb-1">
                 @foreach($coupons as $coupon)
-                    <div class="relative rounded-2xl border border-[#E5D5A5] bg-white p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:border-[#C5A04A] hover:shadow-md group overflow-hidden">
+                    <div class="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-3rem)/3)] shrink-0 snap-start relative rounded-2xl border border-[#E5D5A5] bg-white p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:border-[#C5A04A] hover:shadow-md group overflow-hidden">
                         
                         <!-- Top Accent Badge -->
                         <div class="flex items-center justify-between gap-2 mb-3">
@@ -520,6 +828,7 @@
 
                     </div>
                 @endforeach
+                </div>
             </div>
 
             <!-- Footer Note inside Offers Card -->
@@ -750,7 +1059,7 @@
                                    muted
                                    playsinline
                                    webkit-playsinline
-                                   preload="auto"
+                                   preload="metadata"
                                    @if($ad->poster_url) poster="{{ $ad->poster_url }}" @endif>
                                 <source src="{{ $ad->media_url }}" type="video/mp4">
                                 <source src="{{ $ad->media_url }}">
@@ -829,9 +1138,9 @@
                             @endif
                         </div>
 
-                        @if($ad->button_link)
+                        @if($ad->resolved_button_link)
                             <div class="pt-2">
-                                <a href="{{ $ad->button_link }}" 
+                                <a href="{{ $ad->resolved_button_link }}" 
                                    class="btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-gold hover:scale-[1.02] transition-transform">
                                     <span>{{ $ad->display_button_text ?? __('Shop Now') }}</span>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -880,7 +1189,7 @@
 
                 <div class="lg:col-span-4 flex items-center justify-center scroll-3d-right">
                     <div class="p-6 rounded-2xl border border-[#E5D5A5] bg-white text-center space-y-3 shadow-sm card-3d-tilt">
-                        <img src="{{ asset('assets/logo/ggl-logo-white-gold.jpg') }}" alt="GGL Brand Emblem" class="h-28 w-auto mx-auto object-contain" style="aspect-ratio: 598/1024;">
+                        <img src="{{ asset('assets/logo/ggl-logo.png') }}" alt="GGL Brand Emblem" class="h-28 w-auto mx-auto object-contain" style="aspect-ratio: 382 / 654;">
                         <span class="text-xs font-heading font-bold text-[#174D35] uppercase tracking-widest block">{{ __('GGL™ Quality Guarantee') }}</span>
                         <p class="text-[10px] text-[#5C6658] italic">"{{ __('From our traditional groves directly to your kitchen table.') }}"</p>
                     </div>
@@ -890,88 +1199,6 @@
     </section>
 
     </div>
-
-    <!-- Floating Corner Video/GIF Ad Widget (if active) -->
-    @if(isset($floatingVideoAds) && $floatingVideoAds->isNotEmpty())
-        @php $floatingAd = $floatingVideoAds->first(); @endphp
-        <div x-data="{ 
-                open: true, 
-                minimized: false,
-                isMuted: true
-             }" 
-             x-show="open" 
-             x-transition:enter="transition ease-out duration-500"
-             x-transition:enter-start="opacity-0 translate-y-8 scale-90"
-             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-             x-transition:leave="transition ease-in duration-300"
-             x-transition:leave-start="opacity-100 scale-100"
-             x-transition:leave-end="opacity-0 scale-75"
-             class="fixed bottom-6 right-6 z-40 max-w-[280px] sm:max-w-[320px] w-full"
-             x-cloak>
-            
-            <div class="rounded-2xl border border-[#E5D5A5] p-3 shadow-2xl bg-white relative group">
-                <!-- Header toolbar -->
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#E5D5A5] text-xs">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-[#174D35] animate-ping"></span>
-                        <span class="text-[10px] font-mono uppercase tracking-wider text-[#174D35] font-bold truncate">
-                            {{ $floatingAd->display_badge_text ?: ($floatingAd->is_gif ? 'GIF AD' : 'FEATURED AD') }}
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-1">
-                        <button type="button" @click="minimized = !minimized" class="p-1 rounded text-[#5C6658] hover:text-[#174D35] transition" title="Minimize / Expand">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                        <button type="button" @click="open = false" class="p-1 rounded text-[#5C6658] hover:text-red-500 transition" title="Close Ad">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Video/GIF viewport (collapsible) -->
-                <div x-show="!minimized" x-collapse>
-                    <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-[#E5D5A5] bg-black">
-                        @if($floatingAd->is_gif && $floatingAd->media_url)
-                            <img src="{{ $floatingAd->media_url }}" alt="{{ $floatingAd->display_title }}" class="w-full h-full object-cover">
-                        @elseif($floatingAd->is_external_embed)
-                            <iframe src="{{ $floatingAd->embed_url }}" class="w-full h-full border-0"></iframe>
-                        @elseif($floatingAd->media_url)
-                            <video x-ref="floatingVid"
-                                   src="{{ $floatingAd->media_url }}" 
-                                   autoplay loop muted playsinline webkit-playsinline preload="auto"
-                                   class="w-full h-full object-cover"
-                                   @if($floatingAd->poster_url) poster="{{ $floatingAd->poster_url }}" @endif></video>
-                            
-                            <button type="button" @click="isMuted = !isMuted; if($refs.floatingVid) { $refs.floatingVid.muted = isMuted; if($refs.floatingVid.paused) $refs.floatingVid.play(); }" 
-                                    class="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/80 text-white border border-white/30 shadow cursor-pointer"
-                                    title="Toggle Audio">
-                                <template x-if="isMuted">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
-                                </template>
-                                <template x-if="!isMuted">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                                </template>
-                            </button>
-                        @endif
-                    </div>
-
-                    <!-- Mini details -->
-                    <div class="mt-2.5">
-                        <h4 class="text-xs font-heading font-bold text-[#292D27] line-clamp-1">{{ $floatingAd->display_title }}</h4>
-                        @if($floatingAd->display_subtitle)
-                            <p class="text-[10px] text-[#5C6658] line-clamp-1 mt-0.5">{{ $floatingAd->display_subtitle }}</p>
-                        @endif
-                        @if($floatingAd->button_link)
-                            <a href="{{ $floatingAd->button_link }}" class="btn-gold w-full mt-2 py-1.5 text-center text-[11px] font-semibold rounded-lg flex items-center justify-center gap-1.5 shadow-sm !text-white" style="color: #FFFFFF !important;">
-                                <span>{{ $floatingAd->display_button_text ?? __('Shop Now') }}</span>
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
 
 </div>
 @endsection

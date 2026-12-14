@@ -99,4 +99,21 @@ class Coupon extends Model
         // Flat discount
         return round(min($this->value, $subtotal), 2);
     }
+
+    /**
+     * Scope to coupons that are active, within their date window, and still have remaining uses.
+     */
+    public function scopeAvailable($query)
+    {
+        return $query->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('usage_limit')->orWhereColumn('used_count', '<', 'usage_limit');
+            });
+    }
 }

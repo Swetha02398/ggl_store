@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Shared\Coupon;
 use App\Services\Site\CartService;
 use Illuminate\Http\Request;
 
@@ -18,11 +19,33 @@ class CartController extends Controller
     public function index()
     {
         $cart = $this->cartService->getCart();
-        return view('site.cart.index', compact('cart'));
+        $availableCoupons = Coupon::available()
+            ->orderBy('min_order_value', 'asc')
+            ->get();
+        return view('site.cart.index', compact('cart', 'availableCoupons'));
     }
 
     public function add(Request $request)
     {
+        if ($request->boolean('buy_now') && $request->has('items')) {
+            $request->validate([
+                'items' => ['required', 'array', 'min:1'],
+                'items.*.variant_id' => ['required', 'exists:product_variants,id'],
+                'items.*.quantity' => ['nullable', 'integer', 'min:1'],
+            ]);
+
+            $result = $this->cartService->setBuyNowItems($request->input('items', []));
+            $result['checkout_url'] = route('site.checkout.index', ['buy_now' => 1]);
+
+            if ($request->wantsJson()) {
+                return response()->json($result, $result['success'] ? 200 : 422);
+            }
+
+            return $result['success']
+                ? redirect($result['checkout_url'])
+                : back()->with('error', $result['message']);
+        }
+
         $request->validate([
             'variant_id' => ['required', 'exists:product_variants,id'],
             'quantity' => ['nullable', 'integer', 'min:1'],
@@ -30,6 +53,21 @@ class CartController extends Controller
 
         $variantId = (int)$request->input('variant_id');
         $quantity = (int)$request->input('quantity', 1);
+
+        if ($request->boolean('buy_now')) {
+            $result = $this->cartService->setBuyNowItem($variantId, $quantity);
+            $result['checkout_url'] = route('site.checkout.index', ['buy_now' => 1]);
+
+            if ($request->wantsJson()) {
+                return response()->json($result, $result['success'] ? 200 : 422);
+            }
+
+            if (!$result['success']) {
+                return back()->with('error', $result['message']);
+            }
+
+            return redirect($result['checkout_url']);
+        }
 
         $result = $this->cartService->addItem($variantId, $quantity);
 
@@ -46,18 +84,19 @@ class CartController extends Controller
 
     public function update(Request $request)
     {
+        $isBuyNow = $request->boolean('buy_now');
         $request->validate([
-            'item_id' => ['required', 'exists:cart_items,id'],
+            'item_id' => $isBuyNow ? ['nullable'] : ['required', 'exists:cart_items,id'],
             'quantity' => ['required', 'integer'],
         ]);
 
-        $itemId = (int)$request->input('item_id');
         $quantity = (int)$request->input('quantity');
-
-        $result = $this->cartService->updateItem($itemId, $quantity);
+        $result = $isBuyNow
+            ? $this->cartService->updateBuyNowQty($quantity, $request->filled('item_id') ? (int)$request->input('item_id') : null)
+            : $this->cartService->updateItem((int)$request->input('item_id'), $quantity);
 
         if ($request->wantsJson()) {
-            $cartData = $this->getCartDataPayload();
+            $cartData = $this->getCartDataPayload($isBuyNow);
             return response()->json(array_merge($result, [
                 'cart' => $cartData,
             ]), $result['success'] ? 200 : 422);
@@ -68,14 +107,18 @@ class CartController extends Controller
 
     public function remove(Request $request)
     {
-        $request->validate([
-            'item_id' => ['required', 'exists:cart_items,id'],
-        ]);
-
-        $this->cartService->removeItem((int)$request->input('item_id'));
+        $isBuyNow = $request->boolean('buy_now');
+        if ($isBuyNow) {
+            $this->cartService->updateBuyNowQty(0, $request->filled('item_id') ? (int)$request->input('item_id') : null);
+        } else {
+            $request->validate([
+                'item_id' => ['required', 'exists:cart_items,id'],
+            ]);
+            $this->cartService->removeItem((int)$request->input('item_id'));
+        }
 
         if ($request->wantsJson()) {
-            $cartData = $this->getCartDataPayload();
+            $cartData = $this->getCartDataPayload($isBuyNow);
             return response()->json([
                 'success' => true,
                 'message' => 'Item removed from cart.',
@@ -88,14 +131,17 @@ class CartController extends Controller
 
     public function applyCoupon(Request $request)
     {
+        $isBuyNow = $request->boolean('buy_now');
         $request->validate([
             'code' => ['required', 'string', 'max:50'],
         ]);
 
-        $result = $this->cartService->applyCoupon($request->input('code'));
+        $result = $isBuyNow
+            ? $this->cartService->applyBuyNowCoupon($request->input('code'))
+            : $this->cartService->applyCoupon($request->input('code'));
 
         if ($request->wantsJson()) {
-            $cartData = $this->getCartDataPayload();
+            $cartData = $this->getCartDataPayload($isBuyNow);
             return response()->json(array_merge($result, [
                 'cart' => $cartData,
             ]), $result['success'] ? 200 : 422);
@@ -106,10 +152,15 @@ class CartController extends Controller
 
     public function removeCoupon(Request $request)
     {
-        $this->cartService->removeCoupon();
+        $isBuyNow = $request->boolean('buy_now');
+        if ($isBuyNow) {
+            $this->cartService->removeBuyNowCoupon();
+        } else {
+            $this->cartService->removeCoupon();
+        }
 
         if ($request->wantsJson()) {
-            $cartData = $this->getCartDataPayload();
+            $cartData = $this->getCartDataPayload($isBuyNow);
             return response()->json([
                 'success' => true,
                 'message' => 'Coupon removed.',
@@ -120,14 +171,23 @@ class CartController extends Controller
         return back()->with('success', 'Coupon removed.');
     }
 
-    public function data()
+    public function data(Request $request)
     {
-        return response()->json($this->getCartDataPayload());
+        if ($request->filled('state')) {
+            session(['checkout_shipping_state' => trim((string) $request->input('state'))]);
+        }
+
+        return response()->json($this->getCartDataPayload($request->boolean('buy_now')));
     }
 
-    public function getCartDataPayload(): array
+    public function getCartDataPayload(bool $isBuyNow = false): array
     {
-        $cart = $this->cartService->getCart();
+        $cart = $isBuyNow
+            ? ($this->cartService->getBuyNowCart() ?? new \App\Models\Site\Cart())
+            : $this->cartService->getCart();
+        if (!$cart->relationLoaded('items')) {
+            $cart->setRelation('items', collect());
+        }
 
         $items = $cart->items->map(function ($item) {
             return [
